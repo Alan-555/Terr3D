@@ -8,7 +8,7 @@ public abstract class Entity : IThinker
 {
     public string Name { get; set; }
     public Scene Onstage {get;}
-    public Transform Transform { get; set; }
+    public Transform Transform { get; private init;}
 
     public List<Component> components = [];
 
@@ -17,13 +17,14 @@ public abstract class Entity : IThinker
 
     public Entity(Scene scene, string name)
     {
-        Onstage = scene;
-        Transform = AddComponent(new Transform());
         Name = name;
+        Onstage = scene;
+        Transform = AddComponent<Transform>();
     }
 
-    public T AddComponent<T>(T component) where T : Component
+    public T AddComponent<T>() where T : Component, new()
     {
+        var component = new T();
         component.Bind(this);
         components.Add(component);
         Onstage.SceneRegistry.RegisterComponent(component);

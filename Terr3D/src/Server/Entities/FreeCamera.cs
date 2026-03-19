@@ -13,8 +13,7 @@ public class FreeCamera : Entity
 
     public FreeCamera(Scene scene, string name) : base(scene, name)
     {
-        camera = new();
-        AddComponent(camera);
+        camera = AddComponent<Camera>();
     }
 
     public override void OnUpdate(float dt)

@@ -1,4 +1,5 @@
-﻿using Terr3D.Server.World;
+﻿using Terr3D.Client;
+using Terr3D.Server.World;
 
 namespace Terr3D;
 class Program
@@ -6,7 +7,19 @@ class Program
     static void Main()
     {
         var scene = new Scene();
-        var screen = Client.Screen.ConstructScreen(scene);
+        InitClient(()=>InitRest(scene));
+    }
+
+    static void InitClient(Action OnGpuReady)
+    {
+        var screen = Client.Screen.ConstructScreen(OnGpuReady);
         screen.Run();
+    }
+
+    static void InitRest(Scene scene)
+    {
+        scene.InitDebugScene();
+
+        Screen.Instance.ChangeScene(scene);
     }
 }

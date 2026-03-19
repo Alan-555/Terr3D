@@ -2,6 +2,8 @@ using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
+using Terr3D.Server.Entities;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.World;
 
@@ -11,6 +13,21 @@ public class Scene
 
     public void InitDebugScene()
     {
+        FreeCamera freeCam = new FreeCamera(this, "Free cam");
+
+
+        SceneRegistry.RegisterEntity(freeCam);
+        SceneRegistry.CurrentCamera = freeCam.camera;
+
+        DebugEntity myCube = new(this, "Cube");
+        myCube.Transform.Position = new Vector3(0, 0,-1);
+        SceneRegistry.RegisterEntity(myCube);
+
+        DebugEntity myCube2 = new(this, "Cube2");
+        myCube2.Transform.Position = new Vector3(0, 1, -1);
+        SceneRegistry.RegisterEntity(myCube2);
+
+        Diagnostics.Info("Scene init done");
     }
 
 
@@ -28,7 +45,7 @@ public class Scene
 
     public void RenderScene(float aspectRatio)
     {
-        var allRenderers = SceneRegistry.components.OfType<CubeRenderer>();
+        var allRenderers = SceneRegistry.components.OfType<Renderer>();
 
         foreach (var renderer in allRenderers)
         {
@@ -46,8 +63,7 @@ public class Scene
             GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
 
             GL.BindVertexArray(renderer.VaoID);
-            GL.DrawArrays(PrimitiveType.Triangles, 0, 36);
-            //GL.DrawArrays(PrimitiveType.Triangles, 0, renderer.VertexCount);
+            GL.DrawArrays(PrimitiveType.Triangles, 0, renderer.VertexCount);
         }
     }
 

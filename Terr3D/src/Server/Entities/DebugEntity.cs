@@ -9,15 +9,15 @@ namespace Terr3D.Server.Entities;
 public class DebugEntity : Entity
 {
     
-    CubeRenderer cubeRend;
+    Renderer renderer;
 
     public DebugEntity(Scene scene, string name) : base(scene, name)
     {
-        cubeRend = new();
-        AddComponent(cubeRend);
+        renderer = AddComponent<Renderer>();
 
-        cubeRend.ShaderProgramID = ResourceManager.DebugShader;
-        cubeRend.VaoID = ResourceManager.CubeVAO;
+        renderer.VaoID = ResourceManager.CubeVAO;
+        renderer.ShaderProgramID = ResourceManager.DebugShader;
+        renderer.VertexCount = 36;
     }
 
     public override void OnUpdate(float dt)

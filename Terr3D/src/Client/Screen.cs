@@ -14,12 +14,13 @@ public class Screen : GameWindow
     public static Screen Instance => _instance ?? throw new Exception("The screen was not initialised!");
     public static Screen? _instance;
 
-    public Scene BoundScene { get; private set; }
+    public Scene? BoundScene { get; private set; }
 
-    private Screen(NativeWindowSettings windowSettings, Scene sceneToBind) : base(GameWindowSettings.Default, windowSettings)
+    Action? OnGpuReady;
+
+    private Screen(NativeWindowSettings windowSettings) : base(GameWindowSettings.Default, windowSettings)
     {
         _instance = this;
-        BoundScene = sceneToBind;
     }
 
     public void ChangeScene(Scene scene)
@@ -27,7 +28,7 @@ public class Screen : GameWindow
         BoundScene = scene;
     }
 
-    public static Screen ConstructScreen(Scene sceneToBind)
+    public static Screen ConstructScreen(Action onGpuReady)
     {
         var nativeWindowSettings = new NativeWindowSettings()
         {
@@ -39,7 +40,10 @@ public class Screen : GameWindow
             DepthBits = 24
         };
 
-        return new Screen(nativeWindowSettings, sceneToBind);
+        return new Screen(nativeWindowSettings)
+        {
+            OnGpuReady = onGpuReady
+        };
     }
 
 
@@ -48,21 +52,11 @@ public class Screen : GameWindow
         base.OnLoad();
         GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f); // Set background color
         GL.Enable(EnableCap.DepthTest);
+        GL.Enable(EnableCap.CullFace);
 
         ResourceManager.InitialiseGPUResources();
 
-
-        FreeCamera freeCam = new FreeCamera(BoundScene, "Free cam");
-
-
-        BoundScene.SceneRegistry.RegisterEntity(freeCam);
-        BoundScene.SceneRegistry.CurrentCamera = freeCam.camera;
-
-        DebugEntity myCube = new DebugEntity(BoundScene, "Cube");
-        myCube.Transform.Position += new Vector3(0, 0, -10);
-        BoundScene.SceneRegistry.RegisterEntity(myCube);
-
-
+        OnGpuReady?.Invoke();
     }
 
     protected override void OnRenderFrame(FrameEventArgs e)
@@ -74,7 +68,7 @@ public class Screen : GameWindow
         GL.Clear(ClearBufferMask.ColorBufferBit);
 
 
-        BoundScene.RenderScene((float)ClientRectangle.Size.X / ClientRectangle.Size.Y);
+        BoundScene?.RenderScene((float)ClientRectangle.Size.X / ClientRectangle.Size.Y);
         SwapBuffers();
     }
 
@@ -82,7 +76,7 @@ public class Screen : GameWindow
     {
         base.OnUpdateFrame(args);
 
-        BoundScene.UpdateScene((float)args.Time);
+        BoundScene?.UpdateScene((float)args.Time);
 
     }
 

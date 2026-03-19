@@ -1,4 +1,5 @@
 using OpenTK.Graphics.OpenGL4;
+using Terr3D.Client.Resources.Utils;
 
 namespace Terr3D.Client.Resources;
 
@@ -7,6 +8,8 @@ public static class ResourceManager
     public static SurfaceShader DebugShader;
 
     public static VAO CubeVAO;
+
+    public static Mesh MajesticDragon;
 
     public static void InitialiseGPUResources()
     {
@@ -79,7 +82,8 @@ public static class ResourceManager
 };
 
         CubeVAO = new(cubeVertices);
-        
+        var d = ObjLoader.Load("dragon.obj");
+        MajesticDragon = new(d.Item1,d.Item2);
 
     }
 }

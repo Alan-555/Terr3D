@@ -8,16 +8,14 @@ namespace Terr3D.Server.Entities;
 
 public class DebugEntity : Entity
 {
-    
     Renderer renderer;
 
     public DebugEntity(Scene scene, string name) : base(scene, name)
     {
         renderer = AddComponent<Renderer>();
 
-        renderer.VaoID = ResourceManager.CubeVAO;
+        renderer.mesh = ResourceManager.MajesticDragon;
         renderer.ShaderProgramID = ResourceManager.DebugShader;
-        renderer.VertexCount = 36;
     }
 
     public override void OnUpdate(float dt)

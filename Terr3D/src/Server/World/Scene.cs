@@ -19,13 +19,10 @@ public class Scene
         SceneRegistry.RegisterEntity(freeCam);
         SceneRegistry.CurrentCamera = freeCam.camera;
 
-        DebugEntity myCube = new(this, "Cube");
-        myCube.Transform.Position = new Vector3(0, 0,-1);
+        DebugEntity myCube = new(this, "dragon");
+        myCube.Transform.Position = new Vector3(0, 0, -1);
         SceneRegistry.RegisterEntity(myCube);
 
-        DebugEntity myCube2 = new(this, "Cube2");
-        myCube2.Transform.Position = new Vector3(0, 1, -1);
-        SceneRegistry.RegisterEntity(myCube2);
 
         Diagnostics.Info("Scene init done");
     }
@@ -62,8 +59,11 @@ public class Scene
             GL.UniformMatrix4(viewLocation, false, ref viewMatrix);
             GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
 
-            GL.BindVertexArray(renderer.VaoID);
-            GL.DrawArrays(PrimitiveType.Triangles, 0, renderer.VertexCount);
+            GL.BindBuffer(BufferTarget.ElementArrayBuffer, renderer.mesh.IBO);
+
+            GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
+
+            GL.BindVertexArray(0);
         }
     }
 

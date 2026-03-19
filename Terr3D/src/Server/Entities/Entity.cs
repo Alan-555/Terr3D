@@ -17,9 +17,9 @@ public abstract class Entity : IThinker
 
     public Entity(Scene scene, string name)
     {
+        Onstage = scene;
         Transform = AddComponent(new Transform());
         Name = name;
-        Onstage = scene;
     }
 
     public T AddComponent<T>(T component) where T : Component
@@ -36,4 +36,19 @@ public abstract class Entity : IThinker
             component.Thinker.OnTransformUpdate();
     }
 
+
+
+    public override string ToString() => $"{Name} @ {Transform}";
+
+    public virtual void OnInitialise(){}
+
+    public virtual void OnUpdate(float dt){}
+
+    public virtual void OnRender(){}
+
+    public virtual void OnEnable(){}
+
+    public virtual void OnDisable(){}
+
+    public virtual void OnDestroyed(){}
 }

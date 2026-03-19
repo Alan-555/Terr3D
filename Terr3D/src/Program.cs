@@ -1,9 +1,12 @@
-﻿namespace Terr3D;
+﻿using Terr3D.Server.World;
+
+namespace Terr3D;
 class Program
 {
     static void Main()
     {
-        var screen = Client.Screen.ConstructScreen();
+        var scene = new Scene();
+        var screen = Client.Screen.ConstructScreen(scene);
         screen.Run();
     }
 }

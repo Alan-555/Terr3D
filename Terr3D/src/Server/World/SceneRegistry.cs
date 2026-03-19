@@ -6,8 +6,10 @@ namespace Terr3D.Server.World;
 
 public class SceneRegistry
 {
-    readonly List<Component> components = [];
-    readonly List<Entity> entities = [];
+    public readonly List<Component> components = [];
+    public readonly List<Entity> entities = [];
+
+    public Camera CurrentCamera {get; set;}
 
 
     public void RegisterComponent(Component component)
@@ -22,6 +24,11 @@ public class SceneRegistry
 
     public void RegisterEntity(Entity entity)
     {
-        
+        if (entities.Contains(entity))
+        {
+            Diagnostics.Warn($"Registering existing component for {entity}");
+            return;
+        }
+        entities.Add(entity);
     }
 }

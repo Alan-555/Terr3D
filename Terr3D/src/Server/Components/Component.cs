@@ -1,8 +1,10 @@
+using Terr3D.Server.Shared;
+
 namespace Terr3D.Server.Components;
 
-public abstract class Component : Shared.IThinker
+public abstract class Component : IThinker
 {
-    public Shared.IThinker Thinker => this;
+    public IThinker Thinker => this;
     public Entities.Entity Entity {get; private set;}
 
     public Transform Transform => Entity.Transform;
@@ -11,4 +13,19 @@ public abstract class Component : Shared.IThinker
     {
         Entity = entity;
     }
+
+    public virtual void OnInitialise(){}
+
+    public virtual void OnUpdate(float dt){}
+
+    public virtual void OnRender(){}
+
+    public virtual void OnEnable(){}
+
+    public virtual void OnDisable(){}
+
+    public virtual void OnDestroyed(){}
+
+    public virtual void OnTransformUpdate(){}
+
 }

@@ -5,9 +5,9 @@ namespace Terr3D.Server.Components;
 
 public class Transform() : Component
 {
-    public Vector3 Position { get; set; }
-    public Quaternion Rotation { get; set;}
-    public Vector3 Scale { get; set;}
+    public Vector3 Position { get; set; } = new();
+    public Quaternion Rotation { get; set;} = Quaternion.Identity;
+    public Vector3 Scale { get; set;} = new(1,1,1);
 
 
     public Vector3 Euler
@@ -17,7 +17,7 @@ public class Transform() : Component
     }
 
 
-    public Matrix4 ModelMatrix => _cachedModelMatrix ?? ComputeModelMatrix();
+    public Matrix4 ModelMatrix => /*_cachedModelMatrix ??*/ ComputeModelMatrix();
     Matrix4? _cachedModelMatrix = null;
 
     public Matrix4 ComputeModelMatrix()
@@ -33,4 +33,8 @@ public class Transform() : Component
         _cachedModelMatrix = scale * rotation * translation;
         return _cachedModelMatrix.Value;
     }
+
+
+
+    public override string ToString() => $"{Position}";
 }

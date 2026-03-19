@@ -3,21 +3,28 @@ using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
-public class Camera : Component, IThinker
+public class Camera : Component
 {
 
-    public Matrix4 ProjectionMatrix => _cachedProjectionMatrix ?? ComputeProjectionMatrix();
-    Matrix4? _cachedProjectionMatrix = null;
+    public float FOV = MathF.PI / 2;
 
-    Matrix4 ComputeProjectionMatrix()
+    public Matrix4 GetProjectionMatrix(float aspectRatio)
     {
-        _cachedProjectionMatrix = Transform.ModelMatrix.Inverted();
-        return _cachedProjectionMatrix.Value;
+        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.1f, 100);
     }
 
-    void IThinker.OnTransformUpdate()
+    public Matrix4 ViewMatrix => /*_cachedViewMatrix ??*/ ComputeViewMatrix();
+    Matrix4? _cachedViewMatrix = null;
+
+    Matrix4 ComputeViewMatrix()
+    {
+        _cachedViewMatrix = Transform.ModelMatrix.Inverted();
+        return _cachedViewMatrix.Value;
+    }
+
+    public override void OnTransformUpdate()
     {
          //invalidate projection matrix
-        _cachedProjectionMatrix = null;
+        _cachedViewMatrix = null;
     }
 }

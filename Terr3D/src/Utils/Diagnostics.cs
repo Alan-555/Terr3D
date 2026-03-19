@@ -1,0 +1,42 @@
+namespace Terr3D.Utils;
+
+public static class Diagnostics
+{
+    public static void Info(string message, params object[] args) =>
+        Log(LogLevel.INFO, message, args);
+
+    public static void Warn(string message, params object[] args) =>
+        Log(LogLevel.INFO, message, args);
+
+    public static void Error(string message, params object[] args) =>
+        Log(LogLevel.ERROR, message, args);
+
+    public static void Debug(string message, params object[] args) =>
+        Log(LogLevel.DEBUG, message, args);
+
+
+
+    private static void Log(LogLevel level, string message, params object[] args)
+    {
+
+        TextWriter output = Console.Out;
+        if(level == LogLevel.ERROR)
+        {
+            output = Console.Error;
+        }
+        var time = DateTime.Now.ToLocalTime();
+        output.WriteLine($"({time}) [{level}] {message}");
+        output.WriteLine(args);
+    }
+
+
+}
+
+
+enum LogLevel
+{
+    INFO,
+    WARN,
+    ERROR,
+    DEBUG
+}

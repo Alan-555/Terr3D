@@ -1,4 +1,5 @@
 using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
 using Terr3D.Server.Components;
@@ -11,6 +12,11 @@ public class FreeCamera : Entity
 {
     public Camera camera;
 
+    float mouseSensitivity = 10;
+
+    float moveSpeed = 3;
+    float sprintSpeedModifier = 3;
+
     public FreeCamera(Scene scene, string name) : base(scene, name)
     {
         camera = AddComponent<Camera>();
@@ -19,6 +25,13 @@ public class FreeCamera : Entity
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        Move(dt);
+        Turn(dt);
+
+    }
+
+    void Move(float dt)
+    {
         Vector3 move = new();
         if (Screen.Instance.KeyboardState.IsKeyDown(Keys.S))
             move.Z = 1;
@@ -40,8 +53,14 @@ public class FreeCamera : Entity
         var moveUp = move.Y * localUp.Xyz;
         var moveForward = move.Z * localForward.Xyz;
 
-        Transform.Position += (moveRight+moveUp+moveForward) * dt;
+        float speed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
 
+        Transform.Position += (moveRight+moveUp+moveForward) * dt * speed;
+    }
+
+    void Turn(float dt)
+    {
+        
         Vector3 rotateInput = new();
         if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Left)) rotateInput.Y = 1;
         if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Right)) rotateInput.Y = -1;
@@ -51,17 +70,18 @@ public class FreeCamera : Entity
 
         if (Screen.Instance.IsMouseButtonDown(MouseButton.Button1))
         {
+            Screen.Instance.CursorState = CursorState.Grabbed;
             var delta = Screen.Instance.MouseState.Delta;
             rotateInput.X -= delta.Y;
             rotateInput.Y -= delta.X;
         }
+        else
+            Screen.Instance.CursorState = CursorState.Normal;
 
 
-        float speed = 3.0f;
 
-
-        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * speed * dt);
-        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * speed * dt);
+        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
+        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
         Transform.Rotation = yaw * Transform.Rotation * pitch;

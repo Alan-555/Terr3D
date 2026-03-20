@@ -28,6 +28,10 @@ public class Scene
         tea.Transform.Euler = new(0,-90,0);
         SceneRegistry.RegisterEntity(tea);
 
+        DebugEntity bb = new(this, "dragon", ResourceManager.Bambang);
+        bb.Transform.Position = new Vector3(-5, 0, 0);
+        SceneRegistry.RegisterEntity(bb);
+
 
         Diagnostics.Info("Scene init done");
     }

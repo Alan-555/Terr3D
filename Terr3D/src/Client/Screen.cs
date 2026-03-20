@@ -32,7 +32,7 @@ public class Screen : GameWindow
     {
         var nativeWindowSettings = new NativeWindowSettings()
         {
-            ClientSize = new OpenTK.Mathematics.Vector2i(800, 600),
+            ClientSize = new Vector2i(800, 600),
             Title = "Triangola",
             Profile = ContextProfile.Core,
             APIVersion = new Version(3, 3),

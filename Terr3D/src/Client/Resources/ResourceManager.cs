@@ -11,6 +11,8 @@ public static class ResourceManager
     public static Mesh MajesticDragon;
     public static Mesh Tea;
 
+    public static Mesh Bambang;
+
     public static void InitialiseGPUResources()
     {
         DebugShader = new(
@@ -45,12 +47,11 @@ public static class ResourceManager
             void main() {
                 float dist = -viewSpace.z;
 
-            float density = 0.6;
+            float density = 0.3;
             vec3 fogColor = vec3(0.2f, 0.3f, 0.3f); 
             float fogFactor = 1.0 - exp(-density * dist);
 
             float freq = 5.0;
-    // sin(x) gives -1 to 1. (* 0.5 + 0.5) shifts it to 0 to 1.
     vec3 rainbow = sin(localPos * freq) * 0.5 + 0.5;
 
             vec3 finalColor = mix((rainbow), fogColor, fogFactor);
@@ -59,58 +60,12 @@ public static class ResourceManager
             }"
         );
 
-        float[] cubeVertices = {
-    // Front face
-    -0.5f, -0.5f,  0.5f, // Bottom Left
-     0.5f, -0.5f,  0.5f, // Bottom Right
-     0.5f,  0.5f,  0.5f, // Top Right
-     0.5f,  0.5f,  0.5f, // Top Right
-    -0.5f,  0.5f,  0.5f, // Top Left
-    -0.5f, -0.5f,  0.5f, // Bottom Left
-
-    // Back face
-    -0.5f, -0.5f, -0.5f, // Bottom Left
-     0.5f, -0.5f, -0.5f, // Bottom Right
-     0.5f,  0.5f, -0.5f, // Top Right
-     0.5f,  0.5f, -0.5f, // Top Right
-    -0.5f,  0.5f, -0.5f, // Top Left
-    -0.5f, -0.5f, -0.5f, // Bottom Left
-
-    // Left face
-    -0.5f,  0.5f,  0.5f, // Top Right
-    -0.5f,  0.5f, -0.5f, // Top Left
-    -0.5f, -0.5f, -0.5f, // Bottom Left
-    -0.5f, -0.5f, -0.5f, // Bottom Left
-    -0.5f, -0.5f,  0.5f, // Bottom Right
-    -0.5f,  0.5f,  0.5f, // Top Right
-
-    // Right face
-     0.5f,  0.5f,  0.5f, // Top Left
-     0.5f,  0.5f, -0.5f, // Top Right
-     0.5f, -0.5f, -0.5f, // Bottom Right
-     0.5f, -0.5f, -0.5f, // Bottom Right
-     0.5f, -0.5f,  0.5f, // Bottom Left
-     0.5f,  0.5f,  0.5f, // Top Left
-
-    // Bottom face
-    -0.5f, -0.5f, -0.5f, // Top Left
-     0.5f, -0.5f, -0.5f, // Top Right
-     0.5f, -0.5f,  0.5f, // Bottom Right
-     0.5f, -0.5f,  0.5f, // Bottom Right
-    -0.5f, -0.5f,  0.5f, // Bottom Left
-    -0.5f, -0.5f, -0.5f, // Top Left
-
-    // Top face
-    -0.5f,  0.5f, -0.5f, // Bottom Left
-     0.5f,  0.5f, -0.5f, // Bottom Right
-     0.5f,  0.5f,  0.5f, // Top Right
-     0.5f,  0.5f,  0.5f, // Top Right
-    -0.5f,  0.5f,  0.5f, // Top Left
-    -0.5f,  0.5f, -0.5f  // Bottom Left
-};
 
         var d = ObjLoader.Load("dragon.obj");
         MajesticDragon = new(d.Item1,d.Item2);
+
+        var b = ObjLoader.Load("bambang.obj");
+        Bambang = new(b.Item1,b.Item2);
 
         var tea = ObjLoader.Load("tea.obj");
         Tea = new(tea.Item1, tea.Item2);

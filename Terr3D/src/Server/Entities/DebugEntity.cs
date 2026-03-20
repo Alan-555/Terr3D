@@ -17,10 +17,9 @@ public class DebugEntity : Entity
         renderer.mesh = mesh;
         renderer.ShaderProgramID = ResourceManager.DebugShader;
     }
-
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
-        //Transform.Position += new Vector3(3f*dt,0,0);
+        Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.Rotation;
     }
 }

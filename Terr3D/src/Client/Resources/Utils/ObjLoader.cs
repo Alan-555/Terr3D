@@ -16,7 +16,7 @@ public static class ObjLoader
             {
                 var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 Vector3 position = Vector3.Zero;
-                Vector3 color = new Vector3(1, 0, 1);
+                Vector3 color = new Vector3(1, 1, 1);
                 if (parts.Length >= 4)
                 {
                     if (float.TryParse(parts[1], InvariantCulture, out float x) && float.TryParse(parts[2], InvariantCulture, out float y) && float.TryParse(parts[3], InvariantCulture, out float z))

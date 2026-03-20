@@ -63,12 +63,11 @@ public class Screen : GameWindow
     {
         base.OnRenderFrame(e);
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-        GL.Disable(EnableCap.DepthTest);
 
         GL.Clear(ClearBufferMask.ColorBufferBit);
 
 
-        BoundScene?.RenderScene((float)ClientRectangle.Size.X / ClientRectangle.Size.Y);
+        BoundScene?.RenderScene((float)ClientSize.X / ClientSize.Y);
         SwapBuffers();
     }
 

@@ -19,9 +19,14 @@ public class Scene
         SceneRegistry.RegisterEntity(freeCam);
         SceneRegistry.CurrentCamera = freeCam.camera;
 
-        DebugEntity myCube = new(this, "dragon");
+        DebugEntity myCube = new(this, "dragon", ResourceManager.MajesticDragon);
         myCube.Transform.Position = new Vector3(0, 0, -1);
         SceneRegistry.RegisterEntity(myCube);
+
+        DebugEntity tea = new(this, "dragon", ResourceManager.Tea);
+        tea.Transform.Position = new Vector3(5, 0, 0);
+        tea.Transform.Euler = new(0,-90,0);
+        SceneRegistry.RegisterEntity(tea);
 
 
         Diagnostics.Info("Scene init done");

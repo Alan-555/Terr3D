@@ -10,11 +10,11 @@ public class DebugEntity : Entity
 {
     Renderer renderer;
 
-    public DebugEntity(Scene scene, string name) : base(scene, name)
+    public DebugEntity(Scene scene, string name, Mesh mesh) : base(scene, name)
     {
         renderer = AddComponent<Renderer>();
 
-        renderer.mesh = ResourceManager.MajesticDragon;
+        renderer.mesh = mesh;
         renderer.ShaderProgramID = ResourceManager.DebugShader;
     }
 

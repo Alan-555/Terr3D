@@ -59,7 +59,7 @@ public class Scene
             GL.UniformMatrix4(viewLocation, false, ref viewMatrix);
             GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
 
-            GL.BindBuffer(BufferTarget.ElementArrayBuffer, renderer.mesh.IBO);
+            GL.BindVertexArray(renderer.mesh.VAO);
 
             GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 

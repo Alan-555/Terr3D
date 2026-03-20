@@ -36,14 +36,13 @@ public static class ObjLoader
                 var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length == 4)
                 {
-                    int i0, i1, i2;
                     string s;
                     s = parts[1].Split('/')[0];
-                    int.TryParse(s, out i0);
+                    uint.TryParse(s, out uint i0);
                     s = parts[2].Split('/')[0];
-                    int.TryParse(s, out i1);
+                    uint.TryParse(s, out uint i1);
                     s = parts[3].Split('/')[0];
-                    int.TryParse(s, out i2);
+                    uint.TryParse(s, out uint i2);
                     triangles.Add(new Triangle() { i0 = i0 - 1, i1 = i1 - 1, i2 = i2 - 1 });
                 }
             }

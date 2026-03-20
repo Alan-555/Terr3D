@@ -7,15 +7,18 @@ public static class ResourceManager
 {
     public static SurfaceShader DebugShader;
 
-    public static VAO CubeVAO;
 
     public static Mesh MajesticDragon;
 
     public static void InitialiseGPUResources()
     {
         DebugShader = new(
+        // --- VERTEX SHADER ---
         @"#version 330 core
             layout (location = 0) in vec3 aPosition;
+            layout (location = 1) in vec3 aColour;
+
+            out vec3 vertexColor;
 
             uniform mat4 model;
             uniform mat4 view;
@@ -23,11 +26,17 @@ public static class ResourceManager
 
             void main() {
                 gl_Position = projection * view * model * vec4(aPosition, 1.0);
+                vertexColor = aColour;
             }",
+            
+        // --- FRAGMENT SHADER ---
         @"#version 330 core
+            in vec3 vertexColor;
+
             out vec4 FragColor;
+
             void main() {
-                FragColor = vec4(1.0f, 0f, 0f, 1.0f);
+                FragColor = vec4(vertexColor, 1.0f); 
             }"
         );
 
@@ -81,7 +90,6 @@ public static class ResourceManager
     -0.5f,  0.5f, -0.5f  // Bottom Left
 };
 
-        CubeVAO = new(cubeVertices);
         var d = ObjLoader.Load("dragon.obj");
         MajesticDragon = new(d.Item1,d.Item2);
 

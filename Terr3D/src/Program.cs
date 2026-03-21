@@ -19,6 +19,7 @@ class Program
 
     static void InitRest(Scene scene)
     {
+        scene.InitWorld();
         scene.InitDebugScene();
 
         Screen.Instance.ChangeScene(scene);

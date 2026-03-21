@@ -11,6 +11,12 @@ public class Scene
 {
     public SceneRegistry SceneRegistry { get; private set; } = new();
 
+    public void InitWorld()
+    {
+        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "terrain.bmp");
+        SceneRegistry.SetWorldSpawn(worldSpawn);
+    }
+
     public void InitDebugScene()
     {
         FreeCamera freeCam = new FreeCamera(this, "Free cam");
@@ -25,12 +31,17 @@ public class Scene
 
         DebugEntity tea = new(this, "dragon", ResourceManager.Tea);
         tea.Transform.Position = new Vector3(5, 0, 0);
-        tea.Transform.Euler = new(0,-90,0);
+        tea.Transform.Euler = new(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
 
-        DebugEntity bb = new(this, "dragon", ResourceManager.Bambang);
-        bb.Transform.Position = new Vector3(-5, 0, 0);
-        SceneRegistry.RegisterEntity(bb);
+        for (int i = 0; i < 100; i++)
+        {
+            DebugEntity bb = new(this, "Bambang", ResourceManager.Bambang);
+            bb.Transform.Position = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
+            SceneRegistry.RegisterEntity(bb);
+            bb.AddComponent<Physics>();
+        }
+
 
 
         Diagnostics.Info("Scene init done");

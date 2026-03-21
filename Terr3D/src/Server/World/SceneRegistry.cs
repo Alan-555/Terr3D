@@ -6,10 +6,17 @@ namespace Terr3D.Server.World;
 
 public class SceneRegistry
 {
+    public WorldSpawn Worldspawn {private set; get;}
     public readonly List<Component> components = [];
     public readonly List<Entity> entities = [];
 
     public Camera CurrentCamera {get; set;}
+
+    public void SetWorldSpawn(WorldSpawn worldspawn)
+    {
+        Worldspawn = worldspawn;
+        RegisterEntity(worldspawn);
+    }
 
 
     public void RegisterComponent(Component component)

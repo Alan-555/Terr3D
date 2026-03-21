@@ -62,10 +62,7 @@ public class FreeCamera : Entity
     {
         
         Vector3 rotateInput = new();
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Left)) rotateInput.Y = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Right)) rotateInput.Y = -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Up)) rotateInput.X = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Down)) rotateInput.X = -1;
+        
 
 
         if (Screen.Instance.IsMouseButtonDown(MouseButton.Button1))

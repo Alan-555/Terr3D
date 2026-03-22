@@ -13,23 +13,36 @@ public class Physics : Component
     public float Drag = 0.5f;
     public float Friction = 5.0f;
 
+    public float Height = 0;
+
+    public bool entityFalls = true;
+
+    public bool IsGrounded => Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position) + Height >= Transform.Position.Y;
+
+
+    public Vector3 Velocity => velocity;
     Vector3 velocity = new();
+
+    public void Push(Vector3 pushVector)
+    {
+        velocity += pushVector;
+    }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
         DebugControls(dt);
-        float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
-        bool isGrounded = Transform.Position.Y <= groundHeight;
+        float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position) + Height;
 
-        if (!isGrounded)
-        {
+        if (entityFalls)
             velocity += Gravity * dt;
-        }
+        else
+            Transform.Position = new(Transform.Position.X, groundHeight, Transform.Position.Z);
+
 
         velocity -= velocity * Drag * dt;
 
-        if (isGrounded)
+        if (IsGrounded)
         {
             ApplyFriction(dt);
         }
@@ -54,7 +67,7 @@ public class Physics : Component
         {
             float drop = Friction * dt;
             float newSpeed = Math.Max(0, speed - drop);
-            
+
             velocity.X *= (newSpeed / speed);
             velocity.Z *= (newSpeed / speed);
         }

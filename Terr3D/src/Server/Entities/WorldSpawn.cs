@@ -1,6 +1,7 @@
 using OpenTK.Mathematics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.World;
@@ -12,18 +13,21 @@ namespace Terr3D.Server.Entities;
 public class WorldSpawn : Entity
 {
 
-    public const float TerrainHeight = 5;
-    public const float TerrainSize = 16;
+    public const float TerrainHeight = 32;
+    public const float TerrainSize = 64;
+
+    public static Vector3 Pivot => new(-TerrainSize/2f, 0, -TerrainSize/2f);
 
     Image<Rgba32> terrainMap;
 
-    Renderer renderer;
+    List<Renderer> renderers = new();
+
+    List<Mesh> meshes;
 
 
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
     {
-        Transform.Position = new(-8,0,-8);
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
 
         if(terrainMap.Width != terrainMap.Height)
@@ -31,27 +35,48 @@ public class WorldSpawn : Entity
             throw new Exception("Terrain map has to be a square!");
         }
 
-        renderer = AddComponent<Renderer>();
-        renderer.mesh = WorldGenerator.GenerateTerrainMesh(this);
-        renderer.ShaderProgramID = ResourceManager.UnlitShaderFog;
+        meshes = WorldGenerator.GenerateTerrainMesh(this);
+        foreach(var mesh in meshes)
+        {
+            var renderer = AddComponent<Renderer>();
+            renderer.mesh = mesh;
+            renderer.ShaderProgramID = ResourceManager.UnlitShaderFog;
+            renderers.Add(renderer);
+        }
     }
 
-    public Vector2 WorldToMapSpace(Vector3 pos)
+
+    /// <summary>
+    /// Converts a Vector3 world position to normalised map space
+    /// </summary>
+    /// <param name="pos">The world position</param>
+    /// <returns>The position in the normalised map space coordinates</returns>
+    public Vector2 WorldToNormalisedMapSpace(Vector3 pos)
     {
-        var terrainSpace = pos - Transform.Position;
+        var terrainSpace = pos - Pivot;
         return terrainSpace.Xz / TerrainSize;
     }
 
-    public float SampleHeight(Vector3 v)
+    /// <summary>
+    /// Samples height at the specified Vector3 world position
+    /// </summary>
+    /// <param name="worldPos">The position in world</param>
+    /// <returns>World space height at that position</returns>
+    public float SampleHeight(Vector3 worldPos)
     {
-        var mapSpacePos = WorldToMapSpace(v) * terrainMap.Width;
+        var mapSpacePos = WorldToNormalisedMapSpace(worldPos) * terrainMap.Width;
         float height = WorldHelpers.SampleBilinear(terrainMap, mapSpacePos.X, mapSpacePos.Y).R / 255f;
 
         return height * TerrainHeight;
     }
 
-    public float SampleHeight(Vector2 v)
+    /// <summary>
+    /// Samples height at the specified X,Z world position (ignoring Y axis)
+    /// </summary>
+    /// <param name="worldPos">The position in the world (X,Z)</param>
+    /// <returns>World space height at that position</returns>
+    public float SampleHeight(Vector2 worldPos)
     {
-        return SampleHeight(new Vector3(v.X, 0, v.Y));
+        return SampleHeight(new Vector3(worldPos.X, 0, worldPos.Y));
     }
 }

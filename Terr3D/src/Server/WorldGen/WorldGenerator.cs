@@ -8,13 +8,27 @@ namespace Terr3D.Server.WorldGen;
 
 public class WorldGenerator
 {
+    //Number of chunks per axis
+    public const int NumChunks = 16;
+    public const int ChunkRes = 32;
 
-
-    public static Mesh GenerateTerrainMesh(WorldSpawn worldSpawn)
+    public static List<Mesh> GenerateTerrainMesh(WorldSpawn worldSpawn)
     {
-        var terrainMesh = GeneratePlane(100, WorldSpawn.TerrainSize, new(0,1,0), (x, y) => worldSpawn.SampleHeight(new Vector2(x,y)), worldSpawn.Transform.Position);
+        List<Mesh> meshes = [];
+        float step = WorldSpawn.TerrainSize / NumChunks;
+        var rootOffset = WorldSpawn.Pivot;
+        for(int x = 0; x < NumChunks; x++)
+        {   
+            for(int z = 0; z < NumChunks; z++)
+            {
+                float px = x * step + rootOffset.X;
+                float pz = z * step + rootOffset.Z;
+                var terrainMesh = GeneratePlane(ChunkRes, step, new((float)x/NumChunks,0,(float)z/NumChunks), (x, z) => worldSpawn.SampleHeight(new Vector2(x,z)), new(px,0,pz));
+                meshes.Add(terrainMesh);
+            }
+        }
 
-        return terrainMesh;
+        return meshes;
     }
 
     public static Mesh GeneratePlane(int subdivisions, float size, Vector3 color, Func<float, float, float> GetHeight, Vector3 origin)
@@ -29,7 +43,6 @@ public class WorldGenerator
         VertexColour[] vertices = new VertexColour[vertexCount];
         Triangle[] triangles = new Triangle[triangleCount];
 
-        float halfSize = size * 0.5f;
         float step = size / segments;
 
         //Generate Vertices
@@ -38,8 +51,8 @@ public class WorldGenerator
         {
             for (int x = 0; x <= segments; x++)
             {
-                float px = (x * step) - halfSize;
-                float pz = (z * step) - halfSize;
+                float px = x * step + origin.X;
+                float pz = z * step + origin.Z;
 
                 //Set the vertex position and color
                 vertices[vIndex++] = new VertexColour(new Vector3(px, GetHeight(px, pz), pz), color);

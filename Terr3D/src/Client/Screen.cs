@@ -59,9 +59,15 @@ public class Screen : GameWindow
         OnGpuReady?.Invoke();
     }
 
+    public float FPS = 0;
+
     protected override void OnRenderFrame(FrameEventArgs e)
     {
         base.OnRenderFrame(e);
+
+        FPS = FPS *0.9f + (1f / (float)e.Time) * 0.1f;
+        Title = $"FPS: {FPS}";
+
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
         GL.Clear(ClearBufferMask.ColorBufferBit);

@@ -13,21 +13,24 @@ public class Scene
 
     public void InitWorld()
     {
-        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "terrain.bmp");
+        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "hm.png");
         SceneRegistry.SetWorldSpawn(worldSpawn);
     }
 
     public void InitDebugScene()
     {
         FreeCamera freeCam = new FreeCamera(this, "Free cam");
-
-
         SceneRegistry.RegisterEntity(freeCam);
+
+        Player player = new Player(this, "Player");
+        SceneRegistry.RegisterEntity(player);
+
         SceneRegistry.CurrentCamera = freeCam.camera;
 
         DebugEntity myCube = new(this, "dragon", ResourceManager.MajesticDragon);
         myCube.Transform.Position = new Vector3(0, 0, -1);
         SceneRegistry.RegisterEntity(myCube);
+        myCube.AddComponent<Physics>();
 
         DebugEntity tea = new(this, "dragon", ResourceManager.Tea);
         tea.Transform.Position = new Vector3(5, 0, 0);

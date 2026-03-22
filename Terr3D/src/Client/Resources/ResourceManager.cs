@@ -49,7 +49,7 @@ public static class ResourceManager
             void main() {
                 float dist = -viewSpace.z;
 
-            float density = 0.3;
+            float density = 0.1f;
             vec3 fogColor = vec3(0.2f, 0.3f, 0.3f); 
             float fogFactor = 1.0 - exp(-density * dist);
 
@@ -95,7 +95,7 @@ public static class ResourceManager
             void main() {
                 float dist = -viewSpace.z;
 
-            float density = 0.3;
+            float density = 0.01f;
             vec3 fogColor = vec3(0.2f, 0.3f, 0.3f); 
             float fogFactor = 1.0 - exp(-density * dist);
 

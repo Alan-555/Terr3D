@@ -13,11 +13,9 @@ public class Physics : Component
     public float Drag = 0.5f;
     public float Friction = 5.0f;
 
-    public float Height = 0;
-
     public bool entityFalls = true;
 
-    public bool IsGrounded => Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position) + Height >= Transform.Position.Y;
+    public bool IsGrounded => Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.LocalPosition) >= Transform.LocalPosition.Y;
 
 
     public Vector3 Velocity => velocity;
@@ -32,12 +30,12 @@ public class Physics : Component
     {
         base.OnUpdate(dt);
         DebugControls(dt);
-        float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position) + Height;
+        float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.LocalPosition);
 
         if (entityFalls)
             velocity += Gravity * dt;
         else
-            Transform.Position = new(Transform.Position.X, groundHeight, Transform.Position.Z);
+            Transform.LocalPosition = new(Transform.LocalPosition.X, groundHeight, Transform.LocalPosition.Z);
 
 
         velocity -= velocity * Drag * dt;
@@ -48,12 +46,12 @@ public class Physics : Component
         }
 
 
-        Transform.Position += velocity * dt;
+        Transform.LocalPosition += velocity * dt;
 
 
-        if (Transform.Position.Y < groundHeight)
+        if (Transform.LocalPosition.Y < groundHeight)
         {
-            Transform.Position = new Vector3(Transform.Position.X, groundHeight, Transform.Position.Z);
+            Transform.LocalPosition = new Vector3(Transform.LocalPosition.X, groundHeight, Transform.LocalPosition.Z);
             velocity.Y = 0;
         }
     }

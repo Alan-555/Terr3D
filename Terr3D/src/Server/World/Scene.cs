@@ -19,28 +19,26 @@ public class Scene
 
     public void InitDebugScene()
     {
-        FreeCamera freeCam = new FreeCamera(this, "Free cam");
-        SceneRegistry.RegisterEntity(freeCam);
 
         Player player = new Player(this, "Player");
         SceneRegistry.RegisterEntity(player);
 
-        SceneRegistry.CurrentCamera = freeCam.camera;
+        SceneRegistry.CurrentCamera = player.playerCamera;
 
-        DebugEntity myCube = new(this, "dragon", ResourceManager.MajesticDragon);
-        myCube.Transform.Position = new Vector3(0, 0, -1);
+        DebugEntity myCube = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
+        myCube.Transform.LocalPosition = new Vector3(0, 0, -1);
         SceneRegistry.RegisterEntity(myCube);
         myCube.AddComponent<Physics>();
 
-        DebugEntity tea = new(this, "dragon", ResourceManager.Tea);
-        tea.Transform.Position = new Vector3(5, 0, 0);
-        tea.Transform.Euler = new(0, -90, 0);
+        DebugEntity tea = new(this, "dragon", ResourceManager.Meshes.tea);
+        tea.Transform.LocalPosition = new Vector3(5, 0, 0);
+        tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
 
         for (int i = 0; i < 100; i++)
         {
-            DebugEntity bb = new(this, "Bambang", ResourceManager.Bambang);
-            bb.Transform.Position = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
+            DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
+            bb.Transform.LocalPosition = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
             SceneRegistry.RegisterEntity(bb);
             bb.AddComponent<Physics>();
         }
@@ -55,9 +53,13 @@ public class Scene
     {
         foreach (var ent in SceneRegistry.entities)
         {
+            if(!ent.IsEnabled)
+                continue;
             ent.OnUpdate(dt);
             foreach (var c in ent.components)
             {
+                if(!c.IsEnabled)
+                    continue;
                 c.OnUpdate(dt);
             }
         }

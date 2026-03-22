@@ -40,7 +40,7 @@ public class WorldSpawn : Entity
         {
             var renderer = AddComponent<Renderer>();
             renderer.mesh = mesh;
-            renderer.ShaderProgramID = ResourceManager.UnlitShaderFog;
+            renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
             renderers.Add(renderer);
         }
     }

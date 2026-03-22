@@ -2,6 +2,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
+using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.World;
 
@@ -10,8 +11,10 @@ namespace Terr3D.Server.Entities;
 
 public class Player : Entity
 {
-    public Camera camera;
+    public Camera playerCamera;
+    public FreeCamera freeCamera;
     public Physics physics;
+    public Renderer renderer;
 
     float mouseSensitivity = 10;
 
@@ -19,19 +22,51 @@ public class Player : Entity
     float moveSpeed = 2;
     float sprintSpeedModifier = 3;
 
+    bool isPlayerFrozen = false;
+
     public Player(Scene scene, string name) : base(scene, name)
     {
-        camera = AddComponent<Camera>();
+        playerCamera = AddComponent<Camera>();
         physics = AddComponent<Physics>();
-        physics.Height = 1.7f;
+
+
+        freeCamera = new FreeCamera(scene, "Free cam");
+        scene.SceneRegistry.RegisterEntity(freeCamera);
+        freeCamera.SetEnabled(false);
+
+        renderer = AddComponent<Renderer>();
+        renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
+        renderer.mesh = ResourceManager.Meshes.bambang;
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.F1))
+        {
+            ToggleFreeCam();
+        }
+        if(isPlayerFrozen) return;
         Move(dt);
         Turn(dt);
 
+    }
+
+    void ToggleFreeCam()
+    {
+        bool toEnableFreeCam = Onstage.SceneRegistry.CurrentCamera == playerCamera;
+        var newCam = toEnableFreeCam ? freeCamera.camera : playerCamera;
+        Onstage.SceneRegistry.CurrentCamera = newCam;
+        if (toEnableFreeCam)
+        {
+            freeCamera.SetEnabled(true);
+            isPlayerFrozen = true;
+        }
+        else
+        {
+            freeCamera.SetEnabled(false);
+            isPlayerFrozen = false;
+        }
     }
 
     void Move(float dt)
@@ -55,7 +90,7 @@ public class Player : Entity
 
         float wishSpeed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
         var wishDir = moveRight + moveForward;
-        if(wishDir.Length == 0)
+        if (wishDir.Length == 0)
         {
             return;
         }
@@ -66,7 +101,7 @@ public class Player : Entity
 
     void RequestJump(float dt)
     {
-        if(physics.IsGrounded)
+        if (physics.IsGrounded)
             physics.Push(new Vector3(0, 5f, 0));
     }
 
@@ -106,8 +141,8 @@ public class Player : Entity
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
-        Transform.Rotation = yaw * Transform.Rotation * pitch;
+        Transform.LocalRotation = yaw * Transform.LocalRotation * pitch;
 
-        Transform.Rotation.Normalize();
+        Transform.LocalRotation.Normalize();
     }
 }

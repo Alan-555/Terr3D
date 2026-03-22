@@ -14,6 +14,9 @@ public abstract class Entity : IThinker
 
     public IThinker Thinker => this;
 
+    public bool IsEnabled => isEnabled;
+    bool isEnabled = true;
+
 
     public Entity(Scene scene, string name)
     {
@@ -37,6 +40,14 @@ public abstract class Entity : IThinker
             component.Thinker.OnTransformUpdate();
     }
 
+    public void SetEnabled(bool state)
+    {
+        isEnabled = state;
+        if (state)
+            OnEnable();
+        else
+            OnDisable();
+    }
 
 
     public override string ToString() => $"{Name} @ {Transform}";

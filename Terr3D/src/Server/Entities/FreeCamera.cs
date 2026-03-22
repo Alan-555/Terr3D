@@ -55,7 +55,7 @@ public class FreeCamera : Entity
 
         float speed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
 
-        Transform.Position += (moveRight+moveUp+moveForward) * dt * speed;
+        Transform.LocalPosition += (moveRight+moveUp+moveForward) * dt * speed;
     }
 
     void Turn(float dt)
@@ -81,8 +81,8 @@ public class FreeCamera : Entity
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
-        Transform.Rotation = yaw * Transform.Rotation * pitch;
+        Transform.LocalRotation = yaw * Transform.LocalRotation * pitch;
 
-        Transform.Rotation.Normalize();
+        Transform.LocalRotation.Normalize();
     }
 }

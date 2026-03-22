@@ -15,11 +15,11 @@ public class DebugEntity : Entity
         renderer = AddComponent<Renderer>();
 
         renderer.mesh = mesh;
-        renderer.ShaderProgramID = ResourceManager.DebugShader;
+        renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
     }
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
-        Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.Rotation;
+        Transform.LocalRotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.LocalRotation;
     }
 }

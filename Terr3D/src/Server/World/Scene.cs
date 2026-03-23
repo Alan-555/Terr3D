@@ -13,7 +13,7 @@ public class Scene
 
     public void InitWorld()
     {
-        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "res/textures/terrain.png");
+        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "res/textures/terrain.bmp");
         SceneRegistry.SetWorldSpawn(worldSpawn);
     }
 

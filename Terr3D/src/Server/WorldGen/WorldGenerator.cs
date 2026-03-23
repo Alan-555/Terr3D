@@ -9,14 +9,12 @@ namespace Terr3D.Server.WorldGen;
 public class WorldGenerator
 {
     //Number of chunks per axis
-    public const int TrianglesPerChunk = 32;
-    public const int TrianglesPerMeter = 4;
-    public static int NumChunks = 16;
-
+    public const int TrianglesPerChunk = 64;
+    public const int TrianglesPerMeter = 5;
 
     public static List<Mesh> GenerateTerrainMesh(WorldSpawn worldSpawn)
     {
-        NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * TrianglesPerMeter / TrianglesPerChunk);
+        var NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * TrianglesPerMeter / TrianglesPerChunk);
         List<Mesh> meshes = [];
         float step = worldSpawn.TerrainSize / NumChunks;
         var rootOffset = worldSpawn.Pivot;
@@ -26,8 +24,8 @@ public class WorldGenerator
             {
                 float px = x * step + rootOffset.X;
                 float pz = z * step + rootOffset.Z;
-                float h = (float)Random.Shared.NextDouble();
-                var terrainMesh = GeneratePlane(TrianglesPerChunk, step, new((float)x/NumChunks,0,(float)z/NumChunks), (x, z) => worldSpawn.SampleHeight(new Vector2(x,z))+h, new(px,0,pz));
+                float h = 0;//(float)Random.Shared.NextDouble();
+                var terrainMesh = GeneratePlane(TrianglesPerChunk, step, new((float)x/NumChunks,0,(float)z/NumChunks), (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x,z))+h, new(px,0,pz));
                 meshes.Add(terrainMesh);
             }
         }

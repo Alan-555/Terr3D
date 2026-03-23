@@ -25,8 +25,9 @@ public static class Diagnostics
             output = Console.Error;
         }
         var time = DateTime.Now.ToLocalTime();
-        output.WriteLine($"({time}) [{level}] {message}");
-        output.WriteLine(args);
+        output.WriteLine($"{time} [{level}] -> {message}");
+        if(args.Length>0)
+            output.WriteLine(args);
     }
 
 

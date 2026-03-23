@@ -69,8 +69,8 @@ public class WorldSpawn : Entity
     /// <returns>World space height at that position</returns>
     public float SampleHeight(Vector3 worldPos)
     {
-        var mapSpacePos = WorldToNormalisedMapSpace(worldPos) * terrainMap.Width;
-        float height = WorldHelpers.SampleBilinear(terrainMap, mapSpacePos.X, mapSpacePos.Y).R / 255f;
+        var mapSpacePos = WorldToNormalisedMapSpace(worldPos) * (terrainMap.Width - 1);
+        float height = WorldHelpers.SampleBilinearHeight(terrainMap, mapSpacePos.X, mapSpacePos.Y);
 
         return height * TerrainHeight;
     }
@@ -83,5 +83,30 @@ public class WorldSpawn : Entity
     public float SampleHeight(Vector2 worldPos)
     {
         return SampleHeight(new Vector3(worldPos.X, 0, worldPos.Y));
+    }
+
+    /// <summary>
+    /// Samples height at the specified Vector3 world position
+    /// USES GAUSSIAN BLUR! VERY SLOW!
+    /// </summary>
+    /// <param name="worldPos">The position in world</param>
+    /// <returns>World space height at that position</returns>
+    public float SampleHeightSlow(Vector3 worldPos)
+    {
+        var mapSpacePos = WorldToNormalisedMapSpace(worldPos) * (terrainMap.Width - 1);
+        float height = WorldHelpers.SampleGaussianHeight(terrainMap, mapSpacePos.X, mapSpacePos.Y);
+
+        return height * TerrainHeight;
+    }
+
+    /// <summary>
+    /// Samples height at the specified X,Z world position (ignoring Y axis)
+    /// USES GAUSSIAN BLUR! VERY SLOW!
+    /// </summary>
+    /// <param name="worldPos">The position in the world (X,Z)</param>
+    /// <returns>World space height at that position</returns>
+    public float SampleHeightSlow(Vector2 worldPos)
+    {
+        return SampleHeightSlow(new Vector3(worldPos.X, 0, worldPos.Y));
     }
 }

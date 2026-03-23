@@ -25,20 +25,21 @@ public class Scene
 
         SceneRegistry.CurrentCamera = player.playerCamera;
 
-        DebugEntity myCube = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
-        myCube.Transform.LocalPosition = new Vector3(0, 0, -1);
-        SceneRegistry.RegisterEntity(myCube);
-        myCube.AddComponent<Physics>();
+        DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
+        dragon.Transform.Position = new Vector3(0, 0, -1);
+        SceneRegistry.RegisterEntity(dragon);
+        dragon.AddComponent<Physics>();
 
-        DebugEntity tea = new(this, "dragon", ResourceManager.Meshes.tea);
-        tea.Transform.LocalPosition = new Vector3(5, 0, 0);
-        tea.Transform.LocalRotation = Quaternion.FromEulerAngles(0, -90, 0);
+        DebugEntity tea = new(this, "tea", ResourceManager.Meshes.tea, false);
+        tea.Transform.Position = new Vector3(5, 0, 0);
+        tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
+        tea.Transform.SetParent(dragon.Transform);
 
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
-            bb.Transform.LocalPosition = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
+            bb.Transform.Position = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
             SceneRegistry.RegisterEntity(bb);
             bb.AddComponent<Physics>();
         }
@@ -77,7 +78,7 @@ public class Scene
             int viewLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "view");
             int projectionLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "projection");
 
-            var modelMatrix = renderer.Transform.LocalMatrix;
+            var modelMatrix = renderer.Transform.GlobalMatrix;
             var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
             var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
             GL.UniformMatrix4(modelLocation, false, ref modelMatrix);

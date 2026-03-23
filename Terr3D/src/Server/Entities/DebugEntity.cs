@@ -9,17 +9,20 @@ namespace Terr3D.Server.Entities;
 public class DebugEntity : Entity
 {
     Renderer renderer;
+    bool doRotate = true;
 
-    public DebugEntity(Scene scene, string name, Mesh mesh) : base(scene, name)
+    public DebugEntity(Scene scene, string name, Mesh mesh, bool doRotate = true) : base(scene, name)
     {
-        renderer = AddComponent<Renderer>();
+        this.doRotate = doRotate;
 
+        renderer = AddComponent<Renderer>();
         renderer.mesh = mesh;
         renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
     }
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
-        Transform.LocalRotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.LocalRotation;
+        if(doRotate)
+            Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.Rotation;
     }
 }

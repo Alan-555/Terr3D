@@ -6,14 +6,14 @@ namespace Terr3D.Server.Components;
 
 public class Transform() : Component
 {
-    public Transform? Parent { get; set; }
+    public Transform? Parent { get; private set; }
     public Vector3 LocalPosition
     {
         get => _localPos;
         set
         {
-            SetDirty();
             _localPos = value;
+            SetDirty();
         }
     }
     public Vector3 _localPos = new();
@@ -22,8 +22,8 @@ public class Transform() : Component
         get => _localRot;
         set
         {
-            SetDirty();
             _localRot = value;
+            SetDirty();
         }
     }
     public Quaternion _localRot = Quaternion.Identity;
@@ -32,18 +32,18 @@ public class Transform() : Component
         get => _localScale;
         set
         {
-            SetDirty();
             _localScale = value;
+            SetDirty();
         }
     }
     public Vector3 _localScale = new(1, 1, 1);
 
-    public Vector3 GlobalPosition
+    public Vector3 Position
     {
         get
         {
             if (Parent == null) return LocalPosition;
-            return GlobalModelMatrix.ExtractTranslation();
+            return GlobalMatrix.ExtractTranslation();
         }
         set
         {
@@ -53,17 +53,17 @@ public class Transform() : Component
                 return;
             }
 
-            Matrix4 parentGlobalInverse = Matrix4.Invert(Parent.GlobalModelMatrix);
+            Matrix4 parentGlobalInverse = Matrix4.Invert(Parent.GlobalMatrix);
             LocalPosition = Vector3.TransformPosition(value, parentGlobalInverse);
         }
     }
 
-    public Quaternion GlobalRotation
+    public Quaternion Rotation
     {
         get
         {
             if (Parent == null) return LocalRotation;
-            return LocalRotation * Parent.GlobalRotation;
+            return LocalRotation * Parent.Rotation;
         }
         set
         {
@@ -72,18 +72,18 @@ public class Transform() : Component
                 LocalRotation = value;
                 return;
             }
-            Quaternion parentInverse = Quaternion.Invert(Parent.GlobalRotation);
+            Quaternion parentInverse = Quaternion.Invert(Parent.Rotation);
             LocalRotation = value * parentInverse;
         }
     }
 
-    public Vector3 GlobalScale
+    public Vector3 Scale
     {
         get
         {
             if (Parent == null) return LocalScale;
 
-            Vector3 parentScale = Parent.GlobalScale;
+            Vector3 parentScale = Parent.Scale;
             return new Vector3(LocalScale.X * parentScale.X, LocalScale.Y * parentScale.Y, LocalScale.Z * parentScale.Z);
         }
         set
@@ -94,7 +94,7 @@ public class Transform() : Component
                 return;
             }
 
-            Vector3 parentScale = Parent.GlobalScale;
+            Vector3 parentScale = Parent.Scale;
             LocalScale = new Vector3(value.X / parentScale.X, value.Y / parentScale.Y, value.Z / parentScale.Z);
         }
     }
@@ -108,7 +108,7 @@ public class Transform() : Component
 
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
-    public Matrix4 GlobalModelMatrix => (Parent?.GlobalModelMatrix ?? Matrix4.Identity) * LocalMatrix;
+    public Matrix4 GlobalMatrix => LocalMatrix * (Parent?.GlobalMatrix ?? Matrix4.Identity);//TODO: global matrix caching. Propagate invalidation to children!!!!
     Matrix4? _cachedLocalMatrix = null;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -129,6 +129,16 @@ public class Transform() : Component
         return _cachedLocalMatrix.Value;
     }
 
+    public void SetParent(Transform parent)
+    {
+        var worldPos = Position;
+        var worldRot = Rotation;
+        var worldScale = Scale;
+        Parent = parent;
+        Position = worldPos;
+        Rotation = worldRot;
+        Scale = worldScale;
+    }
 
 
     public override string ToString() => $"{LocalPosition}";

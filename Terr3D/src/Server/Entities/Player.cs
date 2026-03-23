@@ -82,8 +82,8 @@ public class Player : Entity
             move.X += 1;
         if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.Space))
             RequestJump(dt);
-        var localRight = new Vector4(1, 0, 0, 0) * Transform.LocalMatrix;
-        var localForward = new Vector4(0, 0, 1, 0) * Transform.LocalMatrix;
+        var localRight = new Vector4(1, 0, 0, 0) * Transform.GlobalMatrix;
+        var localForward = new Vector4(0, 0, 1, 0) * Transform.GlobalMatrix;
 
         var moveRight = move.X * localRight.Xyz;
         var moveForward = move.Z * localForward.Xyz;
@@ -141,8 +141,8 @@ public class Player : Entity
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
-        Transform.LocalRotation = yaw * Transform.LocalRotation * pitch;
+        Transform.Rotation = yaw * Transform.Rotation * pitch;
 
-        Transform.LocalRotation.Normalize();
+        Transform.Rotation.Normalize();
     }
 }

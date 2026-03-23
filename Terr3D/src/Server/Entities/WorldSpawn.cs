@@ -17,9 +17,9 @@ public class WorldSpawn : Entity
     public const float PixelUnits = 0.12f;
 
     public const float TerrainHeight = 255 * PixelUnits;
-    public float TerrainSize {get; private set;}
+    public float TerrainSize { get; private set; }
 
-    public Vector3 Pivot => new(-TerrainSize/2f, 0, -TerrainSize/2f);
+    public Vector3 Pivot => new(-TerrainSize / 2f, 0, -TerrainSize / 2f);
 
     Image<Rgba32> terrainMap;
 
@@ -33,7 +33,7 @@ public class WorldSpawn : Entity
     {
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
 
-        if(terrainMap.Width != terrainMap.Height)
+        if (terrainMap.Width != terrainMap.Height)
         {
             throw new Exception("Terrain map has to be a square!");
         }
@@ -41,7 +41,7 @@ public class WorldSpawn : Entity
         TerrainSize = terrainMap.Width * PixelUnits;
         Diagnostics.Info("Begin terrain generation...");
         meshes = WorldGenerator.GenerateTerrainMesh(this);
-        foreach(var mesh in meshes)
+        foreach (var mesh in meshes)
         {
             var renderer = AddComponent<Renderer>();
             renderer.mesh = mesh;
@@ -108,5 +108,19 @@ public class WorldSpawn : Entity
     public float SampleHeightSlow(Vector2 worldPos)
     {
         return SampleHeightSlow(new Vector3(worldPos.X, 0, worldPos.Y));
+    }
+
+    public Vector3 GetTerrainNormal(Vector3 position)
+    {
+        float delta = 0.1f;
+
+        float left = SampleHeight(position + new Vector3(-delta, 0, 0));
+        float right = SampleHeight(position + new Vector3(delta, 0, 0));
+        float back = SampleHeight(position + new Vector3(0, 0, -delta));
+        float forward = SampleHeight(position + new Vector3(0, 0, delta));
+
+        Vector3 normal = new Vector3(left - right, 2f * delta, back - forward);
+
+        return normal.Normalized();
     }
 }

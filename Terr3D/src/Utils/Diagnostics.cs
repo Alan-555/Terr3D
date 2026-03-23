@@ -24,7 +24,7 @@ public static class Diagnostics
         {
             output = Console.Error;
         }
-        var time = DateTime.Now.ToLocalTime();
+        var time = DateTime.Now.ToLongTimeString();
         output.WriteLine($"{time} [{level}] -> {message}");
         if(args.Length>0)
             output.WriteLine(args);

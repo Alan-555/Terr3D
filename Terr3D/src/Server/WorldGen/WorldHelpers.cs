@@ -1,3 +1,4 @@
+using OpenTK.Mathematics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 
@@ -44,11 +45,13 @@ public static class WorldHelpers
         return (blendedHeight / weightSum) / 255f;
     }
 
-    
+
     public static float SampleBilinearHeight(Image<Rgba32> image, float x, float y)
     {
-        x = Math.Clamp(x, 0, image.Width - 1);
-        y = Math.Clamp(y, 0, image.Height - 1);
+        if (x < 0 || y < 0 || x >= image.Width - 1 || y >= image.Height - 1)
+            return 2f;
+        //x = Math.Clamp(x, 0, image.Width - 1);
+        //y = Math.Clamp(y, 0, image.Height - 1);
 
         int x1 = (int)Math.Floor(x);
         int y1 = (int)Math.Floor(y);
@@ -77,4 +80,5 @@ public static class WorldHelpers
         return blendedHeight / 255f;
     }
 
+    
 }

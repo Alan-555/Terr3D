@@ -13,13 +13,15 @@ public class Scene
 
     public void InitWorld()
     {
-        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "res/textures/terrain.bmp");
+        Diagnostics.Info("Initialising world...");
+        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.bmp");
         SceneRegistry.SetWorldSpawn(worldSpawn);
+        Diagnostics.Info("Scene init done");
     }
 
     public void InitDebugScene()
     {
-
+        Diagnostics.Info("Spawning debug entities...");
         Player player = new Player(this, "Player");
         SceneRegistry.RegisterEntity(player);
 
@@ -43,10 +45,6 @@ public class Scene
             SceneRegistry.RegisterEntity(bb);
             bb.AddComponent<Physics>();
         }
-
-
-
-        Diagnostics.Info("Scene init done");
     }
 
 
@@ -72,6 +70,7 @@ public class Scene
 
         foreach (var renderer in allRenderers)
         {
+            if(!renderer.IsEnabled) continue;
             GL.UseProgram(renderer.ShaderProgramID);
 
             int modelLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "model");

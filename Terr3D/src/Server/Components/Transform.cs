@@ -63,7 +63,7 @@ public class Transform() : Component
         get
         {
             if (Parent == null) return LocalRotation;
-            return LocalRotation * Parent.Rotation;
+            return Parent.Rotation * LocalRotation;
         }
         set
         {
@@ -73,7 +73,7 @@ public class Transform() : Component
                 return;
             }
             Quaternion parentInverse = Quaternion.Invert(Parent.Rotation);
-            LocalRotation = value * parentInverse;
+            LocalRotation =  parentInverse * value;
         }
     }
 

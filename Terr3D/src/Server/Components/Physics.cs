@@ -45,7 +45,6 @@ public class Physics : Component
             ApplyFriction(dt);
         }
 
-
         Transform.Position += velocity * dt;
 
 

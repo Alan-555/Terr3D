@@ -26,17 +26,36 @@ public class Player : Entity
 
     public Player(Scene scene, string name) : base(scene, name)
     {
-        playerCamera = AddComponent<Camera>();
+        //Spawn the camera pivot
+        EmptyEntity cameraPivot = new(scene, name);
+        scene.SceneRegistry.RegisterEntity(cameraPivot);
+        cameraPivot.Transform.SetParent(Transform);
+        cameraPivot.Transform.LocalPosition = new(0,1.8f,0);
+
+        //Attach the camera component to the pivot
+        playerCamera = cameraPivot.AddComponent<Camera>();
+
+        //Spawn the mesh representation of the player
+        EmptyEntity playerMesh = new(scene, name);
+        scene.SceneRegistry.RegisterEntity(playerMesh);
+        playerMesh.Transform.SetParent(Transform);
+        playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0,MathF.PI,0);
+
+        //Add a renderer to the mesh
+        renderer = playerMesh.AddComponent<Renderer>();
+        renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
+        renderer.mesh = ResourceManager.Meshes.bambang;
+        renderer.SetEnabled(false);
+
+        //So player can move
         physics = AddComponent<Physics>();
 
-
+        //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");
         scene.SceneRegistry.RegisterEntity(freeCamera);
         freeCamera.SetEnabled(false);
 
-        renderer = AddComponent<Renderer>();
-        renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
-        renderer.mesh = ResourceManager.Meshes.bambang;
+        
     }
 
     public override void OnUpdate(float dt)
@@ -59,11 +78,18 @@ public class Player : Entity
         Onstage.SceneRegistry.CurrentCamera = newCam;
         if (toEnableFreeCam)
         {
+            renderer.SetEnabled(true);
             freeCamera.SetEnabled(true);
             isPlayerFrozen = true;
+            if (!Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
+            {
+                freeCamera.Transform.Position = playerCamera.Transform.Position;
+                freeCamera.Transform.Rotation = playerCamera.Transform.Rotation;
+            }
         }
         else
         {
+            renderer.SetEnabled(false);
             freeCamera.SetEnabled(false);
             isPlayerFrozen = false;
         }
@@ -141,7 +167,8 @@ public class Player : Entity
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
-        Transform.Rotation = yaw * Transform.Rotation * pitch;
+        Transform.Rotation = yaw * Transform.Rotation;
+        playerCamera.Transform.Rotation =  playerCamera.Transform.Rotation * pitch;
 
         Transform.Rotation.Normalize();
     }

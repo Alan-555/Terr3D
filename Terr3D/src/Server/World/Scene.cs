@@ -13,7 +13,7 @@ public class Scene
 
     public void InitWorld()
     {
-        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "hm.png");
+        WorldSpawn worldSpawn = new WorldSpawn(this, "worldspawn", "res/textures/terrain.png");
         SceneRegistry.SetWorldSpawn(worldSpawn);
     }
 
@@ -32,7 +32,7 @@ public class Scene
 
         DebugEntity tea = new(this, "dragon", ResourceManager.Meshes.tea);
         tea.Transform.LocalPosition = new Vector3(5, 0, 0);
-        tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
+        tea.Transform.LocalRotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
 
         for (int i = 0; i < 100; i++)

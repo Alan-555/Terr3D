@@ -6,6 +6,7 @@ using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.World;
 using Terr3D.Server.WorldGen;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
@@ -13,10 +14,12 @@ namespace Terr3D.Server.Entities;
 public class WorldSpawn : Entity
 {
 
-    public const float TerrainHeight = 32;
-    public const float TerrainSize = 64;
+    public const float PixelUnits = 0.12f;
 
-    public static Vector3 Pivot => new(-TerrainSize/2f, 0, -TerrainSize/2f);
+    public const float TerrainHeight = 255 * PixelUnits;
+    public float TerrainSize {get; private set;}
+
+    public Vector3 Pivot => new(-TerrainSize/2f, 0, -TerrainSize/2f);
 
     Image<Rgba32> terrainMap;
 
@@ -35,6 +38,8 @@ public class WorldSpawn : Entity
             throw new Exception("Terrain map has to be a square!");
         }
 
+        TerrainSize = terrainMap.Width * PixelUnits;
+        Diagnostics.Info("Begin terrain generation...");
         meshes = WorldGenerator.GenerateTerrainMesh(this);
         foreach(var mesh in meshes)
         {

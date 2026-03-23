@@ -16,6 +16,7 @@ public static class ResourceManager
     public static MeshesData Meshes { get; private set; }
 
 
+
     public static void InitialiseGPUResources()
     {
         Diagnostics.Info("Loading and compiling shaders...");

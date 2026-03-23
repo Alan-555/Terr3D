@@ -19,7 +19,7 @@ public class Camera : Component
 
     Matrix4 ComputeViewMatrix()
     {
-        _cachedViewMatrix = Transform.ModelMatrix.Inverted();
+        _cachedViewMatrix = Transform.LocalMatrix.Inverted();
         return _cachedViewMatrix.Value;
     }
 

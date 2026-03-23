@@ -77,7 +77,7 @@ public class Scene
             int viewLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "view");
             int projectionLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "projection");
 
-            var modelMatrix = renderer.Transform.ModelMatrix;
+            var modelMatrix = renderer.Transform.LocalMatrix;
             var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
             var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
             GL.UniformMatrix4(modelLocation, false, ref modelMatrix);

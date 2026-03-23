@@ -82,8 +82,8 @@ public class Player : Entity
             move.X += 1;
         if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.Space))
             RequestJump(dt);
-        var localRight = new Vector4(1, 0, 0, 0) * Transform.ModelMatrix;
-        var localForward = new Vector4(0, 0, 1, 0) * Transform.ModelMatrix;
+        var localRight = new Vector4(1, 0, 0, 0) * Transform.LocalMatrix;
+        var localForward = new Vector4(0, 0, 1, 0) * Transform.LocalMatrix;
 
         var moveRight = move.X * localRight.Xyz;
         var moveForward = move.Z * localForward.Xyz;

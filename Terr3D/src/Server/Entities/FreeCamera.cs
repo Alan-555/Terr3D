@@ -45,9 +45,9 @@ public class FreeCamera : Entity
             move.Y = 1;
         if (Screen.Instance.KeyboardState.IsKeyDown(Keys.C))
             move.Y = -1;
-        var localRight = new Vector4(1,0,0,0) * Transform.ModelMatrix;
-        var localUp = new Vector4(0,1,0,0) * Transform.ModelMatrix;
-        var localForward = new Vector4(0,0,1,0) * Transform.ModelMatrix;
+        var localRight = new Vector4(1,0,0,0) * Transform.LocalMatrix;
+        var localUp = new Vector4(0,1,0,0) * Transform.LocalMatrix;
+        var localForward = new Vector4(0,0,1,0) * Transform.LocalMatrix;
 
         var moveRight = move.X * localRight.Xyz;
         var moveUp = move.Y * localUp.Xyz;

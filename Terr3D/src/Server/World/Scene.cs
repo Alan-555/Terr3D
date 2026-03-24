@@ -41,7 +41,7 @@ public class Scene
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
-            bb.Transform.Position = new Vector3(Random.Shared.Next(0,16), 100, Random.Shared.Next(0,16));
+            bb.Transform.Position = new Vector3(Random.Shared.Next(0, 16), 100, Random.Shared.Next(0, 16));
             SceneRegistry.RegisterEntity(bb);
             bb.AddComponent<Physics>();
         }
@@ -52,12 +52,12 @@ public class Scene
     {
         foreach (var ent in SceneRegistry.entities)
         {
-            if(!ent.IsEnabled)
+            if (!ent.IsEnabled)
                 continue;
             ent.OnUpdate(dt);
             foreach (var c in ent.components)
             {
-                if(!c.IsEnabled)
+                if (!c.IsEnabled)
                     continue;
                 c.OnUpdate(dt);
             }
@@ -70,7 +70,7 @@ public class Scene
 
         foreach (var renderer in allRenderers)
         {
-            if(!renderer.IsEnabled) continue;
+            if (!renderer.IsEnabled) continue;
             GL.UseProgram(renderer.ShaderProgramID);
 
             int modelLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "model");
@@ -89,6 +89,26 @@ public class Scene
             GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 
             GL.BindVertexArray(0);
+        }
+
+        var shaderInvokers = SceneRegistry.components.OfType<ShaderInvoker>();
+        foreach (var shaderInvoker in shaderInvokers)
+        {
+            if (!shaderInvoker.IsEnabled || shaderInvoker.GetType() != typeof(ShaderInvoker)) continue;
+            GL.UseProgram(shaderInvoker.ShaderProgramID);
+            //GL.DepthFunc(DepthFunction.Lequal);
+            var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
+            var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
+
+            Matrix4 invProjView = (viewMatrix * projectionMatrix).Inverted();
+            var sun = new Vector3(MathF.PI, 0, 0);
+
+            int invProjViewLoc = GL.GetUniformLocation(shaderInvoker.ShaderProgramID, "invProjView");
+            int sunDirLoc = GL.GetUniformLocation(shaderInvoker.ShaderProgramID, "sunDir");
+            GL.UniformMatrix4(invProjViewLoc, false, ref invProjView);
+            GL.Uniform3(sunDirLoc, ref sun);
+            GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
+            //GL.DepthFunc(DepthFunction.Less);
         }
     }
 

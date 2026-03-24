@@ -4,7 +4,7 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader unlitFog);
+public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang);
 
 public static class ResourceManager
@@ -29,7 +29,8 @@ public static class ResourceManager
     static void InitShaders()
     {
         var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog");
-        Shaders = new(unlitFog: unlitFog);
+        var sky = ShaderLoader.LoadSurfaceShader("Sky");
+        Shaders = new(unlitFog: unlitFog, sky: sky);
     }
 
     static void LoadMeshes()

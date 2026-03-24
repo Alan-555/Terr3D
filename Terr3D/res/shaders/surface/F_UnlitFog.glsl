@@ -8,7 +8,7 @@ out vec4 FragColor;
 void main() {
     float dist = -viewSpace.z;
 
-    float density = 00;
+    float density = 0.05f;
     vec3 fogColor = vec3(0.2, 0.3, 0.3);
     float fogFactor = 1.0 - exp(-density * dist);
 

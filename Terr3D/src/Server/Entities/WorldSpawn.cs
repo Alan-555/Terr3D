@@ -48,6 +48,11 @@ public class WorldSpawn : Entity
             renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
             renderers.Add(renderer);
         }
+
+        //sky quad
+        var sky = AddComponent<ShaderInvoker>();
+        sky.ShaderProgramID = ResourceManager.Shaders.sky;
+        
     }
 
 

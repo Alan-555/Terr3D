@@ -33,12 +33,12 @@ public class SceneRegistry
         if(component is Renderer renderer)
         {
             //try retrieving the list of common shaders
-            var list = renderers.GetValueOrDefault(renderer.ShaderProgramID);
+            var list = renderers.GetValueOrDefault(renderer.ShaderProgram);
             //if null, create a new one and add it to the dict
             if(list is null)
             {
                 list = new();
-                renderers[renderer.ShaderProgramID] = list;
+                renderers[renderer.ShaderProgram] = list;
             }
             //add the renderer
             list.Add(renderer);               

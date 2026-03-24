@@ -40,7 +40,7 @@ public abstract class Entity : IThinker
         Onstage.SceneRegistry.RegisterComponent(component);
     }
 
-    public Renderer AddRenderer(int shader, Mesh mesh)
+    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh)
     {
         var renderer = new Renderer(shader, mesh);
         AddComponent(renderer);

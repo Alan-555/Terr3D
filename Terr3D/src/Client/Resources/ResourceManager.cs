@@ -28,8 +28,8 @@ public static class ResourceManager
 
     static void InitShaders()
     {
-        var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog");
-        var sky = ShaderLoader.LoadSurfaceShader("Sky");
+        var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog", CommonUniformsFlags.TRANSFORM_TO_NDC);
+        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY);
         Shaders = new(unlitFog: unlitFog, sky: sky);
     }
 
@@ -47,11 +47,11 @@ public static class ResourceManager
     {
         const string shaderPath = rootPath + "shaders/";
 
-        public static SurfaceShader LoadSurfaceShader(string name)
+        public static SurfaceShader LoadSurfaceShader(string name, CommonUniformsFlags flags)
         {
             var v = ReadShader("surface", "V_" + name);
             var f = ReadShader("surface", "F_" + name);
-            return new(v, f);
+            return new(v, f, flags);
         }
 
         static Shader LoadShader(string path, string name, ShaderType shaderType)

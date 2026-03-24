@@ -66,32 +66,41 @@ public class Scene
 
     public void RenderScene(float aspectRatio)
     {
-        var allRenderers = SceneRegistry.renderers;
-
-        foreach (var (shader, renderers) in allRenderers)
+        var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
+        var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
+        foreach (var (_, renderers) in SceneRegistry.renderers)
         {
+            var shader = renderers[0].ShaderProgram;
+            shader.Use();
             foreach (var renderer in renderers)
             {
                 if (!renderer.IsEnabled) continue;
-                GL.UseProgram(renderer.ShaderProgramID);
 
-                int modelLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "model");
-                int viewLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "view");
-                int projectionLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "projection");
-
-                var modelMatrix = renderer.Transform.GlobalMatrix;
-                var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
-                var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
-                
-                GL.UniformMatrix4(modelLocation, false, ref modelMatrix);
-                GL.UniformMatrix4(viewLocation, false, ref viewMatrix);
-                GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
+                if (shader.unifFlags.HasFlag(CommonUniformsFlags.TRANSFORM_TO_NDC))
+                {
+                    var modelMatrix = renderer.Transform.GlobalMatrix;
+                    shader.SetUniform("model", ref modelMatrix);
+                    shader.SetUniform("view", ref viewMatrix);
+                    shader.SetUniform("projection", ref projectionMatrix);
+                }
+                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SKY))
+                {
+                    GL.DepthFunc(DepthFunction.Lequal);
+                    Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
+                    var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
+                    shader.SetUniform("invProjView", ref invProjView);
+                }
 
                 GL.BindVertexArray(renderer.mesh.VAO);
 
                 GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 
                 GL.BindVertexArray(0);
+                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SKY))
+                {
+                    GL.DepthFunc(DepthFunction.Less);
+
+                }
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using Terr3D.Utils;
@@ -32,10 +33,13 @@ public class Shader : GPU_Resource
 public class ShaderProgram : GPU_Resource
 {
 
-    Dictionary<string,int> uniforms = new();
+    public CommonUniformsFlags unifFlags = CommonUniformsFlags.NONE;
 
-    public ShaderProgram(Shader[] shaders)
+    Dictionary<string, int> uniforms = new();
+
+    public ShaderProgram(CommonUniformsFlags flags, params Shader[] shaders)
     {
+        unifFlags = flags;
         _resHandle = GL.CreateProgram();
         foreach (var sh in shaders)
         {
@@ -62,17 +66,17 @@ public class ShaderProgram : GPU_Resource
 
     private void LoadUniforms()
     {
-         GL.GetProgram(this, GetProgramParameterName.ActiveUniforms, out var numUniforms);
-         for(int i = 0; i < numUniforms; i++)
+        GL.GetProgram(this, GetProgramParameterName.ActiveUniforms, out var numUniforms);
+        for (int i = 0; i < numUniforms; i++)
         {
-            GL.GetActiveUniform(this, i, 256, out  _ , out _, out _, out var name);
+            GL.GetActiveUniform(this, i, 256, out _, out _, out _, out var name);
             int loc = GL.GetUniformLocation(this, name);
-            if(loc != -1)
+            if (loc != -1)
             {
                 uniforms[name] = loc;
                 Console.WriteLine($"Loaded uniform {name} with location of {loc}");
             }
-            
+
         }
     }
 
@@ -94,8 +98,8 @@ public class ShaderProgram : GPU_Resource
                 break;
             case Matrix4 v:
                 GL.UniformMatrix4(location, false, ref v);
-            break;
-}
+                break;
+        }
     }
 
     public override void Dispose()
@@ -104,4 +108,12 @@ public class ShaderProgram : GPU_Resource
             GL.DeleteProgram(this);
         base.Dispose();
     }
+}
+
+[Flags]
+public enum CommonUniformsFlags
+{
+    NONE = 0,
+    TRANSFORM_TO_NDC = 1,
+    USE_SKY = 2
 }

@@ -48,7 +48,7 @@ public class WorldSpawn : Entity
         }
 
         //sky quad
-        AddRenderer(ResourceManager.Shaders.unlitFog, ResourceManager.Meshes.quad);
+        var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
         
     }
 

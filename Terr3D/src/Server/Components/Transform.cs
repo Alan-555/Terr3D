@@ -16,7 +16,7 @@ public class Transform() : Component
             SetDirty();
         }
     }
-    public Vector3 _localPos = new();
+    private Vector3 _localPos = new();
     public Quaternion LocalRotation
     {
         get => _localRot;
@@ -26,7 +26,7 @@ public class Transform() : Component
             SetDirty();
         }
     }
-    public Quaternion _localRot = Quaternion.Identity;
+    private Quaternion _localRot = Quaternion.Identity;
     public Vector3 LocalScale
     {
         get => _localScale;
@@ -36,7 +36,7 @@ public class Transform() : Component
             SetDirty();
         }
     }
-    public Vector3 _localScale = new(1, 1, 1);
+    private Vector3 _localScale = new(1, 1, 1);
 
     public Vector3 Position
     {

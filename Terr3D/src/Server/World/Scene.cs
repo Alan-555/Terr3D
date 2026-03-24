@@ -89,6 +89,8 @@ public class Scene
                     Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
                     var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
                     shader.SetUniform("invProjView", ref invProjView);
+                    Vector3 sunDir = Vector3.Transform(Vector3.UnitZ, SceneRegistry.Worldspawn.Sun.Transform.Rotation);
+                    shader.SetUniform("sunDir", ref sunDir);
                 }
 
                 GL.BindVertexArray(renderer.mesh.VAO);

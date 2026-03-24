@@ -27,6 +27,8 @@ public class WorldSpawn : Entity
 
     List<Mesh> meshes;
 
+    public Entity Sun;
+
 
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
@@ -49,7 +51,16 @@ public class WorldSpawn : Entity
 
         //sky quad
         var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
-        
+        Sun = new EmptyEntity(scene, "The sun");
+        Sun.Transform.Euler = new(-MathF.PI, 0, 0);
+    }
+
+    public override void OnUpdate(float dt)
+    {
+        base.OnUpdate(dt);
+        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, 0.1f * dt);
+        Sun.Transform.Rotation *= rotationDelta;
+        Sun.Transform.Rotation.Normalize();
     }
 
 

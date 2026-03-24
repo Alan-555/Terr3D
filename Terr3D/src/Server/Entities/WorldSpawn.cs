@@ -50,8 +50,9 @@ public class WorldSpawn : Entity
         }
 
         //sky quad
-        var sky = AddComponent<ShaderInvoker>();
-        sky.ShaderProgramID = ResourceManager.Shaders.sky;
+        var sky = AddComponent<Renderer>();
+        sky.ShaderProgramID = ResourceManager.Shaders.unlitFog;
+        sky.mesh = ResourceManager.Meshes.quad;
         
     }
 

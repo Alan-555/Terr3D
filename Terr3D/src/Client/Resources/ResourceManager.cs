@@ -5,7 +5,7 @@ using Terr3D.Utils;
 namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang);
+public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad);
 
 public static class ResourceManager
 {
@@ -38,8 +38,9 @@ public static class ResourceManager
         var dragon = MeshLoader.LoadFromObj("dragon");
         var tea = MeshLoader.LoadFromObj("tea");
         var bambang = MeshLoader.LoadFromObj("bambang");
+        var quad = MeshLoader.LoadFromObj("quad");
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang);
+        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad);
     }
 
     private static class ShaderLoader

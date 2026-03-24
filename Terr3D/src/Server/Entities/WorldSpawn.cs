@@ -43,16 +43,12 @@ public class WorldSpawn : Entity
         meshes = WorldGenerator.GenerateTerrainMesh(this);
         foreach (var mesh in meshes)
         {
-            var renderer = AddComponent<Renderer>();
-            renderer.mesh = mesh;
-            renderer.ShaderProgramID = ResourceManager.Shaders.unlitFog;
+            var renderer = AddRenderer(ResourceManager.Shaders.unlitFog, mesh);
             renderers.Add(renderer);
         }
 
         //sky quad
-        var sky = AddComponent<Renderer>();
-        sky.ShaderProgramID = ResourceManager.Shaders.unlitFog;
-        sky.mesh = ResourceManager.Meshes.quad;
+        AddRenderer(ResourceManager.Shaders.unlitFog, ResourceManager.Meshes.quad);
         
     }
 

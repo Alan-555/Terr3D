@@ -1,4 +1,5 @@
 using OpenTK.Graphics.OpenGL4;
+using OpenTK.Mathematics;
 using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
@@ -30,6 +31,9 @@ public class Shader : GPU_Resource
 
 public class ShaderProgram : GPU_Resource
 {
+
+    Dictionary<string,int> uniforms = new();
+
     public ShaderProgram(Shader[] shaders)
     {
         _resHandle = GL.CreateProgram();
@@ -52,6 +56,46 @@ public class ShaderProgram : GPU_Resource
             Diagnostics.Error($"SHADER PROGRAM ERROR: {log}");
             throw new Exception(log);
         }
+
+        LoadUniforms();
+    }
+
+    private void LoadUniforms()
+    {
+         GL.GetProgram(this, GetProgramParameterName.ActiveUniforms, out var numUniforms);
+         for(int i = 0; i < numUniforms; i++)
+        {
+            GL.GetActiveUniform(this, i, 256, out  _ , out _, out _, out var name);
+            int loc = GL.GetUniformLocation(this, name);
+            if(loc != -1)
+            {
+                uniforms[name] = loc;
+                Console.WriteLine($"Loaded uniform {name} with location of {loc}");
+            }
+            
+        }
+    }
+
+    public void Use()
+    {
+        GL.UseProgram(this);
+    }
+
+    public void SetUniform<T>(string name, ref T value)
+    {
+        var location = uniforms[name];
+        switch (value)
+        {
+            case int v:
+                GL.Uniform1(location, v);
+                break;
+            case float v:
+                GL.Uniform1(location, v);
+                break;
+            case Matrix4 v:
+                GL.UniformMatrix4(location, false, ref v);
+            break;
+}
     }
 
     public override void Dispose()

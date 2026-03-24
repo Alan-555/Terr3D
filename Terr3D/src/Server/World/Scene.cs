@@ -66,50 +66,36 @@ public class Scene
 
     public void RenderScene(float aspectRatio)
     {
-        var allRenderers = SceneRegistry.components.OfType<Renderer>();
+        var allRenderers = SceneRegistry.renderers;
 
-        foreach (var renderer in allRenderers)
+        foreach (var (shader, renderers) in allRenderers)
         {
-            if (!renderer.IsEnabled) continue;
-            GL.UseProgram(renderer.ShaderProgramID);
+            foreach (var renderer in renderers)
+            {
+                if (!renderer.IsEnabled) continue;
+                GL.UseProgram(renderer.ShaderProgramID);
 
-            int modelLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "model");
-            int viewLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "view");
-            int projectionLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "projection");
+                int modelLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "model");
+                int viewLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "view");
+                int projectionLocation = GL.GetUniformLocation(renderer.ShaderProgramID, "projection");
 
-            var modelMatrix = renderer.Transform.GlobalMatrix;
-            var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
-            var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
-            GL.UniformMatrix4(modelLocation, false, ref modelMatrix);
-            GL.UniformMatrix4(viewLocation, false, ref viewMatrix);
-            GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
+                var modelMatrix = renderer.Transform.GlobalMatrix;
+                var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
+                var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
+                
+                GL.UniformMatrix4(modelLocation, false, ref modelMatrix);
+                GL.UniformMatrix4(viewLocation, false, ref viewMatrix);
+                GL.UniformMatrix4(projectionLocation, false, ref projectionMatrix);
 
-            GL.BindVertexArray(renderer.mesh.VAO);
+                GL.BindVertexArray(renderer.mesh.VAO);
 
-            GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
+                GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 
-            GL.BindVertexArray(0);
+                GL.BindVertexArray(0);
+            }
         }
 
-        var shaderInvokers = SceneRegistry.components.OfType<ShaderInvoker>();
-        foreach (var shaderInvoker in shaderInvokers)
-        {
-            if (!shaderInvoker.IsEnabled || shaderInvoker.GetType() != typeof(ShaderInvoker)) continue;
-            GL.UseProgram(shaderInvoker.ShaderProgramID);
-            //GL.DepthFunc(DepthFunction.Lequal);
-            var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
-            var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
 
-            Matrix4 invProjView = (viewMatrix * projectionMatrix).Inverted();
-            var sun = new Vector3(MathF.PI, 0, 0);
-
-            int invProjViewLoc = GL.GetUniformLocation(shaderInvoker.ShaderProgramID, "invProjView");
-            int sunDirLoc = GL.GetUniformLocation(shaderInvoker.ShaderProgramID, "sunDir");
-            GL.UniformMatrix4(invProjViewLoc, false, ref invProjView);
-            GL.Uniform3(sunDirLoc, ref sun);
-            GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
-            //GL.DepthFunc(DepthFunction.Less);
-        }
     }
 
 }

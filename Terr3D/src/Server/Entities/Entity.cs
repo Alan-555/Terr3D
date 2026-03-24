@@ -1,3 +1,4 @@
+using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
 using Terr3D.Server.World;
@@ -28,10 +29,22 @@ public abstract class Entity : IThinker
     public T AddComponent<T>() where T : Component, new()
     {
         var component = new T();
+        AddComponent(component);
+        return component;
+    }
+
+    private void AddComponent(Component component)
+    {
         component.Bind(this);
         components.Add(component);
         Onstage.SceneRegistry.RegisterComponent(component);
-        return component;
+    }
+
+    public Renderer AddRenderer(int shader, Mesh mesh)
+    {
+        var renderer = new Renderer(shader, mesh);
+        AddComponent(renderer);
+        return renderer;
     }
 
     void IThinker.OnTransformUpdate()

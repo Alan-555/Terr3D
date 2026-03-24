@@ -10,6 +10,8 @@ public class SceneRegistry
     public readonly List<Component> components = [];
     public readonly List<Entity> entities = [];
 
+    public readonly Dictionary<int, List<Renderer>> renderers = new();
+
     public Camera CurrentCamera {get; set;}
 
     public void SetWorldSpawn(WorldSpawn worldspawn)
@@ -27,6 +29,20 @@ public class SceneRegistry
             return;
         }
         components.Add(component);
+        //is it a renderer?
+        if(component is Renderer renderer)
+        {
+            //try retrieving the list of common shaders
+            var list = renderers.GetValueOrDefault(renderer.ShaderProgramID);
+            //if null, create a new one and add it to the dict
+            if(list is null)
+            {
+                list = new();
+                renderers[renderer.ShaderProgramID] = list;
+            }
+            //add the renderer
+            list.Add(renderer);               
+        }
     }
 
     public void RegisterEntity(Entity entity)

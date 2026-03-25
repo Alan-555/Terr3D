@@ -1,4 +1,5 @@
 using OpenTK.Graphics.OpenGL4;
+using SixLabors.ImageSharp;
 using Terr3D.Client.Resources.Utils;
 using Terr3D.Utils;
 
@@ -6,6 +7,7 @@ namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad);
+public record TexturesData(Texture moonTexture);
 
 public static class ResourceManager
 {
@@ -15,6 +17,8 @@ public static class ResourceManager
     public static ShadersData Shaders { get; private set; }
     public static MeshesData Meshes { get; private set; }
 
+    public static TexturesData Textures {get; private set;}
+
 
 
     public static void InitialiseGPUResources()
@@ -23,6 +27,8 @@ public static class ResourceManager
         InitShaders();
         Diagnostics.Info("Loading and constructing meshes...");
         LoadMeshes();
+        Diagnostics.Info("Loading textures...");
+        LoadTextures();
 
     }
 
@@ -41,6 +47,12 @@ public static class ResourceManager
         var quad = MeshLoader.LoadFromObj("quad");
 
         Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad);
+    }
+
+    static void LoadTextures()
+    {
+        var moonTexture = TextureLoader.LoadTexture("moon.jpg");
+        Textures = new(moonTexture: moonTexture);
     }
 
     private static class ShaderLoader
@@ -76,6 +88,17 @@ public static class ResourceManager
         {
             var obj =  ObjLoader.Load(Path.Combine(modelPath, path+".obj"));
             return new(obj.Item1, obj.Item2);
+        }
+    }
+
+    private static class TextureLoader
+    {
+        const string texturePath = rootPath + "textures/";
+
+        public static Texture LoadTexture(string path)
+        {
+            var img = new Texture(Path.Combine(texturePath, path));
+            return img;
         }
     }
 }

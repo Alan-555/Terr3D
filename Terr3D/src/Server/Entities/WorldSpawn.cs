@@ -52,15 +52,16 @@ public class WorldSpawn : Entity
         //sky quad
         var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
         Sun = new EmptyEntity(scene, "The sun");
-        Sun.Transform.Euler = new(-MathF.PI, 0, 0);
+        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,1/2.1f*MathF.PI);
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
-        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, 0.1f * dt);
+        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, 0.5f * dt);
         Sun.Transform.Rotation *= rotationDelta;
         Sun.Transform.Rotation.Normalize();
+        
     }
 
 

@@ -1,6 +1,6 @@
-using System.Security.Cryptography.X509Certificates;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using SixLabors.ImageSharp;
 using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
@@ -101,6 +101,11 @@ public class ShaderProgram : GPU_Resource
                 break;
             case Vector3 v:
                 GL.Uniform3(location, ref v);
+                break;
+            case Texture v:
+                GL.ActiveTexture(TextureUnit.Texture0);
+                GL.BindTexture(TextureTarget.Texture2D, v);
+                GL.Uniform1(location, 0);
                 break;
         }
     }

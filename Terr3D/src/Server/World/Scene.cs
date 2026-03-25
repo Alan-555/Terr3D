@@ -37,7 +37,7 @@ public class Scene
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
         tea.Transform.SetParent(dragon.Transform);
-
+        return;
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
@@ -91,6 +91,8 @@ public class Scene
                     shader.SetUniform("invProjView", ref invProjView);
                     Vector3 sunDir = Vector3.Transform(Vector3.UnitZ, SceneRegistry.Worldspawn.Sun.Transform.Rotation);
                     shader.SetUniform("sunDir", ref sunDir);
+                    var moon = ResourceManager.Textures.moonTexture;
+                    shader.SetUniform("moonTexture", ref moon);
                 }
 
                 GL.BindVertexArray(renderer.mesh.VAO);

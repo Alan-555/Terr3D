@@ -1,8 +1,8 @@
 #version 330 core
 out vec4 FragColor;
 in vec3 viewDir;
-
 uniform vec3 sunDir;
+uniform sampler2D moonTexture;
 
 const vec3 skyDayColour = vec3(0.38, 0.52, 0.88);
 const vec3 skyNightColour = vec3(0.0, 0.05, 0.21);
@@ -11,6 +11,15 @@ const vec3 sunColour = vec3(1.0, 0.98, 0.9);
 const float sunSize = 500;
 const vec3 sunAuraColour = vec3(1.0, 0.98, 0.9);
 const float sunAuraSize = 100;
+
+const vec3 sunRiseSetColour = vec3(0.49, 0.14, 0.0);
+
+const float moonSize = 0.1;
+
+const float starsSize = 0.0095;
+const float starDensity = 0.03;
+
+const float starSpawnThreshold = 0.7;
 
 mat3 getRotationMatrix(vec3 v2) {
     vec3 v1 = vec3(0.0, 1.0, 0.0);
@@ -28,21 +37,27 @@ mat3 getRotationMatrix(vec3 v2) {
     return mat3(1.0) + vx + vx * vx * ((1.0 - c) / (s * s));
 }
 
-float rand(vec2 co) {
-    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+float symmetrical_pulse(float x, float width, float edge) {
+    float d = abs(x - 0.5) * 2.0; // Distance from center, normalized to 0-1
+    return 1.0 - smoothstep(width, width + edge, d);
 }
 
 void main() {
+    mat3 skyMatrix = getRotationMatrix(sunDir);
     vec3 dir = normalize(viewDir);
-    vec3 rotatedDir = dir * getRotationMatrix(sunDir);
+    vec3 rotatedDir = dir * skyMatrix;
     vec3 dirNorm = (rotatedDir + 1) / 2.0;
     float dayValue = (sunDir.y + 1) / 2.0;
 
-    float colourBlend = 1 / (1 + exp(-(dirNorm.y-0.5+(2*dayValue-1)/3.0)*18.4));
-    vec3 skyDayColourReal = mix(skyDayColour, vec3(1,0,0), 1/(-abs(cos(4*(dayValue-0.5))))+2);
-    vec3 resColour = mix(skyNightColour, skyDayColourReal, colourBlend);
+    float colourBlend = 1 / (1 + exp(-(dirNorm.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
+    float redFactor = symmetrical_pulse(dayValue, 0.4, 0.6);
+    //sun rise/set
+    vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0, 0.7));
+    vec3 resColour = mix(skyNightColour, skyColourReal, colourBlend);
+
+
     if(abs(dirNorm.y - 0.5) < 0.01) {
-        //resColour = vec3(1,0,0);ž
+        //resColour = vec3(1,0,0);
     }
 
     //sun
@@ -53,10 +68,25 @@ void main() {
         resColour = mix(resColour, sunAuraColour, sunAuraIntensity / max(sunIntensity, 0.7));
         resColour = mix(resColour, sunColour, sunIntensity);
     }
+    vec3 moonDir = -sunDir;
+    sim = dot(dir, moonDir);
+    if(sim > 0) {
+        //TODO: render moon?
+        resColour +=  texture2D(moonTexture, vec2(0)).xyz * 0.000001;
+    }
     //stars
-    if(dayValue < 0.4) {
-        if(abs(rand(vec2(dir.x, dir.z))) < 0.01 ) {
-            resColour = mix(resColour, vec3(1.0), 0.25);
+    if(dayValue < starSpawnThreshold) {
+        float starIntensity = 1 - (dayValue / starSpawnThreshold);
+        starIntensity = smoothstep(0, 1, starIntensity);
+        vec3 pos = rotatedDir / starsSize;
+        vec3 center = round(pos);
+        float w = 1117;
+        float hash = mod(dot(vec3(641, -113, 271), center), w);
+        float threshold = w * starDensity;
+        if(abs(hash) < threshold) {
+            float dist = length(pos - center);
+            float star = clamp(pow(clamp(0.5 - dist * dist, 0.0, 1.0) * 2, 14), 0.0, 1.0);
+            resColour += star * starIntensity;
         }
     }
     FragColor = vec4(resColour, 1.0);

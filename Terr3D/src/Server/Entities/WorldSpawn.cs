@@ -14,9 +14,10 @@ namespace Terr3D.Server.Entities;
 public class WorldSpawn : Entity
 {
 
-    public const float PixelUnits = 0.12f;
+    public const float HorizontalPixelUnits = 0.1f;
+    public const float VerticalPixelUnits = 0.05f;
 
-    public const float TerrainHeight = 255 * PixelUnits;
+    public float TerrainHeight => VerticalPixelUnits * 255;
     public float TerrainSize { get; private set; }
 
     public Vector3 Pivot => new(-TerrainSize / 2f, 0, -TerrainSize / 2f);
@@ -40,7 +41,7 @@ public class WorldSpawn : Entity
             throw new Exception("Terrain map has to be a square!");
         }
 
-        TerrainSize = terrainMap.Width * PixelUnits;
+        TerrainSize = terrainMap.Width * HorizontalPixelUnits;
         Diagnostics.Info("Begin terrain generation...");
         meshes = WorldGenerator.GenerateTerrainMesh(this);
         foreach (var mesh in meshes)
@@ -52,12 +53,13 @@ public class WorldSpawn : Entity
         //sky quad
         var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
         Sun = new EmptyEntity(scene, "The sun");
-        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,1/2.1f*MathF.PI);
+        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        return;
         Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, 0.5f * dt);
         Sun.Transform.Rotation *= rotationDelta;
         Sun.Transform.Rotation.Normalize();

@@ -12,6 +12,7 @@ public abstract class Entity : IThinker
     public Transform Transform { get; private init;}
 
     public List<Component> components = [];
+    public readonly List<Transform> children = [];
 
     public IThinker Thinker => this;
 
@@ -61,6 +62,7 @@ public abstract class Entity : IThinker
         else
             OnDisable();
     }
+
 
 
     public override string ToString() => $"{Name} @ {Transform}";

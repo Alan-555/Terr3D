@@ -53,6 +53,15 @@ public class Physics : Component
             Transform.Position = new Vector3(Transform.Position.X, groundHeight, Transform.Position.Z);
             velocity.Y = 0;
         }
+        var worldExtents = Entity.Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
+        if (Math.Abs(Transform.Position.X) >= worldExtents || Math.Abs(Transform.Position.Z) >= worldExtents)
+        {
+            Transform.Position = new Vector3(
+                Math.Clamp(Transform.Position.X, -worldExtents, worldExtents),
+                Transform.Position.Y,
+                Math.Clamp(Transform.Position.Z, -worldExtents, worldExtents)
+            );
+        }
     }
 
     private void ApplyFriction(float dt)

@@ -55,7 +55,6 @@ public class Screen : GameWindow
         GL.Enable(EnableCap.CullFace);
 
         ResourceManager.InitialiseGPUResources();
-
         OnGpuReady?.Invoke();
     }
 
@@ -69,9 +68,6 @@ public class Screen : GameWindow
         Title = $"FPS: {FPS}";
 
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-
-        GL.Clear(ClearBufferMask.ColorBufferBit);
-
 
         BoundScene?.RenderScene((float)ClientSize.X / ClientSize.Y);
         SwapBuffers();

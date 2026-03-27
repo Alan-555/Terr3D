@@ -106,6 +106,9 @@ public class Transform() : Component
         set => LocalRotation = Quaternion.FromEulerAngles(value);
     }
 
+    public Vector3 Forward => 
+    (GlobalMatrix * new Vector4(0, 0, -1, 0)).Xyz.Normalized();
+
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
     public Matrix4 GlobalMatrix => LocalMatrix * (Parent?.GlobalMatrix ?? Matrix4.Identity);//TODO: global matrix caching. Propagate invalidation to children!!!!
@@ -138,6 +141,7 @@ public class Transform() : Component
         Position = worldPos;
         Rotation = worldRot;
         Scale = worldScale;
+        parent.Entity.children.Add(this);
     }
 
 

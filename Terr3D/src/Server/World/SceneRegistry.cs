@@ -54,4 +54,24 @@ public class SceneRegistry
         }
         entities.Add(entity);
     }
+
+    public void DestroyEntity(Entity entity)
+    {
+        entity.OnDestroyed();
+        foreach(var c in entity.components)
+        {
+            if(c is Renderer r)
+            {
+                renderers[r.ShaderProgram].Remove(r);
+            }
+            c.OnDestroyed();
+            components.Remove(c);
+        }
+        entity.components.Clear();
+        foreach(var e in entity.children)
+        {
+            DestroyEntity(e.Entity);
+        }
+        entities.Remove(entity);
+    }
 }

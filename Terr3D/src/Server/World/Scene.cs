@@ -75,7 +75,6 @@ public class Scene
             foreach (var renderer in renderers)
             {
                 if (!renderer.IsEnabled) continue;
-
                 if (shader.unifFlags.HasFlag(CommonUniformsFlags.TRANSFORM_TO_NDC))
                 {
                     var modelMatrix = renderer.Transform.GlobalMatrix;

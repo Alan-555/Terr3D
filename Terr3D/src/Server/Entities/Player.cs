@@ -5,6 +5,7 @@ using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.World;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
@@ -19,7 +20,7 @@ public class Player : Entity
     float mouseSensitivity = 10;
 
     float acceleration = 5;
-    float moveSpeed = 2;
+    float moveSpeed = 11.38f;
     float sprintSpeedModifier = 3;
 
     bool isPlayerFrozen = false;
@@ -47,6 +48,7 @@ public class Player : Entity
 
         //So player can move
         physics = AddComponent<Physics>();
+        physics.Friction = 30;
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");
@@ -159,7 +161,14 @@ public class Player : Entity
         else
             Screen.Instance.CursorState = CursorState.Normal;
 
-
+        if (Screen.Instance.IsKeyDown(Keys.Down))
+        {
+            rotateInput.X -= 10f * dt;
+        }
+        if (Screen.Instance.IsKeyDown(Keys.Up))
+        {
+            rotateInput.X -= -10f * dt;
+        }
 
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
@@ -167,6 +176,9 @@ public class Player : Entity
 
         Transform.Rotation = yaw * Transform.Rotation;
         playerCamera.Transform.Rotation =  playerCamera.Transform.Rotation * pitch;
+        float pitchEuler = playerCamera.Transform.LocalRotation.ToEulerAngles().X;
+        pitchEuler = Math.Clamp(pitchEuler, -MathF.PI / 2f, MathF.PI / 2f);
+        playerCamera.Transform.LocalRotation = Quaternion.FromEulerAngles(pitchEuler,0,0);
 
         Transform.Rotation.Normalize();
     }

@@ -12,14 +12,14 @@ const float sunSize = 500;
 const vec3 sunAuraColour = vec3(1.0, 0.98, 0.9);
 const float sunAuraSize = 100;
 
-const vec3 sunRiseSetColour = vec3(0.49, 0.14, 0.0);
+const vec3 sunRiseSetColour = vec3(0.84, 0.44, 0.2);
 
 const float moonSize = 0.1;
 
 const float starsSize = 0.0095;
 const float starDensity = 0.03;
 
-const float starSpawnThreshold = 0.7;
+const float starSpawnThreshold = 0.6;
 
 mat3 getRotationMatrix(vec3 v2) {
     vec3 v1 = vec3(0.0, 1.0, 0.0);
@@ -50,9 +50,9 @@ void main() {
     float dayValue = (sunDir.y + 1) / 2.0;
 
     float colourBlend = 1 / (1 + exp(-(dirNorm.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
-    float redFactor = symmetrical_pulse(dayValue, 0.4, 0.6);
+    float redFactor = symmetrical_pulse(dayValue, 0.4, 0.75);
     //sun rise/set
-    vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0, 0.7));
+    vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0, 0.3));
     vec3 resColour = mix(skyNightColour, skyColourReal, colourBlend);
 
 

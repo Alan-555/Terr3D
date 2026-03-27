@@ -68,6 +68,7 @@ public class Scene
     {
         var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
         var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
+        var orthoMatrix = Matrix4.CreateOrthographic()
         foreach (var (_, renderers) in SceneRegistry.renderers)
         {
             var shader = renderers[0].ShaderProgram;

@@ -160,16 +160,6 @@ public class Player : Entity
         }
         else
             Screen.Instance.CursorState = CursorState.Normal;
-
-        if (Screen.Instance.IsKeyDown(Keys.Down))
-        {
-            rotateInput.X -= 10f * dt;
-        }
-        if (Screen.Instance.IsKeyDown(Keys.Up))
-        {
-            rotateInput.X -= -10f * dt;
-        }
-
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 

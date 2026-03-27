@@ -123,5 +123,6 @@ public enum CommonUniformsFlags
 {
     NONE = 0,
     TRANSFORM_TO_NDC = 1,
-    USE_SKY = 2
+    USE_SKY = 2,
+    USE_ORTHO_PROJ = 4
 }

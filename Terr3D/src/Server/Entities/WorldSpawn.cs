@@ -30,6 +30,7 @@ public class WorldSpawn : Entity
 
     public Entity Sun;
 
+    public Renderer font;
 
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
@@ -54,13 +55,19 @@ public class WorldSpawn : Entity
         var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
+
+        font = AddRenderer(ResourceManager.Shaders.font, ResourceManager.Meshes.quad);
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
-        return;
-        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, 0.5f * dt);
+        float rot = 0;
+        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Up))
+            rot = 1;
+        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Down))
+            rot = -1;
+        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rot * dt);
         Sun.Transform.Rotation *= rotationDelta;
         Sun.Transform.Rotation.Normalize();
         

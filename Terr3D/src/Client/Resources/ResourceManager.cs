@@ -5,7 +5,7 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky);
+public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky, SurfaceShader font);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad);
 public record TexturesData(Texture moonTexture);
 
@@ -36,7 +36,8 @@ public static class ResourceManager
     {
         var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog", CommonUniformsFlags.TRANSFORM_TO_NDC);
         var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY);
-        Shaders = new(unlitFog: unlitFog, sky: sky);
+        var font = ShaderLoader.LoadSurfaceShader("Font", CommonUniformsFlags.USE_ORTHO_PROJ);
+        Shaders = new(unlitFog: unlitFog, sky: sky, font: font);
     }
 
     static void LoadMeshes()

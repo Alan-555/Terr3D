@@ -2,6 +2,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
 
@@ -15,7 +16,7 @@ public class Physics : Component
 
     public bool entityFalls = true;
 
-    public bool IsGrounded => Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position) >= Transform.Position.Y;
+    public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
 
 
     public Vector3 Velocity => velocity;
@@ -42,7 +43,10 @@ public class Physics : Component
 
         if (IsGrounded)
         {
-            ApplyFriction(dt);
+            var normal = Entity.Onstage.SceneRegistry.Worldspawn.GetTerrainNormal(Transform.Position);
+            float steepness = Vector3.Dot(Vector3.UnitY, normal);
+            ApplyFriction(dt, steepness);
+            ApplySlopeForce(dt, steepness, normal);
         }
 
         Transform.Position += velocity * dt;
@@ -64,30 +68,47 @@ public class Physics : Component
         }
     }
 
-    private void ApplyFriction(float dt)
+    private void ApplySlopeForce(float dt, float steepness, Vector3 normal)
+    {
+        if (steepness > 0.5f)
+            return;
+        normal.Y = -normal.Y;
+        Push(normal * dt * 1000);
+    }
+
+    private void ApplyFriction(float dt, float steepness)
     {
         Vector3 horizontalVel = new Vector3(velocity.X, 0, velocity.Z);
         float speed = horizontalVel.Length;
 
         if (speed > 0)
         {
-            float drop = Friction * dt;
+            steepness = MathF.Min(steepness / 20, 1);
+            float drop = Friction * dt * (check ? steepness : 1);
             float newSpeed = Math.Max(0, speed - drop);
 
             velocity.X *= (newSpeed / speed);
             velocity.Z *= (newSpeed / speed);
         }
     }
-
+    bool check = false;
     private void DebugControls(float dt)
     {
         Vector3 move = new();
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Left)) move.X = -1; ;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Right)) move.X = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Up)) move.Z = -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Down)) move.Z = 1;
+        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift))
+        {
+            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Left)) move.X = -1; ;
+            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Right)) move.X = 1;
+            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Up)) move.Z = -1;
+            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Down)) move.Z = 1;
+        }
+        if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.F))
+        {
+            check = !check;
+            Diagnostics.Debug("Steepness check now "+check);
+        }
 
-        velocity += move * dt * 7;
+        velocity += move * dt * 10;
     }
 
 

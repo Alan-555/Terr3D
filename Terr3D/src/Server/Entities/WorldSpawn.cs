@@ -10,7 +10,10 @@ using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// This entity is crucial for the correct execution. It manages common features of the engine, like the terrain, skybox and other very important things. 
+/// The engine will not function without this class
+/// </summary>
 public class WorldSpawn : Entity
 {
 
@@ -24,11 +27,11 @@ public class WorldSpawn : Entity
 
     Image<Rgba32> terrainMap;
 
-    List<Renderer> renderers = new();
-
-    List<Mesh> meshes;
+    List<Entity> terrainEntities = [];
 
     public Entity Sun;
+
+    public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
 
     public Renderer font;
 
@@ -44,11 +47,15 @@ public class WorldSpawn : Entity
 
         TerrainSize = terrainMap.Width * HorizontalPixelUnits;
         Diagnostics.Info("Begin terrain generation...");
-        meshes = WorldGenerator.GenerateTerrainMesh(this);
-        foreach (var mesh in meshes)
+        var chunks = WorldGenerator.GenerateTerrainMesh(this);
+        foreach (var chunk in chunks)
         {
-            var renderer = AddRenderer(ResourceManager.Shaders.unlitFog, mesh);
-            renderers.Add(renderer);
+            var ent = new EmptyEntity(scene, "Terrain Chunk");
+            var pos = chunk.Item2;
+            ent.Transform.Position = new(pos.X, 0, pos.Y);
+            ent.AddRenderer(ResourceManager.Shaders.unlitFog, chunk.Item1);
+            terrainEntities.Add(ent);
+            ent.Transform.SetParent(Transform);
         }
 
         //sky quad
@@ -56,16 +63,16 @@ public class WorldSpawn : Entity
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
 
-        font = AddRenderer(ResourceManager.Shaders.font, ResourceManager.Meshes.quad);
+        //font = AddRenderer(ResourceManager.Shaders.font, ResourceManager.Meshes.quad);
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
         float rot = 0;
-        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Up))
+        if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
             rot = 1;
-        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Down))
+        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
             rot = -1;
         Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rot * dt);
         Sun.Transform.Rotation *= rotationDelta;

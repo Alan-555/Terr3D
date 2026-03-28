@@ -1,5 +1,6 @@
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
@@ -30,14 +31,13 @@ public class Scene
         DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
         dragon.Transform.Position = new Vector3(0, 0, -1);
         SceneRegistry.RegisterEntity(dragon);
-        dragon.AddComponent<Physics>();
+        //dragon.AddComponent<Physics>();
 
         DebugEntity tea = new(this, "tea", ResourceManager.Meshes.tea, false);
         tea.Transform.Position = new Vector3(5, 0, 0);
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
         tea.Transform.SetParent(dragon.Transform);
-        return;
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
@@ -68,7 +68,7 @@ public class Scene
     {
         var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
         var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
-        var orthoMatrix = Matrix4.CreateOrthographic()
+        //var orthoMatrix = Matrix4.CreateOrthographic(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y, 0.1f, 1);
         foreach (var (_, renderers) in SceneRegistry.renderers)
         {
             var shader = renderers[0].ShaderProgram;
@@ -76,6 +76,11 @@ public class Scene
             foreach (var renderer in renderers)
             {
                 if (!renderer.IsEnabled) continue;
+
+                // var v = Vector3.Dot(renderer.Transform.Position - SceneRegistry.CurrentCamera.Transform.Position, SceneRegistry.CurrentCamera.Transform.Forward);
+                // if(v < 0)
+                //     continue;
+
                 if (shader.unifFlags.HasFlag(CommonUniformsFlags.TRANSFORM_TO_NDC))
                 {
                     var modelMatrix = renderer.Transform.GlobalMatrix;
@@ -89,10 +94,14 @@ public class Scene
                     Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
                     var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
                     shader.SetUniform("invProjView", ref invProjView);
-                    Vector3 sunDir = Vector3.Transform(Vector3.UnitZ, SceneRegistry.Worldspawn.Sun.Transform.Rotation);
-                    shader.SetUniform("sunDir", ref sunDir);
+                    Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
                     var moon = ResourceManager.Textures.moonTexture;
                     shader.SetUniform("moonTexture", ref moon);
+                }
+                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SUN_DIR))
+                {
+                    Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
+                    shader.SetUniform("sunDir", ref sunDir);
                 }
 
                 GL.BindVertexArray(renderer.mesh.VAO);

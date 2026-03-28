@@ -5,10 +5,10 @@ namespace Terr3D.Client.Resources.Utils;
 
 public static class ObjLoader
 {
-    public static (VertexColour[], Triangle[]) Load(string filename)
+    public static (Vertex[], Triangle[]) Load(string filename)
     {
         var lines = File.ReadAllLines(filename);
-        List<VertexColour> vertices = new List<VertexColour>();
+        List<Vertex> vertices = new List<Vertex>();
         List<Triangle> triangles = new List<Triangle>();
         foreach (var line in lines)
         {
@@ -17,6 +17,7 @@ public static class ObjLoader
                 var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 Vector3 position = Vector3.Zero;
                 Vector3 color = new Vector3(0, 0, 0);
+                Vector3 normal = new(0,0,0);
                 if (parts.Length >= 4)
                 {
                     if (float.TryParse(parts[1], InvariantCulture, out float x) && float.TryParse(parts[2], InvariantCulture, out float y) && float.TryParse(parts[3], InvariantCulture, out float z))
@@ -28,7 +29,7 @@ public static class ObjLoader
                         {
                             color = new Vector3(r, g, b);
                         }
-                    vertices.Add(new VertexColour(position, color));
+                    vertices.Add(new Vertex(position, color, normal));
                 }
             }
             else if (line.StartsWith("f "))

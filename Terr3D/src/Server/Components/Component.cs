@@ -10,7 +10,7 @@ public abstract class Component : IThinker
 
     public Transform Transform => Entity.Transform;
 
-    
+    public bool HasPriorityUpdate = false;
 
     public bool IsEnabled => isEnabled;
     bool isEnabled = true;

@@ -61,6 +61,14 @@ public abstract class Entity : IThinker
             OnEnable();
         else
             OnDisable();
+        foreach(var component in components)
+        {
+            component.SetEnabled(state);
+        }
+        foreach(var child in children)
+        {
+            child.Entity.SetEnabled(isEnabled);
+        }
     }
 
 

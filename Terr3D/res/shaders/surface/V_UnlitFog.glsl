@@ -1,18 +1,21 @@
 #version 330 core
-layout(location = 0) in vec3 aPosition;
-layout(location = 1) in vec3 aColour;
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec3 Colour;
+layout(location = 2) in vec3 Normal;
 
 out vec3 vertexColor;
 out vec3 localPos;
 out vec3 viewSpace;
+out vec3 normal;
 
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
-    gl_Position = projection * view * model * vec4(aPosition, 1.0);
-    localPos = aPosition;
-    viewSpace = (view * model * vec4(aPosition, 1.0)).xyz;
-    vertexColor = aColour;
+    gl_Position = projection * view * model * vec4(Position, 1.0);
+    localPos = Position;
+    viewSpace = (view * model * vec4(Position, 1.0)).xyz;
+    vertexColor = Colour;
+    normal = Normal;
 }

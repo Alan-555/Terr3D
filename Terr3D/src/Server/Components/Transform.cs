@@ -107,7 +107,7 @@ public class Transform() : Component
     }
 
     public Vector3 Forward => 
-    (GlobalMatrix * new Vector4(0, 0, -1, 0)).Xyz.Normalized();
+    (new Vector4(0, 0, -1, 0)  * GlobalMatrix).Xyz.Normalized();
 
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();

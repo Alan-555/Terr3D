@@ -6,15 +6,15 @@ namespace Terr3D.Client.Resources;
 
 public class Mesh
 {
-    VertexColour[] vertices;
+    Vertex[] vertices;
     public Triangle[] triangles;
 
     public VBO VBO;
     public IBO IBO;
     public VAO VAO;
-    public Mesh(VertexColour[] data, Triangle[] tridata)
+    public Mesh(Vertex[] data, Triangle[] tridata)
     {
-        data.CopyTo(vertices = new VertexColour[data.Length], 0);
+        data.CopyTo(vertices = new Vertex[data.Length], 0);
         tridata.CopyTo(triangles = new Triangle[tridata.Length], 0);
 
 
@@ -26,11 +26,11 @@ public class Mesh
 
 public class VBO : GPU_Resource
 {
-    public VBO(VertexColour[] vertices)
+    public VBO(Vertex[] vertices)
     {
         _resHandle = GL.GenBuffer();
         GL.BindBuffer(BufferTarget.ArrayBuffer, _resHandle);
-        GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * VertexColour.SizeInBytes, vertices, BufferUsageHint.DynamicDraw);
+        GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * Vertex.SizeInBytes, vertices, BufferUsageHint.DynamicDraw);
         GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
     }
 
@@ -67,17 +67,21 @@ public class VAO : GPU_Resource
     {
         _resHandle = GL.GenVertexArray();
         GL.BindVertexArray(this);
-
         GL.BindBuffer(BufferTarget.ArrayBuffer, vbo); 
 
-        GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, VertexColour.SizeInBytes, 0);
+        //Position
+        GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 0);
         GL.EnableVertexAttribArray(0);
 
-        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, VertexColour.SizeInBytes, 12);
+        //Colour
+        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 12);
         GL.EnableVertexAttribArray(1);
 
-        GL.BindBuffer(BufferTarget.ElementArrayBuffer, ibo);
+        //Normal
+        GL.VertexAttribPointer(2, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 24);
+        GL.EnableVertexAttribArray(2);
 
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer, ibo);
         GL.BindVertexArray(0);
     }
 
@@ -90,18 +94,21 @@ public class VAO : GPU_Resource
 }
 
 [StructLayout(LayoutKind.Sequential)]
-public struct VertexColour
+public struct Vertex
 {
     public Vector3 Position;
     public Vector3 Colour;
 
-    public VertexColour(Vector3 position, Vector3 colour)
+    public Vector3 Normal;
+
+    public Vertex(Vector3 position, Vector3 colour, Vector3 normal)
     {
         Position = position;
         Colour = colour;
+        Normal = normal;
     }
 
-    public static int SizeInBytes => Marshal.SizeOf<VertexColour>();
+    public static int SizeInBytes => Marshal.SizeOf<Vertex>();
 }
 
 [StructLayout(LayoutKind.Sequential)] public struct Triangle { public uint i0, i1, i2; }

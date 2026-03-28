@@ -12,28 +12,32 @@ public class WorldGenerator
     public const int TrianglesPerChunk = 64;
     public const int TrianglesPerMeter = 5;
 
-    public static List<Mesh> GenerateTerrainMesh(WorldSpawn worldSpawn)
+    public static List<(Mesh, Vector2)> GenerateTerrainMesh(WorldSpawn worldSpawn)
     {
         var NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * TrianglesPerMeter / TrianglesPerChunk);
-        List<Mesh> meshes = [];
+        List<(Mesh, Vector2)> meshes = [];
         float step = worldSpawn.TerrainSize / NumChunks;
         var rootOffset = worldSpawn.Pivot;
-        for(int x = 0; x < NumChunks; x++)
-        {   
-            for(int z = 0; z < NumChunks; z++)
+        for (int x = 0; x < NumChunks; x++)
+        {
+            for (int z = 0; z < NumChunks; z++)
             {
                 float px = x * step + rootOffset.X;
                 float pz = z * step + rootOffset.Z;
                 float h = 0;//(float)Random.Shared.NextDouble();
-                var terrainMesh = GeneratePlane(TrianglesPerChunk, step, new((float)x/NumChunks,0,(float)z/NumChunks), (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x,z))+h, new(px,0,pz));
-                meshes.Add(terrainMesh);
+                var terrainMesh = GeneratePlane(TrianglesPerChunk, step,
+                new(0,1,0),
+                (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x, z)) + h,
+                (x, z) => worldSpawn.GetTerrainNormal((x,0,z)),
+                new(px, 0, pz));
+                meshes.Add((terrainMesh, (px, pz)));
             }
         }
 
-        return meshes;
+       return meshes;
     }
 
-    public static Mesh GeneratePlane(int subdivisions, float size, Vector3 color, Func<float, float, float> GetHeight, Vector3 origin)
+    public static Mesh GeneratePlane(int subdivisions, float size, Vector3 colour, Func<float, float, float> GetHeight, Func<float, float, Vector3> GetNormal, Vector3 origin)
     {
         // Ensure we have at least 1 subdivision (1 quad = 2 triangles)
         int segments = Math.Max(1, subdivisions);
@@ -42,7 +46,7 @@ public class WorldGenerator
         int vertexCount = (segments + 1) * (segments + 1);
         int triangleCount = segments * segments * 2;
 
-        VertexColour[] vertices = new VertexColour[vertexCount];
+        Vertex[] vertices = new Vertex[vertexCount];
         Triangle[] triangles = new Triangle[triangleCount];
 
         float step = size / segments;
@@ -53,11 +57,15 @@ public class WorldGenerator
         {
             for (int x = 0; x <= segments; x++)
             {
-                float px = x * step + origin.X;
-                float pz = z * step + origin.Z;
+                float px_m = x * step;
+                float pz_m = z * step;
+                float px = px_m + origin.X;
+                float pz = pz_m + origin.Z;
+
+                var normal = GetNormal(px, pz);
 
                 //Set the vertex position and color
-                vertices[vIndex++] = new VertexColour(new Vector3(px, GetHeight(px, pz), pz), color);
+                vertices[vIndex++] = new Vertex(new Vector3(px_m, GetHeight(px, pz), pz_m), colour, normal);
             }
         }
 
@@ -95,5 +103,5 @@ public class WorldGenerator
         return new Mesh(vertices, triangles);
     }
 
-    
+
 }

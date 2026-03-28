@@ -72,12 +72,11 @@ public class Screen : GameWindow
         BoundScene?.RenderScene((float)ClientSize.X / ClientSize.Y);
         SwapBuffers();
     }
-
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
         base.OnUpdateFrame(args);
         float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. The game is maxing at 1 FPS anyway...
-        BoundScene?.UpdateScene(dt);
+            BoundScene?.UpdateScene(dt);
 
     }
 

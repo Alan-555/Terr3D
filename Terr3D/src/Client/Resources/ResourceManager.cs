@@ -34,8 +34,8 @@ public static class ResourceManager
 
     static void InitShaders()
     {
-        var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog", CommonUniformsFlags.TRANSFORM_TO_NDC);
-        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY);
+        var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_SUN_DIR);
+        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY | CommonUniformsFlags.USE_SUN_DIR);
         var font = ShaderLoader.LoadSurfaceShader("Font", CommonUniformsFlags.USE_ORTHO_PROJ);
         Shaders = new(unlitFog: unlitFog, sky: sky, font: font);
     }

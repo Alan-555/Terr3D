@@ -53,7 +53,7 @@ public class WorldSpawn : Entity
             var ent = new EmptyEntity(scene, "Terrain Chunk");
             var pos = chunk.Item2;
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            ent.AddRenderer(ResourceManager.Shaders.unlitFog, chunk.Item1);
+            ent.AddRenderer(ResourceManager.Shaders.shaded, chunk.Item1);
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);
         }

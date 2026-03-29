@@ -5,7 +5,7 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader unlitFog, SurfaceShader sky, SurfaceShader font);
+public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad);
 public record TexturesData(Texture moonTexture);
 
@@ -34,10 +34,11 @@ public static class ResourceManager
 
     static void InitShaders()
     {
-        var unlitFog = ShaderLoader.LoadSurfaceShader("UnlitFog", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_SUN_DIR);
+        var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_SUN_DIR);
         var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY | CommonUniformsFlags.USE_SUN_DIR);
         var font = ShaderLoader.LoadSurfaceShader("Font", CommonUniformsFlags.USE_ORTHO_PROJ);
-        Shaders = new(unlitFog: unlitFog, sky: sky, font: font);
+        var volume = ShaderLoader.LoadSurfaceShader("Volume",CommonUniformsFlags.TRANSFORM_TO_NDC);
+        Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume);
     }
 
     static void LoadMeshes()
@@ -62,8 +63,8 @@ public static class ResourceManager
 
         public static SurfaceShader LoadSurfaceShader(string name, CommonUniformsFlags flags)
         {
-            var v = ReadShader("surface", "V_" + name);
-            var f = ReadShader("surface", "F_" + name);
+            var v = ReadShader("surface", $"{name}.vert");
+            var f = ReadShader("surface", $"{name}.frag");
             return new(v, f, flags);
         }
 

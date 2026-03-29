@@ -38,6 +38,14 @@ public class Scene
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
         tea.Transform.SetParent(dragon.Transform);
+
+        var quad = new EmptyEntity(this, "quad");
+        quad.AddRenderer(ResourceManager.Shaders.volume, ResourceManager.Meshes.quad);
+        quad.Transform.Position = (0,5,0);
+        SceneRegistry.RegisterEntity(quad);
+        
+
+        return;
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);

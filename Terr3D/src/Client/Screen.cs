@@ -57,15 +57,12 @@ public class Screen : GameWindow
         ResourceManager.InitialiseGPUResources();
         OnGpuReady?.Invoke();
     }
-
+    float _fpsUpdateTimer = 1;
     public float FPS = 0;
 
     protected override void OnRenderFrame(FrameEventArgs e)
     {
         base.OnRenderFrame(e);
-
-        FPS = FPS *0.9f + (1f / (float)e.Time) * 0.1f;
-        Title = $"FPS: {FPS}";
 
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
@@ -76,7 +73,14 @@ public class Screen : GameWindow
     {
         base.OnUpdateFrame(args);
         float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. The game is maxing at 1 FPS anyway...
-            BoundScene?.UpdateScene(dt);
+        FPS = FPS * 0.9f + (1f / dt) * 0.1f;
+        _fpsUpdateTimer -= dt;
+        if (_fpsUpdateTimer <= 0)
+        {
+            _fpsUpdateTimer = 1;
+            Title = $"FPS: {FPS}";
+        }
+        BoundScene?.UpdateScene(dt);
 
     }
 

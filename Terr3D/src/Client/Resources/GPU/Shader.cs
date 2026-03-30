@@ -125,5 +125,8 @@ public enum CommonUniformsFlags
     TRANSFORM_TO_NDC = 1,
     USE_SKY = 2,
     USE_ORTHO_PROJ = 4,
-    USE_SUN_DIR = 8
+    USE_SUN_DIR = 8,
+    USE_INV_PROJ_VIEW = 16,
+    USE_CAMERA_POS = 32,
+    USE_BLEND = 64,
 }

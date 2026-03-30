@@ -47,16 +47,7 @@ public class WorldSpawn : Entity
 
         TerrainSize = terrainMap.Width * HorizontalPixelUnits;
         Diagnostics.Info("Begin terrain generation...");
-        var chunks = WorldGenerator.GenerateTerrainMesh(this);
-        foreach (var chunk in chunks)
-        {
-            var ent = new EmptyEntity(scene, "Terrain Chunk");
-            var pos = chunk.Item2;
-            ent.Transform.Position = new(pos.X, 0, pos.Y);
-            ent.AddRenderer(ResourceManager.Shaders.shaded, chunk.Item1);
-            terrainEntities.Add(ent);
-            ent.Transform.SetParent(Transform);
-        }
+        GenerateChunks();
 
         //sky quad
         var sky = AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
@@ -66,14 +57,30 @@ public class WorldSpawn : Entity
         //font = AddRenderer(ResourceManager.Shaders.font, ResourceManager.Meshes.quad);
     }
 
+    void GenerateChunks()
+    {
+        var chunks = WorldGenerator.GenerateTerrainMesh(this);
+        foreach (var chunk in chunks)
+        {
+            var ent = new EmptyEntity(Onstage, "Terrain Chunk");
+            var pos = chunk.Item2;
+            ent.Transform.Position = new(pos.X, 0, pos.Y);
+            ent.AddRenderer(ResourceManager.Shaders.shaded, chunk.Item1);
+            terrainEntities.Add(ent);
+            ent.Transform.SetParent(Transform);
+        }
+    }
+
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
         float rot = 0;
         if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
             rot = 1;
-        if(Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
+        if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
+        {
             rot = -1;
+        }
         Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rot * dt);
         Sun.Transform.Rotation *= rotationDelta;
         Sun.Transform.Rotation.Normalize();

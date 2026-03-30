@@ -6,7 +6,7 @@ using Terr3D.Utils;
 namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad);
+public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube);
 public record TexturesData(Texture moonTexture);
 
 public static class ResourceManager
@@ -17,7 +17,7 @@ public static class ResourceManager
     public static ShadersData Shaders { get; private set; }
     public static MeshesData Meshes { get; private set; }
 
-    public static TexturesData Textures {get; private set;}
+    public static TexturesData Textures { get; private set; }
 
 
 
@@ -35,9 +35,9 @@ public static class ResourceManager
     static void InitShaders()
     {
         var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_SUN_DIR);
-        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY | CommonUniformsFlags.USE_SUN_DIR);
+        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY | CommonUniformsFlags.USE_SUN_DIR | CommonUniformsFlags.USE_INV_PROJ_VIEW);
         var font = ShaderLoader.LoadSurfaceShader("Font", CommonUniformsFlags.USE_ORTHO_PROJ);
-        var volume = ShaderLoader.LoadSurfaceShader("Volume",CommonUniformsFlags.TRANSFORM_TO_NDC);
+        var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_CAMERA_POS | CommonUniformsFlags.USE_BLEND);
         Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume);
     }
 
@@ -47,8 +47,9 @@ public static class ResourceManager
         var tea = MeshLoader.LoadFromObj("tea");
         var bambang = MeshLoader.LoadFromObj("bambang");
         var quad = MeshLoader.LoadFromObj("quad");
+        var cube = MeshLoader.LoadFromObj("cube");
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad);
+        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube);
     }
 
     static void LoadTextures()
@@ -88,7 +89,7 @@ public static class ResourceManager
 
         public static Mesh LoadFromObj(string path)
         {
-            var obj =  ObjLoader.Load(Path.Combine(modelPath, path+".obj"));
+            var obj = ObjLoader.Load(Path.Combine(modelPath, path + ".obj"));
             return new(obj.Item1, obj.Item2);
         }
     }

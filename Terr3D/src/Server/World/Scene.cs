@@ -67,77 +67,95 @@ public class Scene
 
     public void RenderScene(float aspectRatio)
     {
+        //cache matrices
         var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
         var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
         //var orthoMatrix = Matrix4.CreateOrthographic(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y, 0.1f, 1);
+
+        //iterate all renderers by their shader program
         foreach (var (_, renderers) in SceneRegistry.renderers)
         {
+            //retrieve the common shader program and use it
             var shader = renderers[0].ShaderProgram;
             shader.Use();
+            //draw call for each renderer
             foreach (var renderer in renderers)
             {
+                //If the renderer is inactive, we do not draw it
                 if (!renderer.IsEnabled) continue;
 
-                // var v = Vector3.Dot(renderer.Transform.Position - SceneRegistry.CurrentCamera.Transform.Position, SceneRegistry.CurrentCamera.Transform.Forward);
-                // if(v < 0)
-                //     continue;
+                //Upload common uniforms to the GPU and set flags
+                PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix);
 
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.TRANSFORM_TO_NDC))
-                {
-                    var modelMatrix = renderer.Transform.GlobalMatrix;
-                    shader.SetUniform("model", ref modelMatrix);
-                    shader.SetUniform("view", ref viewMatrix);
-                    shader.SetUniform("projection", ref projectionMatrix);
-                }
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_INV_PROJ_VIEW))
-                {
-                    Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
-                    var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
-                    shader.SetUniform("invProjView", ref invProjView);
-                }
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SKY))
-                {
-                    GL.DepthFunc(DepthFunction.Lequal);
-                    Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
-                    var moon = ResourceManager.Textures.moonTexture;
-                    shader.SetUniform("moonTexture", ref moon);
-                }
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SUN_DIR))
-                {
-                    Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
-                    shader.SetUniform("sunDir", ref sunDir);
-                }
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_CAMERA_POS))
-                {
-                    Vector3 camPos = SceneRegistry.CurrentCamera.Transform.Position;
-                    shader.SetUniform("camPos", ref camPos);
-                }
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_BLEND))
-                {
-                    GL.Disable(EnableCap.CullFace);
-                    GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-                    GL.Enable(EnableCap.Blend);
-                }
-
+                //Bind the VAO
                 GL.BindVertexArray(renderer.mesh.VAO);
 
+                //Dispatch the draw call
                 GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 
+                //Unbind the VAO
                 GL.BindVertexArray(0);
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_SKY))
-                {
-                    GL.DepthFunc(DepthFunction.Less);
-                }
-                
-                if (shader.unifFlags.HasFlag(CommonUniformsFlags.USE_BLEND))
-                {
-                    GL.Enable(EnableCap.CullFace);
-                    GL.Disable(EnableCap.Blend);
-                }
+
+                //Clean up
+                ClearFlagsAndUniforms(shader);
+
             }
         }
 
 
     }
 
+    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix)
+    {
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.TRANSFORM_TO_NDC))
+        {
+            var modelMatrix = renderer.Transform.GlobalMatrix;
+            shader.SetUniform("model", ref modelMatrix);
+            shader.SetUniform("view", ref viewMatrix);
+            shader.SetUniform("projection", ref projectionMatrix);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
+        {
+            Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
+            var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
+            shader.SetUniform("invProjView", ref invProjView);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
+        {
+            GL.DepthFunc(DepthFunction.Lequal);
+            Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
+            var moon = ResourceManager.Textures.moonTexture;
+            shader.SetUniform("moonTexture", ref moon);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
+        {
+            Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
+            shader.SetUniform("sunDir", ref sunDir);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_CAMERA_POS))
+        {
+            Vector3 camPos = SceneRegistry.CurrentCamera.Transform.Position;
+            shader.SetUniform("camPos", ref camPos);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
+        {
+            GL.Disable(EnableCap.CullFace);
+            GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+            GL.Enable(EnableCap.Blend);
+        }
+    }
+
+    public void ClearFlagsAndUniforms(ShaderProgram shader)
+    {
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
+        {
+            GL.DepthFunc(DepthFunction.Less);
+        }
+
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
+        {
+            GL.Enable(EnableCap.CullFace);
+            GL.Disable(EnableCap.Blend);
+        }
+    }
 }

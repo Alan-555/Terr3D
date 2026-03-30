@@ -33,11 +33,11 @@ public class Shader : GPU_Resource
 public class ShaderProgram : GPU_Resource
 {
 
-    public CommonUniformsFlags unifFlags = CommonUniformsFlags.NONE;
+    public CommonBehaviourFlags unifFlags = CommonBehaviourFlags.NONE;
 
     Dictionary<string, int> uniforms = new();
 
-    public ShaderProgram(CommonUniformsFlags flags, params Shader[] shaders)
+    public ShaderProgram(CommonBehaviourFlags flags, params Shader[] shaders)
     {
         unifFlags = flags;
         _resHandle = GL.CreateProgram();
@@ -119,14 +119,35 @@ public class ShaderProgram : GPU_Resource
 }
 
 [Flags]
-public enum CommonUniformsFlags
+public enum CommonBehaviourFlags
 {
     NONE = 0,
+    /// <summary>
+    /// Provides  model, view and projection matrices uniforms
+    /// </summary>
     TRANSFORM_TO_NDC = 1,
+    /// <summary>
+    /// Reserved by the sky shader
+    /// </summary>
     USE_SKY = 2,
+    /// <summary>
+    /// Should this use orthographic projection? Does not transform to world space, nor view space
+    /// </summary>
     USE_ORTHO_PROJ = 4,
+    /// <summary>
+    /// Provides vec3 SunDir uniform
+    /// </summary>
     USE_SUN_DIR = 8,
+    /// <summary>
+    /// Provides inverse of the view matrix
+    /// </summary>
     USE_INV_PROJ_VIEW = 16,
+    /// <summary>
+    /// Provides vec3 camPos - the camera world position
+    /// </summary>
     USE_CAMERA_POS = 32,
-    USE_BLEND = 64,
+    /// <summary>
+    /// Uses alpha blending
+    /// </summary>
+    USE_ALPHA_BLEND = 64,
 }

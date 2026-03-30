@@ -34,10 +34,10 @@ public static class ResourceManager
 
     static void InitShaders()
     {
-        var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_SUN_DIR);
-        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonUniformsFlags.USE_SKY | CommonUniformsFlags.USE_SUN_DIR | CommonUniformsFlags.USE_INV_PROJ_VIEW);
-        var font = ShaderLoader.LoadSurfaceShader("Font", CommonUniformsFlags.USE_ORTHO_PROJ);
-        var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonUniformsFlags.TRANSFORM_TO_NDC | CommonUniformsFlags.USE_CAMERA_POS | CommonUniformsFlags.USE_BLEND);
+        var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR);
+        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW);
+        var font = ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ);
+        var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND);
         Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume);
     }
 
@@ -62,7 +62,7 @@ public static class ResourceManager
     {
         const string shaderPath = rootPath + "shaders/";
 
-        public static SurfaceShader LoadSurfaceShader(string name, CommonUniformsFlags flags)
+        public static SurfaceShader LoadSurfaceShader(string name, CommonBehaviourFlags flags)
         {
             var v = ReadShader("surface", $"{name}.vert");
             var f = ReadShader("surface", $"{name}.frag");

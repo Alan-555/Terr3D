@@ -12,6 +12,13 @@ public class Transform() : Component
         get => _localPos;
         set
         {
+            float dx = _localPos.X - value.X;
+            float dy = _localPos.Y - value.Y;
+            float dz = _localPos.Z - value.Z;
+
+            // Using a tiny epsilon (1e-10f) to catch float jitter
+            if (dx * dx + dy * dy + dz * dz < 1e-10f)
+                return;
             _localPos = value;
             SetDirty();
         }
@@ -22,6 +29,7 @@ public class Transform() : Component
         get => _localRot;
         set
         {
+            //TODO: implement epsilon check
             _localRot = value;
             SetDirty();
         }
@@ -32,6 +40,8 @@ public class Transform() : Component
         get => _localScale;
         set
         {
+            if (_localScale == value)
+                return;
             _localScale = value;
             SetDirty();
         }
@@ -73,7 +83,7 @@ public class Transform() : Component
                 return;
             }
             Quaternion parentInverse = Quaternion.Invert(Parent.Rotation);
-            LocalRotation =  parentInverse * value;
+            LocalRotation = parentInverse * value;
         }
     }
 
@@ -106,8 +116,8 @@ public class Transform() : Component
         set => LocalRotation = Quaternion.FromEulerAngles(value);
     }
 
-    public Vector3 Forward => 
-    (new Vector4(0, 0, -1, 0)  * GlobalMatrix).Xyz.Normalized();
+    public Vector3 Forward =>
+    (new Vector4(0, 0, -1, 0) * GlobalMatrix).Xyz.Normalized();
 
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
@@ -145,5 +155,5 @@ public class Transform() : Component
     }
 
 
-    public override string ToString() => $"{LocalPosition}";
+    public override string ToString() => $"{Position}";
 }

@@ -74,7 +74,7 @@ public class ShaderProgram : GPU_Resource
             if (loc != -1)
             {
                 uniforms[name] = loc;
-                Console.WriteLine($"Loaded uniform {name} with location of {loc}");
+                Diagnostics.Debug($"Shader[{_resHandle}] loaded uniform {name} with location of {loc}");
             }
 
         }

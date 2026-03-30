@@ -31,7 +31,7 @@ public class Player : Entity
         EmptyEntity cameraPivot = new(scene, name);
         scene.SceneRegistry.RegisterEntity(cameraPivot);
         cameraPivot.Transform.SetParent(Transform);
-        cameraPivot.Transform.LocalPosition = new(0,1.8f,0);
+        cameraPivot.Transform.LocalPosition = new(0, 1.8f, 0);
 
         //Attach the camera component to the pivot
         playerCamera = cameraPivot.AddComponent<Camera>();
@@ -40,7 +40,7 @@ public class Player : Entity
         EmptyEntity playerMesh = new(scene, name);
         scene.SceneRegistry.RegisterEntity(playerMesh);
         playerMesh.Transform.SetParent(Transform);
-        playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0,MathF.PI,0);
+        playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
         renderer = playerMesh.AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.bambang);
@@ -55,7 +55,7 @@ public class Player : Entity
         scene.SceneRegistry.RegisterEntity(freeCamera);
         freeCamera.SetEnabled(false);
 
-        
+
     }
 
     public override void OnUpdate(float dt)
@@ -65,7 +65,15 @@ public class Player : Entity
         {
             ToggleFreeCam();
         }
-        if(isPlayerFrozen) return;
+        if (Screen.Instance.IsKeyPressed(Keys.Escape))
+        {
+            Screen.Instance.CursorState = CursorState.Normal;
+        }
+        else if (Screen.Instance.IsMouseButtonPressed(MouseButton.Button1))
+        {
+            Screen.Instance.CursorState =  CursorState.Grabbed;
+        }
+        if (isPlayerFrozen) return;
         Move(dt);
         Turn(dt);
 
@@ -148,27 +156,18 @@ public class Player : Entity
     {
 
         Vector3 rotateInput = new();
-
-
-
-        if (Screen.Instance.IsMouseButtonDown(MouseButton.Button1))
-        {
-            Screen.Instance.CursorState = CursorState.Grabbed;
-            var delta = Screen.Instance.MouseState.Delta;
-            rotateInput.X -= delta.Y;
-            rotateInput.Y -= delta.X;
-        }
-        else
-            Screen.Instance.CursorState = CursorState.Normal;
+        var delta = Screen.Instance.MouseState.Delta;
+        rotateInput.X = -delta.Y;
+        rotateInput.Y = -delta.X;
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
 
         Transform.Rotation = yaw * Transform.Rotation;
-        playerCamera.Transform.Rotation =  playerCamera.Transform.Rotation * pitch;
+        playerCamera.Transform.Rotation = playerCamera.Transform.Rotation * pitch;
         float pitchEuler = playerCamera.Transform.LocalRotation.ToEulerAngles().X;
         pitchEuler = Math.Clamp(pitchEuler, -MathF.PI / 2f, MathF.PI / 2f);
-        playerCamera.Transform.LocalRotation = Quaternion.FromEulerAngles(pitchEuler,0,0);
+        playerCamera.Transform.LocalRotation = Quaternion.FromEulerAngles(pitchEuler, 0, 0);
 
         Transform.Rotation.Normalize();
     }

@@ -73,7 +73,7 @@ public abstract class Entity : IThinker
 
 
 
-    public override string ToString() => $"{Name} @ {Transform}";
+    public override string ToString() => $"{Name}[{GetType()}] @ {Transform}";
 
     public virtual void OnInitialise(){}
 

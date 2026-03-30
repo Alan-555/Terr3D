@@ -45,9 +45,9 @@ public class FreeCamera : Entity
             move.Y = 1;
         if (Screen.Instance.KeyboardState.IsKeyDown(Keys.C))
             move.Y = -1;
-        var localRight = new Vector4(1,0,0,0) * Transform.GlobalMatrix;
-        var localUp = new Vector4(0,1,0,0) * Transform.GlobalMatrix;
-        var localForward = new Vector4(0,0,1,0) * Transform.GlobalMatrix;
+        var localRight = new Vector4(1, 0, 0, 0) * Transform.GlobalMatrix;
+        var localUp = new Vector4(0, 1, 0, 0) * Transform.GlobalMatrix;
+        var localForward = new Vector4(0, 0, 1, 0) * Transform.GlobalMatrix;
 
         var moveRight = move.X * localRight.Xyz;
         var moveUp = move.Y * localUp.Xyz;
@@ -55,27 +55,16 @@ public class FreeCamera : Entity
 
         float speed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
 
-        Transform.Position += (moveRight+moveUp+moveForward) * dt * speed;
+        Transform.Position += (moveRight + moveUp + moveForward) * dt * speed;
     }
 
     void Turn(float dt)
     {
-        
+
         Vector3 rotateInput = new();
-        
-
-
-        if (Screen.Instance.IsMouseButtonDown(MouseButton.Button1))
-        {
-            Screen.Instance.CursorState = CursorState.Grabbed;
-            var delta = Screen.Instance.MouseState.Delta;
-            rotateInput.X -= delta.Y;
-            rotateInput.Y -= delta.X;
-        }
-        else
-            Screen.Instance.CursorState = CursorState.Normal;
-
-
+        var delta = Screen.Instance.MouseState.Delta;
+        rotateInput.X -= delta.Y;
+        rotateInput.Y -= delta.X;
 
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);

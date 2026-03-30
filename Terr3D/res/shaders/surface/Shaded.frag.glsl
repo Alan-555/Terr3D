@@ -8,22 +8,19 @@ out vec4 FragColor;
 
 uniform vec3 sunDir;
 
+vec3 dayAmbientColour = vec3(0.4, 0.52, 0.58);
+vec3 nightAmbientColour = vec3(0.04, 0.11, 0.33);
+
 void main() {
-    float dist = -viewSpace.z;
-
-    float density = 0.05f;
-    vec3 fogColor = vec3(0.2, 0.3, 0.3);
-    float fogFactor = 1.0 - exp(-density * dist);
-
-    float freq = 5.0;
-    vec3 rainbow = sin(localPos * freq) * 0.5 + 0.5;
-
-    vec3 finalColor = mix(rainbow, vertexColor, 1);
-    finalColor = mix(finalColor, fogColor, fogFactor);
+    float dayValue = (sunDir.y + 1) / 2.0;
+    vec3 finalColor = vertexColor;
 
     //dir lighting
-    float lightStrength = dot(sunDir, normal);
+    float lightStrength = max(dot(sunDir, normal),0.1);
 
+    //ambient lighting
+    vec3 ambientColour = mix(nightAmbientColour, dayAmbientColour , dayValue);
+    finalColor = mix(finalColor, ambientColour, 0.5);
 
     FragColor = vec4(finalColor * lightStrength, 1.0);
 }

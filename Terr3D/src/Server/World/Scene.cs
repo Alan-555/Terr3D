@@ -65,11 +65,11 @@ public class Scene
         }
     }
 
-    public void RenderScene(float aspectRatio)
+    public void RenderScene()
     {
         //cache matrices
-        var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
-        var projectionMatrix = SceneRegistry.CurrentCamera.GetProjectionMatrix(aspectRatio);
+        var viewMatrix =  SceneRegistry.CurrentCamera.ViewMatrix;
+        var projectionMatrix = SceneRegistry.CurrentCamera.ProjectionMatrix;
         //var orthoMatrix = Matrix4.CreateOrthographic(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y, 0.1f, 1);
 
         //iterate all renderers by their shader program

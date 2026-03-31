@@ -67,7 +67,7 @@ public class Screen : GameWindow
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
         for(int i = 0; i < 1; i++)
-        BoundScene?.RenderScene((float)ClientSize.X / ClientSize.Y);
+        BoundScene?.RenderScene();
         SwapBuffers();
     }
     protected override void OnUpdateFrame(FrameEventArgs args)
@@ -89,6 +89,7 @@ public class Screen : GameWindow
     {
         base.OnResize(e);
         GL.Viewport(0, 0, e.Width, e.Height);
+        BoundScene.SceneRegistry.CurrentCamera.UpdateAspect((float)ClientSize.X / ClientSize.Y);
     }
 
     protected override void OnUnload()

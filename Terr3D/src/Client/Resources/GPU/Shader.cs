@@ -87,7 +87,10 @@ public class ShaderProgram : GPU_Resource
 
     public void SetUniform<T>(string name, ref T value)
     {
-        var location = uniforms[name];
+        if(!uniforms.TryGetValue(name, out var location))
+        {
+            Diagnostics.Warn($"Setting unknown uniform {name} for ShaderProgram {_resHandle}");
+        }
         switch (value)
         {
             case int v:
@@ -96,11 +99,14 @@ public class ShaderProgram : GPU_Resource
             case float v:
                 GL.Uniform1(location, v);
                 break;
-            case Matrix4 v:
-                GL.UniformMatrix4(location, false, ref v);
+            case Vector2 v:
+                GL.Uniform2(location, ref v);
                 break;
             case Vector3 v:
                 GL.Uniform3(location, ref v);
+                break;
+            case Matrix4 v:
+                GL.UniformMatrix4(location, false, ref v);
                 break;
             case Texture v:
                 GL.ActiveTexture(TextureUnit.Texture0);

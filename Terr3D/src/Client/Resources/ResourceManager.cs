@@ -7,7 +7,7 @@ namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube);
-public record TexturesData(Texture moonTexture);
+public record TexturesData(Texture moonTexture, Texture fontAtlas);
 
 public static class ResourceManager
 {
@@ -55,7 +55,8 @@ public static class ResourceManager
     static void LoadTextures()
     {
         var moonTexture = TextureLoader.LoadTexture("moon.jpg");
-        Textures = new(moonTexture: moonTexture);
+        var fontAtlas = TextureLoader.LoadTexture("fontAtlas.png");
+        Textures = new(moonTexture: moonTexture, fontAtlas: fontAtlas);
     }
 
     private static class ShaderLoader

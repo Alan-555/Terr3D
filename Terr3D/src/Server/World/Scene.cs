@@ -17,6 +17,8 @@ public class Scene
         Diagnostics.Info("Initialising world...");
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.bmp");
         SceneRegistry.SetWorldSpawn(worldSpawn);
+        Canvas canvas = new(this, "Canvas");
+        SceneRegistry.RegisterEntity(canvas);
         Diagnostics.Info("Scene init done");
     }
 
@@ -70,7 +72,7 @@ public class Scene
         //cache matrices
         var viewMatrix =  SceneRegistry.CurrentCamera.ViewMatrix;
         var projectionMatrix = SceneRegistry.CurrentCamera.ProjectionMatrix;
-        //var orthoMatrix = Matrix4.CreateOrthographic(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y, 0.1f, 1);
+        var orthoMatrix = SceneRegistry.CurrentCamera.OrthoProjectionMatrix;
 
         //iterate all renderers by their shader program
         foreach (var (_, renderers) in SceneRegistry.renderers)
@@ -85,7 +87,7 @@ public class Scene
                 if (!renderer.IsEnabled) continue;
 
                 //Upload common uniforms to the GPU and set flags
-                PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix);
+                PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
 
                 //Bind the VAO
                 GL.BindVertexArray(renderer.mesh.VAO);
@@ -105,8 +107,12 @@ public class Scene
 
     }
 
-    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix)
+    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoProjMatrix)
     {
+        if(renderer.material != null)
+        {
+            renderer.ApplyMaterial();
+        }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.TRANSFORM_TO_NDC))
         {
             var modelMatrix = renderer.Transform.GlobalMatrix;
@@ -123,9 +129,6 @@ public class Scene
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
         {
             GL.DepthFunc(DepthFunction.Lequal);
-            Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
-            var moon = ResourceManager.Textures.moonTexture;
-            shader.SetUniform("moonTexture", ref moon);
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
         {
@@ -143,6 +146,12 @@ public class Scene
             GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
             GL.Enable(EnableCap.Blend);
         }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
+        {
+            var modelMatrix = renderer.Transform.GlobalMatrix;
+            shader.SetUniform("model", ref modelMatrix);
+            shader.SetUniform("projection", ref orthoProjMatrix);
+        }
     }
 
     public void ClearFlagsAndUniforms(ShaderProgram shader)
@@ -151,7 +160,6 @@ public class Scene
         {
             GL.DepthFunc(DepthFunction.Less);
         }
-
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
         {
             GL.Enable(EnableCap.CullFace);

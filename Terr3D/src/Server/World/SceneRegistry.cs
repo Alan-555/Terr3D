@@ -10,7 +10,8 @@ public class SceneRegistry
     public readonly List<Component> components = [];
     public readonly List<Entity> entities = [];
 
-    public readonly Dictionary<int, List<Renderer>> renderers = new();
+    public readonly Dictionary<int, List<Renderer>> renderers = [];
+
 
     public Camera CurrentCamera {get; set;}
 
@@ -54,6 +55,7 @@ public class SceneRegistry
         }
         entities.Add(entity);
     }
+
 
     public void DestroyEntity(Entity entity)
     {

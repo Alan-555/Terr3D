@@ -10,16 +10,21 @@ public class Camera : Component
 
     public Camera()
     {
-        UpdateAspect(Screen.Instance.ClientSize.X / Screen.Instance.ClientSize.Y);
+        UpdateAspect(Screen.Instance.ClientSize.X, Screen.Instance.ClientSize.Y);
     }
 
     Matrix4 GetProjectionMatrix(float aspectRatio)
     {
         return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.1f, 100);
     }
-    public void UpdateAspect(float aspect)
+    Matrix4 GetOrthoProjectionMatrix(float x, float y)
     {
-        _cachedProjectionMatrix = GetProjectionMatrix(aspect);
+        return Matrix4.CreateOrthographic(x,y, 0.1f, 1);
+    }
+    public void UpdateAspect(float x, float y)
+    {
+        _cachedProjectionMatrix = GetProjectionMatrix(x / y);
+        _cachedOrthoProjectionMatrix = GetOrthoProjectionMatrix(x,y);
     }
 
     public Matrix4 ViewMatrix => _cachedViewMatrix ?? ComputeViewMatrix();
@@ -27,6 +32,9 @@ public class Camera : Component
 
     public Matrix4 ProjectionMatrix => _cachedProjectionMatrix;
     Matrix4 _cachedProjectionMatrix;
+
+    public Matrix4 OrthoProjectionMatrix => _cachedOrthoProjectionMatrix;
+    Matrix4 _cachedOrthoProjectionMatrix;
 
     Matrix4 ComputeViewMatrix()
     {

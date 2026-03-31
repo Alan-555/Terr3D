@@ -89,7 +89,7 @@ public class Screen : GameWindow
     {
         base.OnResize(e);
         GL.Viewport(0, 0, e.Width, e.Height);
-        BoundScene.SceneRegistry.CurrentCamera.UpdateAspect((float)ClientSize.X / ClientSize.Y);
+        BoundScene.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X , ClientSize.Y);
     }
 
     protected override void OnUnload()

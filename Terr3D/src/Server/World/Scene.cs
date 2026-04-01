@@ -18,7 +18,7 @@ public class Scene
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.bmp");
         SceneRegistry.SetWorldSpawn(worldSpawn);
         Canvas canvas = new(this, "Canvas");
-        SceneRegistry.RegisterEntity(canvas);
+        SceneRegistry.SetCanvas(canvas);
         Diagnostics.Info("Scene init done");
     }
 
@@ -70,7 +70,7 @@ public class Scene
     public void RenderScene()
     {
         //cache matrices
-        var viewMatrix =  SceneRegistry.CurrentCamera.ViewMatrix;
+        var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
         var projectionMatrix = SceneRegistry.CurrentCamera.ProjectionMatrix;
         var orthoMatrix = SceneRegistry.CurrentCamera.OrthoProjectionMatrix;
 
@@ -83,33 +83,43 @@ public class Scene
             //draw call for each renderer
             foreach (var renderer in renderers)
             {
-                //If the renderer is inactive, we do not draw it
-                if (!renderer.IsEnabled) continue;
-
-                //Upload common uniforms to the GPU and set flags
-                PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
-
-                //Bind the VAO
-                GL.BindVertexArray(renderer.mesh.VAO);
-
-                //Dispatch the draw call
-                GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
-
-                //Unbind the VAO
-                GL.BindVertexArray(0);
-
-                //Clean up
-                ClearFlagsAndUniforms(shader);
-
+                RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
             }
+        }
+        foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
+        {
+            fontRenderer.ShaderProgram.Use();
+            RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
 
     }
 
+    public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix)
+    {
+        var shader = renderer.ShaderProgram;
+        //If the renderer is inactive, we do not draw it
+        if (!renderer.IsEnabled) return;
+
+        //Upload common uniforms to the GPU and set flags
+        PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
+
+        //Bind the VAO
+        GL.BindVertexArray(renderer.mesh.VAO);
+
+        //Dispatch the draw call
+        GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
+
+        //Unbind the VAO
+        GL.BindVertexArray(0);
+
+        //Clean up
+        ClearFlagsAndUniforms(shader);
+    }
+
     public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoProjMatrix)
     {
-        if(renderer.material != null)
+        if (renderer.material != null)
         {
             renderer.ApplyMaterial();
         }
@@ -128,6 +138,7 @@ public class Scene
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
         {
+            GL.Disable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Lequal);
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
@@ -149,8 +160,6 @@ public class Scene
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
             GL.Disable(EnableCap.CullFace);
-            var modelMatrix = renderer.Transform.GlobalMatrix;
-            shader.SetUniform("model", ref modelMatrix);
             shader.SetUniform("projection", ref orthoProjMatrix);
         }
     }
@@ -159,6 +168,7 @@ public class Scene
     {
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
         {
+            GL.Enable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Less);
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))

@@ -1,57 +1,91 @@
+using System.Text;
 using OpenTK.Mathematics;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
+using Terr3D.Server.World;
 
 namespace Terr3D.Server.Components;
 
 public class FontRenderer : Component
 {
 
-    const int LetterSize = 32;
-    const float AtlasSize = 512;
+    const int CharSize = 12;
+    const int LineSpacing = 0;
+    const int NumChars = 16;
 
+    const float OffsetX = AtlasSize / NumChars;
+    const float OffsetY = AtlasSize / NumChars - 0.5f;
+    const float AtlasSize = 1024;
 
-    string text = "a";
-    Vector2 scale = new(1);
-    public void PrepareFrame()
+    const float ScaleX = OffsetX / AtlasSize * 0.3f;
+    const float ScaleY = OffsetY / AtlasSize * 0.1f;
+
+    const float Aspect = ScaleX / ScaleY;
+
+    ShaderProgram fontShader = ResourceManager.Shaders.font;
+    Mesh quad = ResourceManager.Meshes.quad;
+
+    readonly StringBuilder _text = new();
+
+    public void RenderLabel(string text)
     {
-        CleanUp();
-        var fontShader = ResourceManager.Shaders.font;
-        var quadMesh = ResourceManager.Meshes.quad;
-        int x = 0;
-        int y = 0;
+        if (_text.Length!=0)
+            _text.Append("\n\n");
+        _text.Append(text);
+    }
 
-        foreach (char c in text)
+    public IEnumerable<Renderer> PrepareFrame()
+    {
+        //CleanUp();
+        float x = 0;
+        float y = 0;
+
+        foreach (char c in _text.ToString())
         {
-            EmptyEntity letterEntity = new(Entity.Onstage, $"Letter {c}");
-            letterEntity.Transform.Position = (Screen.Instance.ClientSize.X / 2, Screen.Instance.ClientSize.Y / 2, -3);
-            letterEntity.Transform.Scale = new(LetterSize*2, LetterSize*2, 0);
-            var r = letterEntity.AddRenderer(fontShader, quadMesh);
+            if (c == '\n')
+            {
+                x = 10000; //dirty force skip (nobody has that large of a monitor, right???)
+            }
+            if (x + CharSize * 2 >= Screen.Instance.ClientSize.X)
+            {
+                x = 0;
+                y += CharSize * Aspect + LineSpacing;
+                if (c == '\n')
+                    continue;
 
-            int charX = 1, charY = 15;
+            }
+            int charCode = c - ' ';
+            var letterPos = new Vector2(10 + x, 10 + y);
+            var letterScale = new Vector2(CharSize, CharSize * Aspect);
 
-            float uMin = charX / AtlasSize;
-            float vMin = charY / AtlasSize;
-            float uMax = (charX + LetterSize) / AtlasSize;
-            float vMax = (charY + LetterSize) / AtlasSize;
+            var r = new Renderer(fontShader, quad);
+
+            float charX = charCode % NumChars, charY = charCode / NumChars;
+
+            charX *= OffsetX;
+            charY *= OffsetY;
+
+            float uMin = charX / AtlasSize + ScaleX;
+            float vMin = charY / AtlasSize + ScaleY;
+            float uMax = (charX + OffsetX) / AtlasSize - ScaleX;
+            float vMax = (charY + OffsetY) / AtlasSize - ScaleY;
 
             r.material = new FontShaderMaterial()
             {
-                uvRect = (0,0,1,1),
-                texture = ResourceManager.Textures.fontAtlas
+                uvRect = (uMin, vMin, uMax, vMax),
+                texture = ResourceManager.Textures.fontAtlas,
+                model = Matrix4.CreateScale(letterScale.X, letterScale.Y, 0) * Matrix4.CreateTranslation(letterPos.X, letterPos.Y, -5)
 
             };
-            x += LetterSize;
+            yield return r;
+            x += CharSize;
         }
-        //scale -= new Vector2(0.001f);
+        _text.Clear();
     }
 
     void CleanUp()
     {
-        if (Entity.Onstage.SceneRegistry.renderers.TryGetValue(ResourceManager.Shaders.font, out var val))
-        {
-            val.Clear();
-        }
+        Entity.Onstage.SceneRegistry.canvasRenderers.Clear();
     }
 }

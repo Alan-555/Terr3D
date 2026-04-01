@@ -8,15 +8,15 @@ namespace Terr3D.Server.Entities;
 
 public class Canvas : Entity
 {
-    public FontRenderer fontRenderer;
+    public FontRenderer FontRenderer {get; private set;}
 
     public Canvas(Scene scene, string name) : base(scene, name)
     {
-        fontRenderer = AddComponent<FontRenderer>();
+        FontRenderer = AddComponent<FontRenderer>();
     }
-    public override void OnUpdate(float dt)
+
+    public void RenderLabel(string text)
     {
-        base.OnUpdate(dt);
-        fontRenderer.PrepareFrame();
+        FontRenderer.RenderLabel(text);
     }
 }

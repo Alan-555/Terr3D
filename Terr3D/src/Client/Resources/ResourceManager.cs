@@ -6,7 +6,7 @@ using Terr3D.Utils;
 namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube);
+public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad);
 public record TexturesData(Texture moonTexture, Texture fontAtlas);
 
 public static class ResourceManager
@@ -48,8 +48,9 @@ public static class ResourceManager
         var bambang = MeshLoader.LoadFromObj("bambang");
         var quad = MeshLoader.LoadFromObj("quad");
         var cube = MeshLoader.LoadFromObj("cube");
+        var skyQuad = MeshLoader.LoadFromObj("skyQuad");
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube);
+        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube, skyQuad: skyQuad);
     }
 
     static void LoadTextures()

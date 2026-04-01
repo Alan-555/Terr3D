@@ -7,10 +7,13 @@ namespace Terr3D.Server.World;
 public class SceneRegistry
 {
     public WorldSpawn Worldspawn {private set; get;}
+    public Canvas Canvas {private set; get; }
     public readonly List<Component> components = [];
     public readonly List<Entity> entities = [];
 
     public readonly Dictionary<int, List<Renderer>> renderers = [];
+
+    public readonly List<Renderer> canvasRenderers = [];
 
 
     public Camera CurrentCamera {get; set;}
@@ -19,6 +22,12 @@ public class SceneRegistry
     {
         Worldspawn = worldspawn;
         RegisterEntity(worldspawn);
+    }
+
+    public void SetCanvas(Canvas canvas)
+    {
+        Canvas = canvas;
+        RegisterEntity(canvas);
     }
 
 

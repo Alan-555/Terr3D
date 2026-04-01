@@ -50,7 +50,7 @@ public class WorldSpawn : Entity
         GenerateChunks();
 
         //sky quad
-        AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.quad);
+        AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
 

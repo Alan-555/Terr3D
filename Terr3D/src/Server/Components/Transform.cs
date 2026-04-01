@@ -155,5 +155,5 @@ public class Transform() : Component
     }
 
 
-    public override string ToString() => $"{Position}";
+    public override string ToString() => $"{Position.X:n3}|{Position.Y:n3}|{Position.Z:n3}";
 }

@@ -61,6 +61,7 @@ public class Player : Entity
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}");
         if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.F1))
         {
             ToggleFreeCam();

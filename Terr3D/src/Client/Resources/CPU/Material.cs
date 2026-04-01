@@ -13,11 +13,15 @@ public class FontShaderMaterial : Material
     public Vector4 uvRect;
     public Vector3 colour = Vector3.One;
 
+    public Matrix4 model;
+
     public required Texture texture;
+
 
     public override void SetUniforms(ShaderProgram shader)
     {
         shader.SetUniform("uvRect", ref uvRect);
+        shader.SetUniform("model", ref model);
         shader.SetUniform("colour", ref colour);
         shader.SetUniform("albedo",ref texture);
     }

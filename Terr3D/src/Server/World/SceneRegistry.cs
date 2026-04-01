@@ -18,6 +18,8 @@ public class SceneRegistry
 
     public Camera CurrentCamera {get; set;}
 
+    public Camera PlayerCam {get; set;}
+
     public void SetWorldSpawn(WorldSpawn worldspawn)
     {
         Worldspawn = worldspawn;

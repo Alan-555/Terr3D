@@ -8,8 +8,8 @@ namespace Terr3D.Server.Entities;
 public abstract class Entity : IThinker
 {
     public string Name { get; set; }
-    public Scene Onstage {get;}
-    public Transform Transform { get; private init;}
+    public Scene Onstage { get; }
+    public Transform Transform { get; private init; }
 
     public List<Component> components = [];
     public readonly List<Transform> children = [];
@@ -41,10 +41,19 @@ public abstract class Entity : IThinker
         Onstage.SceneRegistry.RegisterComponent(component);
     }
 
-    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh)
+    private void AddForeignComponent(Component component)
+    {
+        component.Bind(this);
+        components.Add(component);
+    }
+
+    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, bool isStatic = false)
     {
         var renderer = new Renderer(shader, mesh);
-        AddComponent(renderer);
+        if (isStatic)
+            AddForeignComponent(renderer);
+        else
+            AddComponent(renderer);
         return renderer;
     }
 
@@ -61,11 +70,11 @@ public abstract class Entity : IThinker
             OnEnable();
         else
             OnDisable();
-        foreach(var component in components)
+        foreach (var component in components)
         {
             component.SetEnabled(state);
         }
-        foreach(var child in children)
+        foreach (var child in children)
         {
             child.Entity.SetEnabled(isEnabled);
         }
@@ -75,15 +84,15 @@ public abstract class Entity : IThinker
 
     public override string ToString() => $"{Name}[{GetType()}] @ {Transform}";
 
-    public virtual void OnInitialise(){}
+    public virtual void OnInitialise() { }
 
-    public virtual void OnUpdate(float dt){}
+    public virtual void OnUpdate(float dt) { }
 
-    public virtual void OnRender(){}
+    public virtual void OnRender() { }
 
-    public virtual void OnEnable(){}
+    public virtual void OnEnable() { }
 
-    public virtual void OnDisable(){}
+    public virtual void OnDisable() { }
 
-    public virtual void OnDestroyed(){}
+    public virtual void OnDestroyed() { }
 }

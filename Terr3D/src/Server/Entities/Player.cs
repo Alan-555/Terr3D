@@ -35,6 +35,7 @@ public class Player : Entity
 
         //Attach the camera component to the pivot
         playerCamera = cameraPivot.AddComponent<Camera>();
+        Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
         EmptyEntity playerMesh = new(scene, name);
@@ -74,8 +75,8 @@ public class Player : Entity
         {
             Screen.Instance.CursorState =  CursorState.Grabbed;
         }
-        if (isPlayerFrozen) return;
-        Move(dt);
+        if (!isPlayerFrozen)
+            Move(dt);
         Turn(dt);
 
     }
@@ -98,6 +99,10 @@ public class Player : Entity
         }
         else
         {
+            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
+            {
+                Transform.Position = freeCamera.Transform.Position;
+            }
             renderer.SetEnabled(false);
             freeCamera.SetEnabled(false);
             isPlayerFrozen = false;

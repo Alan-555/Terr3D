@@ -92,6 +92,12 @@ public class Scene
             RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
+        foreach(var staticRenderer in SceneRegistry.Worldspawn.GetVisibleStaticRenderers())
+        {
+            staticRenderer.ShaderProgram.Use();
+            RenderShader(staticRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
+        }
+
 
     }
 

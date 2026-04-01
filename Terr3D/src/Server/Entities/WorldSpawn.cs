@@ -27,13 +27,15 @@ public class WorldSpawn : Entity
 
     Image<Rgba32> terrainMap;
 
-    List<Entity> terrainEntities = [];
+    List<TerrainEntity> terrainEntities = [];
 
     public Entity Sun;
 
     public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
 
+    public List<TerrainEntity> TerrainEntities => terrainEntities;
 
+    FrustumCulling frustumCulling;
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
     {
@@ -48,26 +50,33 @@ public class WorldSpawn : Entity
         Diagnostics.Info("Begin terrain generation...");
         GenerateChunks();
 
+        frustumCulling = new(this);
+        Diagnostics.Info("Generating occlusion data...");
+        frustumCulling.Construct();
+
         //sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
-
-        //font = AddRenderer(ResourceManager.Shaders.font, ResourceManager.Meshes.quad);
     }
-
     void GenerateChunks()
     {
         var chunks = WorldGenerator.GenerateTerrainMesh(this);
-        foreach (var chunk in chunks)
+        foreach (var (mesh, pos, heightData) in chunks)
         {
-            var ent = new EmptyEntity(Onstage, "Terrain Chunk");
-            var pos = chunk.Item2;
+            var ent = new TerrainEntity(Onstage, "Terrain Chunk", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            ent.AddRenderer(ResourceManager.Shaders.shaded, chunk.Item1);
+            ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, true);
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);
         }
+    }
+
+    public Renderer[] GetVisibleStaticRenderers()
+    {
+        var r = frustumCulling.GetVisibleStaticRenderers(Onstage.SceneRegistry.CurrentCamera);
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count}",3);
+        return r;
     }
 
     public override void OnUpdate(float dt)

@@ -8,6 +8,7 @@ public class Camera : Component
 {
     public float FOV = MathF.PI / 2;
 
+
     public Camera()
     {
         UpdateAspect(Screen.Instance.ClientSize.X, Screen.Instance.ClientSize.Y);
@@ -15,11 +16,11 @@ public class Camera : Component
 
     Matrix4 GetProjectionMatrix(float aspectRatio)
     {
-        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.1f, 100);
+        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.05f, 100);
     }
     Matrix4 GetOrthoProjectionMatrix(float x, float y)
     {
-        return Matrix4.CreateOrthographicOffCenter(0, x, y, 0, 0.1f, 10.0f);
+        return Matrix4.CreateOrthographicOffCenter(0, x, y, 0, 0.1f, 10f);
     }
     public void UpdateAspect(float x, float y)
     {
@@ -40,6 +41,12 @@ public class Camera : Component
     {
         _cachedViewMatrix = Transform.GlobalMatrix.Inverted();
         return _cachedViewMatrix.Value;
+    }
+
+    public override void OnEnable()
+    {
+        base.OnEnable();
+        UpdateAspect(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y);
     }
 
     public override void OnTransformUpdate()

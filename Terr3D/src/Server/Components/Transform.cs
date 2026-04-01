@@ -119,6 +119,9 @@ public class Transform() : Component
     public Vector3 Forward =>
     (new Vector4(0, 0, -1, 0) * GlobalMatrix).Xyz.Normalized();
 
+    public Vector3 Up =>
+    (new Vector4(0, 1, 0, 0) * GlobalMatrix).Xyz.Normalized();
+
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
     public Matrix4 GlobalMatrix => LocalMatrix * (Parent?.GlobalMatrix ?? Matrix4.Identity);//TODO: global matrix caching. Propagate invalidation to children!!!!

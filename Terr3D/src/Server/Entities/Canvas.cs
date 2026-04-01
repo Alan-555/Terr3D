@@ -15,8 +15,8 @@ public class Canvas : Entity
         FontRenderer = AddComponent<FontRenderer>();
     }
 
-    public void RenderLabel(string text)
+    public void RenderLabel(string text, int order)
     {
-        FontRenderer.RenderLabel(text);
+        FontRenderer.RenderLabel(text, order);
     }
 }

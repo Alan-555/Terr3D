@@ -33,7 +33,6 @@ public class WorldSpawn : Entity
 
     public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
 
-    public Renderer font;
 
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
@@ -73,6 +72,7 @@ public class WorldSpawn : Entity
 
     public override void OnUpdate(float dt)
     {
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {SunDir.Y * 0.5f + 0.5f}", 1);
         base.OnUpdate(dt);
         float rot = 0;
         if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))

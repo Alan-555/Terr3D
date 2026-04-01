@@ -26,17 +26,19 @@ public class FontRenderer : Component
     ShaderProgram fontShader = ResourceManager.Shaders.font;
     Mesh quad = ResourceManager.Meshes.quad;
 
-    readonly StringBuilder _text = new();
+    readonly List<(int,string)> parts = new();
 
-    public void RenderLabel(string text)
+
+    public void RenderLabel(string text, int order)
     {
-        if (_text.Length!=0)
-            _text.Append("\n\n");
-        _text.Append(text);
+        parts.Add((order, text));
     }
 
     public IEnumerable<Renderer> PrepareFrame()
     {
+        
+        parts.Sort((x,y)=>x.Item1 - y.Item1);
+        string _text = string.Join("\n\n",parts.Select(x=>x.Item2));
         //CleanUp();
         float x = 0;
         float y = 0;
@@ -81,7 +83,7 @@ public class FontRenderer : Component
             yield return r;
             x += CharSize;
         }
-        _text.Clear();
+        parts.Clear();
     }
 
     void CleanUp()

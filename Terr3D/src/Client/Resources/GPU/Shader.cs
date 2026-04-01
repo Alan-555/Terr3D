@@ -105,6 +105,9 @@ public class ShaderProgram : GPU_Resource
             case Vector3 v:
                 GL.Uniform3(location, ref v);
                 break;
+            case Vector4 v:
+                GL.Uniform4(location, ref v);
+                break;
             case Matrix4 v:
                 GL.UniformMatrix4(location, false, ref v);
                 break;

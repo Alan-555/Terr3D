@@ -1,3 +1,5 @@
+using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
 
@@ -10,6 +12,7 @@ public class FontRenderer : Component
 
 
     string text="a";
+    Vector2 scale = new(1);
     public void PrepareFrame()
     {
         CleanUp();
@@ -20,17 +23,19 @@ public class FontRenderer : Component
         foreach(char c in text)
         {
             EmptyEntity letterEntity = new(Entity.Onstage, $"Letter {c}");
-            letterEntity.Transform.Position = (10,10,-5);
+            letterEntity.Transform.Position = (Screen.Instance.ClientSize.X / 2,Screen.Instance.ClientSize.Y / 2,-3);
             letterEntity.Transform.Scale = new(LetterSize,LetterSize, 0);
             var r = letterEntity.AddRenderer(fontShader, quadMesh);
             r.material = new UntilShaderMaterial()
             {
-                uvOffset = (0.5f,1),
-                texture = ResourceManager.Textures.fontAtlas
+                uvOffset = (0,0),
+                texture = ResourceManager.Textures.fontAtlas,
+                uvScale = scale
 
             };
             x += LetterSize;
         }
+        scale += new Vector2(0.01f);
     }
 
     void CleanUp()

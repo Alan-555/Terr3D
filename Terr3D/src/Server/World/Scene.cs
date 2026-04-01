@@ -148,6 +148,7 @@ public class Scene
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
+            GL.Disable(EnableCap.CullFace);
             var modelMatrix = renderer.Transform.GlobalMatrix;
             shader.SetUniform("model", ref modelMatrix);
             shader.SetUniform("projection", ref orthoProjMatrix);
@@ -164,6 +165,10 @@ public class Scene
         {
             GL.Enable(EnableCap.CullFace);
             GL.Disable(EnableCap.Blend);
+        }
+        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
+        {
+            GL.Enable(EnableCap.CullFace);
         }
     }
 }

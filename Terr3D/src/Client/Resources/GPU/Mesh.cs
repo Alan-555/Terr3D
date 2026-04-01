@@ -14,8 +14,8 @@ public class Mesh
     public VAO VAO;
     public Mesh(Vertex[] data, Triangle[] tridata)
     {
-        data.CopyTo(vertices = new Vertex[data.Length], 0);
-        tridata.CopyTo(triangles = new Triangle[tridata.Length], 0);
+        vertices = data;
+        triangles = tridata;
 
 
         VBO = new(vertices);
@@ -74,12 +74,16 @@ public class VAO : GPU_Resource
         GL.EnableVertexAttribArray(0);
 
         //Colour
-        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 12);
+        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("Colour"));
         GL.EnableVertexAttribArray(1);
 
         //Normal
-        GL.VertexAttribPointer(2, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 24);
+        GL.VertexAttribPointer(2, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("Normal"));
         GL.EnableVertexAttribArray(2);
+
+        //Texture UV
+        GL.VertexAttribPointer(3, 2, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("TextUV"));
+        GL.EnableVertexAttribArray(3);
 
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, ibo);
         GL.BindVertexArray(0);
@@ -98,14 +102,15 @@ public struct Vertex
 {
     public Vector3 Position;
     public Vector3 Colour;
-
     public Vector3 Normal;
+    public Vector2 TextUV;
 
-    public Vertex(Vector3 position, Vector3 colour, Vector3 normal)
+    public Vertex(Vector3 position, Vector3 colour, Vector3 normal, Vector2 textUV)
     {
         Position = position;
         Colour = colour;
         Normal = normal;
+        TextUV = textUV;
     }
 
     public static int SizeInBytes => Marshal.SizeOf<Vertex>();

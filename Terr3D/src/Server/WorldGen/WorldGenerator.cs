@@ -65,7 +65,7 @@ public class WorldGenerator
                 var normal = GetNormal(px, pz);
 
                 //Set the vertex position and color
-                vertices[vIndex++] = new Vertex(new Vector3(px_m, GetHeight(px, pz), pz_m), colour, normal);
+                vertices[vIndex++] = new Vertex(new Vector3(px_m, GetHeight(px, pz), pz_m), colour, normal, (0,0));
             }
         }
 

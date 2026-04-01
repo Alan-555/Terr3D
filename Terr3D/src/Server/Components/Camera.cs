@@ -19,7 +19,7 @@ public class Camera : Component
     }
     Matrix4 GetOrthoProjectionMatrix(float x, float y)
     {
-        return Matrix4.CreateOrthographic(x,y, 0.1f, 10);
+        return Matrix4.CreateOrthographicOffCenter(0, x, y, 0, 0.1f, 10.0f);
     }
     public void UpdateAspect(float x, float y)
     {

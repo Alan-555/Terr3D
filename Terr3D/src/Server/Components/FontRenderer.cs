@@ -1,5 +1,6 @@
 using System.Text;
 using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
@@ -26,7 +27,11 @@ public class FontRenderer : Component
     ShaderProgram fontShader = ResourceManager.Shaders.font;
     Mesh quad = ResourceManager.Meshes.quad;
 
-    readonly List<(int,string)> parts = new();
+    readonly List<(int, string)> parts = new();
+
+    public bool DoShowConsole {get; set;}
+    public string Console {get; set;} = "";
+
 
 
     public void RenderLabel(string text, int order)
@@ -34,16 +39,25 @@ public class FontRenderer : Component
         parts.Add((order, text));
     }
 
+    
+
     public IEnumerable<Renderer> PrepareFrame()
     {
-        
-        parts.Sort((x,y)=>x.Item1 - y.Item1);
-        string _text = string.Join("\n\n",parts.Select(x=>x.Item2));
-        //CleanUp();
-        float x = 0;
-        float y = 0;
 
-        foreach (char c in _text.ToString())
+        parts.Sort((x, y) => x.Item1 - y.Item1);
+        string _text = string.Join("\n\n", parts.Select(x => x.Item2));
+        foreach (var r in RenderText(_text, 0, 0))
+            yield return r;
+        if (DoShowConsole)
+            foreach (var r in RenderText(Console + "_", 0, Screen.Instance.ClientSize.Y - CharSize * Aspect - 10, false))
+                yield return r;
+
+    }
+
+    IEnumerable<Renderer> RenderText(string text, float x, float y, bool flowDown = true)
+    {
+
+        foreach (char c in text)
         {
             if (c == '\n')
             {
@@ -52,12 +66,16 @@ public class FontRenderer : Component
             if (x + CharSize * 2 >= Screen.Instance.ClientSize.X)
             {
                 x = 0;
-                y += CharSize * Aspect + LineSpacing;
+                float dir = flowDown ? 1 : -1;
+                y += dir * (CharSize * Aspect + LineSpacing);
                 if (c == '\n')
                     continue;
 
-            }
-            int charCode = c - ' ';
+            }//32 - 126
+            int charCode = c;
+            if(charCode < 32 || charCode > 126)
+                charCode = 127;
+            charCode -= ' ';
             var letterPos = new Vector2(10 + x, 10 + y);
             var letterScale = new Vector2(CharSize, CharSize * Aspect);
 
@@ -86,8 +104,4 @@ public class FontRenderer : Component
         parts.Clear();
     }
 
-    void CleanUp()
-    {
-        Entity.Onstage.SceneRegistry.canvasRenderers.Clear();
-    }
 }

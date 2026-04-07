@@ -32,6 +32,7 @@ public class FontRenderer : Component
     public bool DoShowConsole {get; set;}
     public string Console {get; set;} = "";
 
+    public Vector3 Colour = Vector3.One;
 
 
     public void RenderLabel(string text, int order)
@@ -95,7 +96,8 @@ public class FontRenderer : Component
             {
                 uvRect = (uMin, vMin, uMax, vMax),
                 texture = ResourceManager.Textures.fontAtlas,
-                model = Matrix4.CreateScale(letterScale.X, letterScale.Y, 0) * Matrix4.CreateTranslation(letterPos.X, letterPos.Y, -5)
+                model = Matrix4.CreateScale(letterScale.X, letterScale.Y, 0) * Matrix4.CreateTranslation(letterPos.X, letterPos.Y, -5),
+                colour = Colour
 
             };
             yield return r;

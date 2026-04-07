@@ -3,6 +3,7 @@ using OpenTK.Windowing.Common;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
+using Terr3D.Server.Modules;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
@@ -24,11 +25,18 @@ public class Canvas : Entity
         }
     }
     bool _consoleActive = false;
+
+    bool consoleShowsOutput = false;
+
+    DebugConsole debugConsole;
+
+
     public Canvas(Scene scene, string name) : base(scene, name)
     {
         FontRenderer = AddComponent<FontRenderer>();
         Screen.Instance.TextInput += KeyPressed;
         Screen.Instance.KeyDown += KeyEvent;
+        debugConsole = new(scene);
     }
 
     public void RenderLabel(string text, int order)
@@ -40,6 +48,12 @@ public class Canvas : Entity
     public void KeyPressed(TextInputEventArgs e)
     {
         if (!ConsoleActive) return;
+        if (consoleShowsOutput)
+        {
+            FontRenderer.Colour = Vector3.One;
+            Console = "";
+            consoleShowsOutput = false;
+        }
         Console += e.AsString;
     }
 
@@ -48,6 +62,12 @@ public class Canvas : Entity
         if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F2))
             ConsoleActive = !ConsoleActive;
         if (!ConsoleActive) return;
+        if (consoleShowsOutput)
+        {
+            FontRenderer.Colour = Vector3.One;
+            Console = "";
+            consoleShowsOutput = false;
+        }
         if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Backspace))
         {
             if (Console.Length == 0) return;
@@ -60,13 +80,25 @@ public class Canvas : Entity
             {
                 RunCommand(Console);
             }
-            catch(Exception ee)
+            catch (Exception ee)
             {
                 Diagnostics.Error(ee.ToString());
             }
-            Console = "";
-            ConsoleActive = false;
         }
+    }
+
+    public void OutputToConsole(string str)
+    {
+        if (str.StartsWith('\\'))
+        {
+            if (str.StartsWith("\\e"))
+            {
+                FontRenderer.Colour = (1,0,0);
+                str = str.Replace("\\e","");
+            }
+        }
+        Console = str;
+        consoleShowsOutput = true;
     }
 
     public void RunCommand(string str)
@@ -77,10 +109,15 @@ public class Canvas : Entity
         if (parts.Length > 1)
             args = parts[1..];
         Diagnostics.Debug($"Run cmd: {command}");
-        if (command == "tp")
+        var output = debugConsole.RunCommand(command, args);
+        if (output != null)
         {
-            if (int.TryParse(args[0], out var x) && int.TryParse(args[1], out var y) && int.TryParse(args[2], out var z))
-                Onstage.SceneRegistry.PlayerCam.Transform.Parent.Transform.Position = new(x, y, z);
+            OutputToConsole(output);
+        }
+        else
+        {
+            Console = "";
+            ConsoleActive = false;
         }
     }
 

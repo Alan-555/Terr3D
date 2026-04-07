@@ -77,6 +77,7 @@ public class Scene
         //iterate all renderers by their shader program
         foreach (var (_, renderers) in SceneRegistry.renderers)
         {
+            if (renderers.Count == 0) continue;
             //retrieve the common shader program and use it
             var shader = renderers[0].ShaderProgram;
             shader.Use();
@@ -86,15 +87,15 @@ public class Scene
                 RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
             }
         }
+        ResourceManager.Shaders.font.Use();
         foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
         {
-            fontRenderer.ShaderProgram.Use();
             RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
-        foreach(var staticRenderer in SceneRegistry.Worldspawn.GetVisibleStaticRenderers())
+        ResourceManager.Shaders.shaded.Use();
+        foreach (var staticRenderer in SceneRegistry.Worldspawn.GetVisibleStaticRenderers())
         {
-            staticRenderer.ShaderProgram.Use();
             RenderShader(staticRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
@@ -103,9 +104,10 @@ public class Scene
 
     public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix)
     {
-        var shader = renderer.ShaderProgram;
         //If the renderer is inactive, we do not draw it
-        if (!renderer.IsEnabled) return;
+        if (!renderer.IsEnabled || renderer.IsDestroyed) return;
+
+        var shader = renderer.ShaderProgram;
 
         //Upload common uniforms to the GPU and set flags
         PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
@@ -138,8 +140,7 @@ public class Scene
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
         {
-            Matrix4 viewRotationOnly = new Matrix4(new Matrix3(viewMatrix));
-            var invProjView = (viewRotationOnly * projectionMatrix).Inverted();
+            var invProjView = (new Matrix4(new Matrix3(viewMatrix)) * projectionMatrix).Inverted();
             shader.SetUniform("invProjView", ref invProjView);
         }
         if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))

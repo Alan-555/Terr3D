@@ -31,6 +31,8 @@ public class DebugConsole
         }
         catch (Exception ex)
         {
+            if (ex.InnerException != null)
+                ex = ex.InnerException;
             Diagnostics.Error($"Exception running the command.\n{ex.Message}");
             return "\\e" + ex.Message;
         }
@@ -46,14 +48,20 @@ public class DebugConsole
     private object[] ProcessParameters(MethodInfo method, string[] args)
     {
         var parameters = method.GetParameters();
-        object[] result = new object[parameters.Length];
+        List<object> result = new();
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            result[i] = Convert.ChangeType(args[i], parameters[i].ParameterType, CultureInfo.InvariantCulture);
+            if(parameters[i].ParameterType == typeof(object[]))
+            {
+                //args
+                result.Add((object[])args[i..]);
+                break;
+            }
+            result.Add(Convert.ChangeType(args[i], parameters[i].ParameterType, CultureInfo.InvariantCulture));
         }
 
-        return result;
+        return [.. result];
     }
 
     [ConsoleCommand("tp", "Teleports player to desired coordinates")]
@@ -66,6 +74,53 @@ public class DebugConsole
     public void DebugPlayerCull()
     {
         scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+    }
+
+    [ConsoleCommand("ent_remove", "Kills the specified entity")]
+    public void SceneKill(string name)
+    {
+        var ent = scene.SceneRegistry.entities.FirstOrDefault(e => e.Name == name);
+        if (ent != null)
+            ent.Destroy();
+        else
+            throw new Exception("Entity not found");
+    }
+
+    [ConsoleCommand("ent_dump", "Dumps all entities")]
+    public string SceneEntDump()
+    {
+        string ret = "";
+        foreach (var entity in scene.SceneRegistry.entities)
+        {
+            ret += entity.ToString() + "\n";
+        }
+
+        return ret;
+    }
+
+    [ConsoleCommand("ent_create", "Creates a new entity")]
+    public string SceneEntNew(string name, params object[] args)
+    {
+        Assembly assembly = Assembly.GetExecutingAssembly();
+
+        Type baseType = typeof(Entities.Entity);
+
+        // Find the first type that is a class, not abstract, and is a subclass of baseType
+        var derivedType = assembly.GetTypes()
+            .FirstOrDefault(t => t.IsClass && !t.IsAbstract && t.IsSubclassOf(baseType) && t.Name == name);
+
+        if (derivedType != null)
+        {
+            args = [scene, ..args];
+            object? instance = Activator.CreateInstance(derivedType, args) ?? throw new Exception("Instance is null");
+            var ent = (Entities.Entity)instance;
+            scene.SceneRegistry.RegisterEntity(ent);
+            return "yay";
+        }
+
+        throw new Exception("No such entity");
+
+
     }
 
     [ConsoleCommand("echo", "Echoes")]
@@ -105,7 +160,7 @@ public class DebugConsole
         var str = "";
         foreach (var method in methods)
         {
-            str += $"{string.Join(',',method.Names)} -> {method.Description}\n";
+            str += $"{string.Join(',', method.Names)} -> {method.Description}\n";
         }
         return str;
     }

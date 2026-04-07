@@ -8,6 +8,8 @@ public abstract class Component : IThinker
     public IThinker Thinker => this;
     public Entities.Entity Entity { get; private set; }
 
+    public bool IsDestroyed {get; private set;} = false;
+
     public Transform Transform => Entity.Transform;
 
     public bool HasPriorityUpdate = false;
@@ -38,6 +40,11 @@ public abstract class Component : IThinker
 
     public virtual void OnDisable() { }
 
+    public void Destroy()
+    {
+        IsDestroyed = true;
+        OnDestroyed();
+    }
     public virtual void OnDestroyed() { }
 
     public virtual void OnTransformUpdate() { }

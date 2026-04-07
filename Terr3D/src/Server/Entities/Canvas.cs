@@ -111,6 +111,10 @@ public class Canvas : Entity
         string[] args = [];
         if (parts.Length > 1)
             args = parts[1..];
+        for(int i = 0; i < args.Length; i++)
+        {
+            args[i] = args[i].Replace("\\_", " ");
+        }
         Diagnostics.Debug($"Run cmd: {command}");
         var output = debugConsole.RunCommand(command, args);
         if (output != null)

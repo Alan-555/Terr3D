@@ -11,6 +11,8 @@ public abstract class Entity : IThinker
     public Scene Onstage { get; }
     public Transform Transform { get; private init; }
 
+    public bool IsDestroyed { get; private set; }
+
     public List<Component> components = [];
     public readonly List<Transform> children = [];
 
@@ -94,5 +96,30 @@ public abstract class Entity : IThinker
 
     public virtual void OnDisable() { }
 
+    public void Destroy()
+    {
+        IsDestroyed = true;
+        Onstage.SceneRegistry.entities.Remove(this);
+        OnDestroyed();
+        foreach (var c in components)
+        {
+            if (c is Renderer r)
+            {
+                Onstage.SceneRegistry.renderers[r.ShaderProgram].Remove(r);
+                Onstage.SceneRegistry.canvasRenderers.Remove(r);
+            }
+            c.Destroy();
+        }
+        components.Clear();
+        foreach (var e in children)
+        {
+            e.Entity.Destroy();
+        }
+        if(Transform.Parent != null)
+        {
+            if(!Transform.Parent.Entity.IsDestroyed)
+                Transform.Parent.Entity.children.Remove(Transform);
+        }
+    }
     public virtual void OnDestroyed() { }
 }

@@ -28,7 +28,7 @@ public class Player : Entity
     public Player(Scene scene, string name) : base(scene, name)
     {
         //Spawn the camera pivot
-        EmptyEntity cameraPivot = new(scene, name);
+        EmptyEntity cameraPivot = new(scene, "Player neck");
         scene.SceneRegistry.RegisterEntity(cameraPivot);
         cameraPivot.Transform.SetParent(Transform);
         cameraPivot.Transform.LocalPosition = new(0, 1.8f, 0);
@@ -38,7 +38,7 @@ public class Player : Entity
         Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
-        EmptyEntity playerMesh = new(scene, name);
+        EmptyEntity playerMesh = new(scene, "World model");
         scene.SceneRegistry.RegisterEntity(playerMesh);
         playerMesh.Transform.SetParent(Transform);
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);

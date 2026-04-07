@@ -8,7 +8,6 @@ public class SceneRegistry
 {
     public WorldSpawn Worldspawn {private set; get;}
     public Canvas Canvas {private set; get; }
-    public readonly List<Component> components = [];
     public readonly List<Entity> entities = [];
 
     public readonly Dictionary<int, List<Renderer>> renderers = [];
@@ -35,12 +34,6 @@ public class SceneRegistry
 
     public void RegisterComponent(Component component)
     {
-        if (components.Contains(component))
-        {
-            Diagnostics.Warn($"Registering existing component for {component.Entity}");
-            return;
-        }
-        components.Add(component);
         //is it a renderer?
         if(component is Renderer renderer)
         {
@@ -67,24 +60,4 @@ public class SceneRegistry
         entities.Add(entity);
     }
 
-
-    public void DestroyEntity(Entity entity)
-    {
-        entity.OnDestroyed();
-        foreach(var c in entity.components)
-        {
-            if(c is Renderer r)
-            {
-                renderers[r.ShaderProgram].Remove(r);
-            }
-            c.OnDestroyed();
-            components.Remove(c);
-        }
-        entity.components.Clear();
-        foreach(var e in entity.children)
-        {
-            DestroyEntity(e.Entity);
-        }
-        entities.Remove(entity);
-    }
 }

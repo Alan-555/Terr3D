@@ -14,8 +14,9 @@ public class Canvas : Entity
 {
     public FontRenderer FontRenderer { get; private set; }
 
-    string Console { get => FontRenderer.Console; set => FontRenderer.Console = value; }
 
+
+    string Console { get => FontRenderer.Console; set => FontRenderer.Console = value; }
     bool ConsoleActive
     {
         get => _consoleActive; set
@@ -61,6 +62,8 @@ public class Canvas : Entity
     {
         if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F2))
             ConsoleActive = !ConsoleActive;
+        if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F3))
+            FontRenderer.DrawDebug = !FontRenderer.DrawDebug;
         if (!ConsoleActive) return;
         if (consoleShowsOutput)
         {

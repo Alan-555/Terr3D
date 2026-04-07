@@ -32,7 +32,7 @@ public class DebugConsole
         catch (Exception ex)
         {
             Diagnostics.Error($"Exception running the command.\n{ex.Message}");
-            return "\\e"+ex.Message;
+            return "\\e" + ex.Message;
         }
 
 
@@ -56,30 +56,36 @@ public class DebugConsole
         return result;
     }
 
-    [ConsoleCommand("tp","Teleports player to desired coordinates")]
+    [ConsoleCommand("tp", "Teleports player to desired coordinates")]
     public void PlayerTP(float x, float y, float z)
     {
         scene.SceneRegistry.PlayerCam.Transform.Parent!.Transform.Position = new(x, y, z);
     }
 
-    [ConsoleCommand("echo","Echoes")]
+    [ConsoleCommand("plrCull")]
+    public void DebugPlayerCull()
+    {
+        scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+    }
+
+    [ConsoleCommand("echo", "Echoes")]
     public string Echo(string str)
     {
         return str;
     }
 
-    [ConsoleCommand(["exit","quit","term"],"Stops the engine")]
+    [ConsoleCommand(["exit", "quit", "term"], "Stops the engine")]
     public string EngineQuit()
     {
         Environment.Exit(0);
         return "Bye :3";
     }
 
-    [ConsoleCommand(["help","?"], "Gets help for the supplied command")]
+    [ConsoleCommand(["help", "?"], "Gets help for the supplied command")]
     public string ConsoleHelp(string cmd)
     {
         var method = GetCommand(cmd);
-        if(method == null)
+        if (method == null)
         {
             return "Command not known";
         }
@@ -87,20 +93,21 @@ public class DebugConsole
         return method.GetCustomAttribute<ConsoleCommandAttribute>()!.Description;
     }
 
-    [ConsoleCommand(["list","commands"], "Lists all commands")]
-    public string ConsoleListCommands(string cmd)
+    [ConsoleCommand(["list", "commands"], "Lists all commands")]
+    public string ConsoleListCommands()
     {
-        var methods = GetType().GetMethods().F(m => m.GetCustomAttribute<ConsoleCommandAttribute>() != null);
-        if(methods == null)
+        var methods = GetType().GetMethods().Select(m => m.GetCustomAttribute<ConsoleCommandAttribute>()!).Where(m => m != null);
+        if (methods == null)
         {
             return "Commands not known";
         }
 
         var str = "";
-        foreach(var method in methods)
+        foreach (var method in methods)
         {
-            str+=$"{method.}"
+            str += $"{string.Join(',',method.Names)} -> {method.Description}\n";
         }
+        return str;
     }
 }
 

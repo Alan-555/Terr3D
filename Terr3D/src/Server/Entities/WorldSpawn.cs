@@ -37,6 +37,8 @@ public class WorldSpawn : Entity
 
     FrustumCulling frustumCulling;
 
+    public bool debugCulling = false;
+
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
     {
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
@@ -74,7 +76,7 @@ public class WorldSpawn : Entity
 
     public Renderer[] GetVisibleStaticRenderers()
     {
-        var r = frustumCulling.GetVisibleStaticRenderers(Onstage.SceneRegistry.CurrentCamera);
+        var r = frustumCulling.GetVisibleStaticRenderers(debugCulling ? Onstage.SceneRegistry.PlayerCam : Onstage.SceneRegistry.CurrentCamera);
         Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count}",3);
         return r;
     }

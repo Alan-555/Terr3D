@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenTK.Mathematics;
 using Terr3D.Client;
 using Terr3D.Server.Components;
@@ -107,6 +108,7 @@ public class FrustumCulling(WorldSpawn worldSpawn)
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void AddAllLeafs(List<Renderer> renderers, QuadTreeNode node)
     {
         if (node.isLeaf)
@@ -121,16 +123,16 @@ public class FrustumCulling(WorldSpawn worldSpawn)
         }
 
     }
-
+    
     /// <summary>
     /// Determines whether a volume is a) fully in camera's frustum, b) partially or c) not at all
     /// </summary>
     /// <param name="camera">The camera</param>
     /// <param name="volume">The volume to test visibility for</param>
     /// <returns>The classification</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     Visibility ClassifyVisibility(Camera camera, Volume volume)
     {
-
         Matrix4 vp = camera.ViewMatrix * camera.ProjectionMatrix;
 
         //Gribb-Hartmann method

@@ -29,8 +29,10 @@ public class FontRenderer : Component
 
     readonly List<(int, string)> parts = new();
 
-    public bool DoShowConsole {get; set;}
-    public string Console {get; set;} = "";
+    public bool DoShowConsole { get; set; }
+    public string Console { get; set; } = "";
+
+    public bool DrawDebug { get; set; } = true;
 
     public Vector3 Colour = Vector3.One;
 
@@ -40,24 +42,26 @@ public class FontRenderer : Component
         parts.Add((order, text));
     }
 
-    
+
 
     public IEnumerable<Renderer> PrepareFrame()
     {
-
-        parts.Sort((x, y) => x.Item1 - y.Item1);
-        string _text = string.Join("\n\n", parts.Select(x => x.Item2));
-        foreach (var r in RenderText(_text, 0, 0))
-            yield return r;
+        if (DrawDebug)
+        {
+            parts.Sort((x, y) => x.Item1 - y.Item1);
+            string _text = string.Join("\n\n", parts.Select(x => x.Item2));
+            foreach (var r in RenderText(_text, 0, 0))
+                yield return r;
+        }
         if (DoShowConsole)
             foreach (var r in RenderText(Console + "_", 0, Screen.Instance.ClientSize.Y - CharSize * Aspect - 10, false))
                 yield return r;
 
     }
 
+
     IEnumerable<Renderer> RenderText(string text, float x, float y, bool flowDown = true)
     {
-
         foreach (char c in text)
         {
             if (c == '\n')
@@ -74,7 +78,7 @@ public class FontRenderer : Component
 
             }//32 - 126
             int charCode = c;
-            if(charCode < 32 || charCode > 126)
+            if (charCode < 32 || charCode > 126)
                 charCode = 127;
             charCode -= ' ';
             var letterPos = new Vector2(10 + x, 10 + y);

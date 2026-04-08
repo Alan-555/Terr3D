@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using System.Reflection;
+using Terr3D.Client;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
@@ -90,6 +91,15 @@ public class DebugConsole
     public void DebugPlayerCull()
     {
         scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+    }
+
+    [ConsoleCommand("phybox","Spawns a physics box")]
+    public void DebugSpawnBox()
+    {
+        var box = new Entities.DebugEntity(scene, "box"+Screen.Time, Client.Resources.ResourceManager.Meshes.cube, false);
+        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
+        box.AddComponent<Components.Physics>();
+        scene.SceneRegistry.RegisterEntity(box);
     }
 
     [ConsoleCommand("ent_remove", "Kills the specified entity")]

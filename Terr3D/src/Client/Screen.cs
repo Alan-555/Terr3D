@@ -14,6 +14,10 @@ public class Screen : GameWindow
     public static Screen Instance => _instance ?? throw new Exception("The screen was not initialised!");
     public static Screen? _instance;
 
+    public DateTime _startTime = DateTime.Now;
+
+    public static float Time => (float)(DateTime.Now - Instance._startTime).TotalSeconds;
+
     public Scene? BoundScene { get; private set; }
 
     Action? OnGpuReady;

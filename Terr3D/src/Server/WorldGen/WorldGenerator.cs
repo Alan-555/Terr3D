@@ -29,7 +29,7 @@ public class WorldGenerator
                 var (terrainMesh, heightData) = GeneratePlane(TrianglesPerChunk, step,
                 new(0,1,0),
                 (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x, z)) + h,
-                (x, z) => worldSpawn.GetTerrainNormal((x,0,z)),
+                (x, z) => worldSpawn.GetTerrainNormal((x,0,z),0.5f),
                 new(px, 0, pz));
                 meshes.Add((terrainMesh, (px, pz), heightData));
             }

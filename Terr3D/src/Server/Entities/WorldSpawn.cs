@@ -160,10 +160,8 @@ public class WorldSpawn : Entity
         return SampleHeightSlow(new Vector3(worldPos.X, 0, worldPos.Y));
     }
 
-    public Vector3 GetTerrainNormal(Vector3 position)
+    public Vector3 GetTerrainNormal(Vector3 position, float delta = 0.1f)
     {
-        float delta = 0.1f;
-
         float left = SampleHeight(position + new Vector3(-delta, 0, 0));
         float right = SampleHeight(position + new Vector3(delta, 0, 0));
         float back = SampleHeight(position + new Vector3(0, 0, -delta));

@@ -16,7 +16,6 @@ public class Scene
     {
         Diagnostics.Info("Initialising world...");
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.bmp");
-        SceneRegistry.SetWorldSpawn(worldSpawn);
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
         Diagnostics.Info("Scene init done");

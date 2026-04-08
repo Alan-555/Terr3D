@@ -13,7 +13,7 @@ const float sunSize = 500;
 const vec3 sunAuraColour = vec3(1.0, 0.98, 0.9);
 const float sunAuraSize = 100;
 
-const vec3 sunRiseSetColour = vec3(0.84, 0.44, 0.2);
+const vec3 sunRiseSetColour = vec3(0.67, 0.27, 0.11);
 
 
 const float starsSize = 0.0095;
@@ -37,9 +37,24 @@ mat3 getRotationMatrix(vec3 v2) {
     return mat3(1.0) + vx + vx * vx * ((1.0 - c) / (s * s));
 }
 
-float symmetrical_pulse(float x, float width, float edge) {
-    float d = abs(x - 0.5) * 2.0; // Distance from center, normalized to 0-1
-    return 1.0 - smoothstep(width, width + edge, d);
+float smooth_pulse(float x, float a, float b, float w, float k) {
+    // 1. Prevent division by zero just in case w is perfectly equal to (b - a)
+    float d = max((b - a - w) * 0.5, 0.00001);
+    
+    // 2. Normalize progress
+    float t_left = clamp((x - a) / d, 0.0, 1.0);
+    float t_right = clamp((b - x) / d, 0.0, 1.0);
+    float t = min(t_left, t_right);
+    
+    // 3. Protect against log2(0) NaN explosions in the GPU hardware
+    float t_safe = max(t, 0.00001);
+    float inv_t_safe = max(1.0 - t, 0.00001);
+    
+    // 4. Apply the smoothing safely
+    float tk = pow(t_safe, k);
+    float inv_tk = pow(inv_t_safe, k);
+    
+    return tk / (tk + inv_tk);
 }
 
 void main() {
@@ -48,9 +63,10 @@ void main() {
     vec3 rotatedDir = dir * skyMatrix;
     vec3 dirNorm = (rotatedDir + 1) / 2.0;
     float dayValue = (sunDir.y + 1) / 2.0;
+    float sim = dot(dir, sunDir);
 
     float colourBlend = 1 / (1 + exp(-(dirNorm.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
-    float redFactor = symmetrical_pulse(dayValue, 0.01, 0.3);
+    float redFactor = smooth_pulse(dayValue,0.0,1,0.175,1.8) / (1 / exp(sim) * (dayValue));
     //sun rise/set
     vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0.0, 0.3));
     vec3 resColour = mix(skyNightColour, skyColourReal, colourBlend);
@@ -61,7 +77,6 @@ void main() {
     }
 
     //sun
-    float sim = dot(dir, sunDir);
     if(sim > 0) {
         float sunIntensity = pow(sim, sunSize);
         float sunAuraIntensity = pow(sim, sunAuraSize);

@@ -60,6 +60,8 @@ public class WorldSpawn : Entity
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
+
+        scene.SceneRegistry.SetWorldSpawn(this);
     }
     void GenerateChunks()
     {
@@ -85,7 +87,7 @@ public class WorldSpawn : Entity
     {
         Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {SunDir.Y * 0.5f + 0.5f}", 1);
         base.OnUpdate(dt);
-        float rot = 0;
+        float rot = 0.01f;
         if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
             rot = 1;
         if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))

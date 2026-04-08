@@ -1,3 +1,4 @@
+using System.Data;
 using System.Globalization;
 using System.Reflection;
 using Terr3D.Server.World;
@@ -52,7 +53,7 @@ public class DebugConsole
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            if(parameters[i].ParameterType == typeof(object[]))
+            if (parameters[i].ParameterType == typeof(object[]))
             {
                 //args
                 result.Add((object[])args[i..]);
@@ -62,6 +63,21 @@ public class DebugConsole
         }
 
         return [.. result];
+    }
+
+    public Type[] GetAllClassesOf<T>()
+    {
+        Assembly assembly = Assembly.GetExecutingAssembly();
+
+        Type baseType = typeof(T);
+
+        return [..assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && t.IsSubclassOf(baseType))];
+    }
+
+    public Entities.Entity? GetEntity(string name)
+    {
+        return scene.SceneRegistry.entities.FirstOrDefault(e => e.Name == name);
     }
 
     [ConsoleCommand("tp", "Teleports player to desired coordinates")]
@@ -79,12 +95,17 @@ public class DebugConsole
     [ConsoleCommand("ent_remove", "Kills the specified entity")]
     public void SceneKill(string name)
     {
-        var ent = scene.SceneRegistry.entities.FirstOrDefault(e => e.Name == name);
-        if (ent != null)
-            ent.Destroy();
-        else
-            throw new Exception("Entity not found");
+        var ent = GetEntity(name) ?? throw new("Entity not found");
+        ent.Destroy();
     }
+
+    [ConsoleCommand("ent_tp", "Teleports an entity to a specified location")]
+    public void SceneTp(string entName, float x, float y, float z)
+    {
+        var ent = GetEntity(entName) ?? throw new("Entity not found");
+        ent.Transform.Position  = (x,y,z);
+    }
+    
 
     [ConsoleCommand("ent_dump", "Dumps all entities")]
     public string SceneEntDump()
@@ -98,27 +119,67 @@ public class DebugConsole
         return ret;
     }
 
-    [ConsoleCommand("ent_create", "Creates a new entity")]
-    public string SceneEntNew(string name, params object[] args)
+    [ConsoleCommand("classlist", "Dumps all Entity classes")]
+    public string EntityList()
     {
-        Assembly assembly = Assembly.GetExecutingAssembly();
-
-        Type baseType = typeof(Entities.Entity);
-
-        // Find the first type that is a class, not abstract, and is a subclass of baseType
-        var derivedType = assembly.GetTypes()
-            .FirstOrDefault(t => t.IsClass && !t.IsAbstract && t.IsSubclassOf(baseType) && t.Name == name);
-
-        if (derivedType != null)
+        var entTypes = GetAllClassesOf<Entities.Entity>();
+        string ret = "";
+        foreach (var entity in entTypes)
         {
-            args = [scene, ..args];
-            object? instance = Activator.CreateInstance(derivedType, args) ?? throw new Exception("Instance is null");
+            ret += entity.Name + "\n";
+        }
+
+        return ret;
+    }
+
+    [ConsoleCommand("classlistc", "Dumps all Component classes")]
+    public string ComponentList()
+    {
+        var compTypes = GetAllClassesOf<Components.Component>();
+        string ret = "";
+        foreach (var entity in compTypes)
+        {
+            ret += entity.Name + "\n";
+        }
+
+        return ret;
+    }
+
+    [ConsoleCommand("ent_create", "Creates a new entity")]
+    public void SceneEntNew(string name, params object[] args)
+    {
+        var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t=>t.Name == name);
+
+        if (entType != null)
+        {
+            args = [scene, .. args];
+            object? instance = Activator.CreateInstance(entType, args) ?? throw new Exception("Instance is null");
             var ent = (Entities.Entity)instance;
             scene.SceneRegistry.RegisterEntity(ent);
-            return "yay";
+            return;
         }
 
         throw new Exception("No such entity");
+
+
+    }
+
+    [ConsoleCommand("ent_bind", "Attaches a new component to an entity")]
+    public void SceneNewComponent(string entName, string classname, params object[] args)
+    {
+        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t=>t.Name == classname);
+        var entity = GetEntity(entName) ?? throw new("Entity not found");
+        if (compType != null)
+        {
+            object? instance = Activator.CreateInstance(compType, args) ?? throw new Exception("Instance is null");
+            var comp = (Components.Component)instance;
+            var addCmpMethod = typeof(Entities.Entity).GetMethod("AddComponent")!.MakeGenericMethod(compType);
+
+            addCmpMethod.Invoke(entity, null);
+            return;
+        }
+
+        throw new Exception("No such component");
 
 
     }

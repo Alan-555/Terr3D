@@ -130,40 +130,40 @@ public class Scene
         {
             renderer.ApplyMaterial();
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.TRANSFORM_TO_NDC))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.TRANSFORM_TO_NDC))
         {
             var modelMatrix = renderer.Transform.GlobalMatrix;
             shader.SetUniform("model", ref modelMatrix);
             shader.SetUniform("view", ref viewMatrix);
             shader.SetUniform("projection", ref projectionMatrix);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
         {
             var invProjView = (new Matrix4(new Matrix3(viewMatrix)) * projectionMatrix).Inverted();
             shader.SetUniform("invProjView", ref invProjView);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
         {
             GL.Disable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Lequal);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
         {
             Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
             shader.SetUniform("sunDir", ref sunDir);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_CAMERA_POS))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_CAMERA_POS))
         {
             Vector3 camPos = SceneRegistry.CurrentCamera.Transform.Position;
             shader.SetUniform("camPos", ref camPos);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
         {
             GL.Disable(EnableCap.CullFace);
             GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
             GL.Enable(EnableCap.Blend);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
             GL.Disable(EnableCap.CullFace);
             shader.SetUniform("projection", ref orthoProjMatrix);
@@ -172,17 +172,17 @@ public class Scene
 
     public void ClearFlagsAndUniforms(ShaderProgram shader)
     {
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
         {
             GL.Enable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Less);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
         {
             GL.Enable(EnableCap.CullFace);
             GL.Disable(EnableCap.Blend);
         }
-        if (shader.unifFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
             GL.Enable(EnableCap.CullFace);
         }

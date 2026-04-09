@@ -4,6 +4,9 @@ using OpenTK.Mathematics;
 
 namespace Terr3D.Client.Resources;
 
+/// <summary>
+/// Defines a VBO, IBO and VAO to store mesh data. The data is kept on the CPU as well
+/// </summary>
 public class Mesh
 {
     Vertex[] vertices;

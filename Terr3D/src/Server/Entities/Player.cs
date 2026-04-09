@@ -63,17 +63,17 @@ public class Player : Entity
     {
         base.OnUpdate(dt);
         Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
-        if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.F1))
+        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F1))
         {
             ToggleFreeCam();
         }
-        if (Screen.Instance.IsKeyPressed(Keys.Escape))
+        if (EngineWindow.Instance.IsKeyPressed(Keys.Escape))
         {
-            Screen.Instance.CursorState = CursorState.Normal;
+            EngineWindow.Instance.CursorState = CursorState.Normal;
         }
-        else if (Screen.Instance.IsMouseButtonPressed(MouseButton.Button1))
+        else if (EngineWindow.Instance.IsMouseButtonPressed(MouseButton.Button1))
         {
-            Screen.Instance.CursorState =  CursorState.Grabbed;
+            EngineWindow.Instance.CursorState =  CursorState.Grabbed;
         }
         if (!isPlayerFrozen)
             Move(dt);
@@ -89,9 +89,10 @@ public class Player : Entity
         if (toEnableFreeCam)
         {
             renderer.SetEnabled(true);
+            playerCamera.SetEnabled(false);
             freeCamera.SetEnabled(true);
             isPlayerFrozen = true;
-            if (!Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
+            if (!EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
             {
                 freeCamera.Transform.Position = playerCamera.Transform.Position;
                 freeCamera.Transform.Rotation = playerCamera.Transform.Rotation;
@@ -99,10 +100,11 @@ public class Player : Entity
         }
         else
         {
-            if (Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
+            if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.LeftControl))
             {
                 Transform.Position = freeCamera.Transform.Position;
             }
+            playerCamera.SetEnabled(true);
             renderer.SetEnabled(false);
             freeCamera.SetEnabled(false);
             isPlayerFrozen = false;
@@ -112,15 +114,15 @@ public class Player : Entity
     void Move(float dt)
     {
         Vector3 move = new();
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.S))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.S))
             move.Z += 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.W))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.W))
             move.Z += -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.A))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.A))
             move.X += -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.D))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.D))
             move.X += 1;
-        if (Screen.Instance.KeyboardState.IsKeyPressed(Keys.Space))
+        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.Space))
             RequestJump(dt);
         var localRight = new Vector4(1, 0, 0, 0) * Transform.GlobalMatrix;
         var localForward = new Vector4(0, 0, 1, 0) * Transform.GlobalMatrix;
@@ -128,7 +130,7 @@ public class Player : Entity
         var moveRight = move.X * localRight.Xyz;
         var moveForward = move.Z * localForward.Xyz;
 
-        float wishSpeed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
+        float wishSpeed = EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
         var wishDir = moveRight + moveForward;
         if (wishDir.Length == 0)
         {
@@ -162,7 +164,7 @@ public class Player : Entity
     {
 
         Vector3 rotateInput = new();
-        var delta = Screen.Instance.MouseState.Delta;
+        var delta = EngineWindow.Instance.MouseState.Delta;
         rotateInput.X = -delta.Y;
         rotateInput.Y = -delta.X;
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);

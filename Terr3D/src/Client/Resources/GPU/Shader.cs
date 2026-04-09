@@ -5,13 +5,18 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
+/// <summary>
+/// A class for a shader
+/// </summary>
 public class Shader : GPU_Resource
 {
     public Shader(ShaderType shaderType, string src)
     {
+        //Create and compile the shader
         _resHandle = GL.CreateShader(shaderType);
         GL.ShaderSource(this, src);
         GL.CompileShader(this);
+        //check status
         GL.GetShader(this, ShaderParameter.CompileStatus, out int vStatus);
         if (vStatus == 0)
         {
@@ -30,28 +35,38 @@ public class Shader : GPU_Resource
     }
 }
 
+/// <summary>
+/// A class for a generic shader program. Links multiple shaders together and then disposes of them!!
+/// </summary>
 public class ShaderProgram : GPU_Resource
 {
 
-    public CommonBehaviourFlags unifFlags = CommonBehaviourFlags.NONE;
+    /// <summary>
+    /// These flags describe what uniforms does the shader want and the behaviour associated with it
+    /// </summary>
+    public CommonBehaviourFlags behaviourFlags = CommonBehaviourFlags.NONE;
 
     Dictionary<string, int> uniforms = new();
 
     public ShaderProgram(CommonBehaviourFlags flags, params Shader[] shaders)
     {
-        unifFlags = flags;
+        behaviourFlags = flags;
+        //Create the program and compile all shaders
         _resHandle = GL.CreateProgram();
         foreach (var sh in shaders)
         {
             GL.AttachShader(this, sh);
         }
         GL.LinkProgram(this);
+
+        //Dispose of the shaders
         foreach (var sh in shaders)
         {
             GL.DetachShader(this, sh);
             sh.Dispose();
         }
 
+        //Check status
         GL.GetProgram(this, GetProgramParameterName.LinkStatus, out int success);
 
         if (success == 0)
@@ -60,7 +75,7 @@ public class ShaderProgram : GPU_Resource
             Diagnostics.Error($"SHADER PROGRAM ERROR: {log}");
             throw new Exception(log);
         }
-
+        //Pre-load the uniform indices
         LoadUniforms();
     }
 
@@ -85,6 +100,12 @@ public class ShaderProgram : GPU_Resource
         GL.UseProgram(this);
     }
 
+    /// <summary>
+    /// Sets a specific uniform
+    /// </summary>
+    /// <typeparam name="T">The CPU type of the uniform to be set</typeparam>
+    /// <param name="name">The name of the uniform to be set</param>
+    /// <param name="value">The value to set the uniform to</param>
     public void SetUniform<T>(string name, ref T value)
     {
         if(!uniforms.TryGetValue(name, out var location))

@@ -4,14 +4,21 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Terr3D.Client.Resources;
 
+/// <summary>
+/// Loads a texture and then uploads it to the GPU
+/// </summary>
 public class Texture : GPU_Resource
 {
     public Texture(string path)
     {
+        //Load the texture from the disk
         using Image<Rgba32> image = Image.Load<Rgba32>(path);
+
+        //Create a texture in the VRAM
         _resHandle = GL.GenTexture();
         GL.BindTexture(TextureTarget.Texture2D, this);
 
+        //Copy the image pixel data over to the GPU
         image.ProcessPixelRows(accessor =>
         {
             byte[] pixels = new byte[image.Width * image.Height * 4];
@@ -26,6 +33,7 @@ public class Texture : GPU_Resource
                           PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
         });
         
+        //Prepare mipmaps
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
     }

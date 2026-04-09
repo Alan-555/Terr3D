@@ -8,21 +8,33 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Client;
 
-public class Screen : GameWindow
+/// <summary>
+/// This class controls the screen of the game. Uses a singleton access pattern
+/// </summary>
+public class EngineWindow : GameWindow
 {
 
-    public static Screen Instance => _instance ?? throw new Exception("The screen was not initialised!");
-    public static Screen? _instance;
+    public static EngineWindow Instance => _instance ?? throw new Exception("The screen was not initialised!");
+    static EngineWindow? _instance;
 
     public DateTime _startTime = DateTime.Now;
 
+    /// <summary>
+    /// Returns the total elapsed time, since the start of the engine
+    /// </summary>
     public static float Time => (float)(DateTime.Now - Instance._startTime).TotalSeconds;
 
+    /// <summary>
+    /// The scene this window is to render
+    /// </summary>
     public Scene? BoundScene { get; private set; }
 
+    /// <summary>
+    /// An action fired once the GPU assets are ready
+    /// </summary>
     Action? OnGpuReady;
 
-    private Screen(NativeWindowSettings windowSettings) : base(GameWindowSettings.Default, windowSettings)
+    private EngineWindow(NativeWindowSettings windowSettings) : base(GameWindowSettings.Default, windowSettings)
     {
         _instance = this;
     }
@@ -32,19 +44,19 @@ public class Screen : GameWindow
         BoundScene = scene;
     }
 
-    public static Screen ConstructScreen(Action onGpuReady)
+    public static EngineWindow ConstructScreen(Action onGpuReady)
     {
         var nativeWindowSettings = new NativeWindowSettings()
         {
             ClientSize = new Vector2i(800, 600),
-            Title = "Triangola",
+            Title = "Terr3D",
             Profile = ContextProfile.Core,
             APIVersion = new Version(3, 3),
             Flags = ContextFlags.ForwardCompatible,
             DepthBits = 24
         };
 
-        return new Screen(nativeWindowSettings)
+        return new EngineWindow(nativeWindowSettings)
         {
             OnGpuReady = onGpuReady
         };
@@ -54,13 +66,18 @@ public class Screen : GameWindow
     protected override void OnLoad()
     {
         base.OnLoad();
-        GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f); // Set background color
+        //Initialises GL
+        GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         GL.Enable(EnableCap.DepthTest);
         GL.Enable(EnableCap.CullFace);
 
+        //Now that GL is ready, we can load the GPU resources
         ResourceManager.InitialiseGPUResources();
+        //Now with resources loaded, the GPU is ready on the application level
         OnGpuReady?.Invoke();
     }
+
+
     float _fpsUpdateTimer = 1;
     public float FPS = 0;
 
@@ -77,13 +94,13 @@ public class Screen : GameWindow
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
         base.OnUpdateFrame(args);
-        float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. The game is maxing at 1 FPS anyway...
+        float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. At that point. the game is maxing at 1 FPS anyway...
         FPS = FPS * 0.9f + (1f / dt) * 0.1f;
         _fpsUpdateTimer -= dt;
         if (_fpsUpdateTimer <= 0)
         {
             _fpsUpdateTimer = 1;
-            Title = $"FPS: {FPS}";
+            Title = $"Terr3D | FPS: {FPS}";
         }
         BoundScene?.UpdateScene(dt);
 

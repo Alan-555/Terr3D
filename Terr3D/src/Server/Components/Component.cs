@@ -1,14 +1,17 @@
-using OpenTK.Mathematics;
 using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
+
+/// <summary>
+/// A base class for all components. Components provide general behaviour to be used across multiple Entities
+/// </summary>
 public abstract class Component : IThinker
 {
     public IThinker Thinker => this;
     public Entities.Entity Entity { get; private set; }
 
-    public bool IsDestroyed {get; private set;} = false;
+    public bool IsDestroyed { get; private set; } = false;
 
     public Transform Transform => Entity.Transform;
 
@@ -30,23 +33,41 @@ public abstract class Component : IThinker
         Entity = entity;
     }
 
-    public virtual void OnInitialise() { }
-
-    public virtual void OnUpdate(float dt) { }
-
-    public virtual void OnRender() { }
-
-    public virtual void OnEnable() { }
-
-    public virtual void OnDisable() { }
-
+//TODO: unify destroy and enable functions into the thinker
     public void Destroy()
     {
         IsDestroyed = true;
         OnDestroyed();
     }
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public virtual void OnInitialise() { }
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public virtual void OnUpdate(float dt) { }
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public virtual void OnEnable() { }
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public virtual void OnDisable() { }
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
     public virtual void OnDestroyed() { }
 
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
     public virtual void OnTransformUpdate() { }
 
 }

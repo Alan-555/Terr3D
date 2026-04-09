@@ -35,8 +35,8 @@ public class Canvas : Entity
     public Canvas(Scene scene, string name) : base(scene, name)
     {
         FontRenderer = AddComponent<FontRenderer>();
-        Screen.Instance.TextInput += KeyPressed;
-        Screen.Instance.KeyDown += KeyEvent;
+        EngineWindow.Instance.TextInput += KeyPressed;
+        EngineWindow.Instance.KeyDown += KeyEvent;
         debugConsole = new(scene);
     }
 
@@ -60,9 +60,9 @@ public class Canvas : Entity
 
     public void KeyEvent(KeyboardKeyEventArgs e)
     {
-        if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F2))
+        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F2))
             ConsoleActive = !ConsoleActive;
-        if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F3))
+        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F3))
             FontRenderer.DrawDebug = !FontRenderer.DrawDebug;
         if (!ConsoleActive) return;
         if (consoleShowsOutput)
@@ -71,13 +71,13 @@ public class Canvas : Entity
             Console = "";
             consoleShowsOutput = false;
         }
-        if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Backspace))
+        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Backspace))
         {
             if (Console.Length == 0) return;
             Console = Console[..^1];
             return;
         }
-        if (Screen.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Enter))
+        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Enter))
         {
             try
             {

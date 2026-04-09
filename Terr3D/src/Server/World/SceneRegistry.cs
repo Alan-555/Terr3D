@@ -14,8 +14,7 @@ public class SceneRegistry
 
     public readonly List<Renderer> canvasRenderers = [];
 
-
-    public Camera CurrentCamera {get; set;}
+    public Camera CurrentCamera {get; set;} //TODO: unified cam registry. Only can be active at a time
 
     public Camera PlayerCam {get; set;}
 

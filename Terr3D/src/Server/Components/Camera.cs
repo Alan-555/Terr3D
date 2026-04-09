@@ -11,7 +11,7 @@ public class Camera : Component
 
     public Camera()
     {
-        UpdateAspect(Screen.Instance.ClientSize.X, Screen.Instance.ClientSize.Y);
+        UpdateAspect(EngineWindow.Instance.ClientSize.X, EngineWindow.Instance.ClientSize.Y);
     }
 
     Matrix4 GetProjectionMatrix(float aspectRatio)
@@ -46,7 +46,7 @@ public class Camera : Component
     public override void OnEnable()
     {
         base.OnEnable();
-        UpdateAspect(Screen.Instance.ClientSize.X,Screen.Instance.ClientSize.Y);
+        UpdateAspect(EngineWindow.Instance.ClientSize.X,EngineWindow.Instance.ClientSize.Y);
     }
 
     public override void OnTransformUpdate()

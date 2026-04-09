@@ -1,14 +1,19 @@
 namespace Terr3D.Server.Shared;
 
-public interface IThinker
+/// <summary>
+/// This interfaces defines methods to be used by both components and entities
+/// </summary>
+public interface IThinker //TODO: finish
 {
-    //Start
+    //Called after the thinker is created and engine initialised. Now custom init logic may commence
     void OnInitialise();
 
 
-    //Loop
+    /// <summary>
+    /// Called each frame
+    /// </summary>
+    /// <param name="dt">The delta time</param>
     void OnUpdate(float dt);
-    void OnRender();
 
     //Change state
     void OnEnable();

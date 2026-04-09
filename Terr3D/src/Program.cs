@@ -15,7 +15,7 @@ class Program
 
     static void InitClient(Action OnGpuReady)
     {
-        var screen = Client.Screen.ConstructScreen(OnGpuReady);
+        var screen = Client.EngineWindow.ConstructScreen(OnGpuReady);
         screen.Run();
     }
 
@@ -24,7 +24,7 @@ class Program
         scene.InitWorld();
         scene.InitDebugScene();
 
-        Screen.Instance.ChangeScene(scene);
+        EngineWindow.Instance.ChangeScene(scene);
         Diagnostics.Info("Loading done.");
     }
 }

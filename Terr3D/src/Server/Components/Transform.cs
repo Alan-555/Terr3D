@@ -4,8 +4,15 @@ using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
+
+/// <summary>
+/// Class used to represent all transformations of an object. Provides model matrix with caching logic
+/// </summary>
 public class Transform() : Component
 {
+    /// <summary>
+    /// The hierarchical parent
+    /// </summary>
     public Transform? Parent { get; private set; }
     public Vector3 LocalPosition
     {
@@ -16,7 +23,7 @@ public class Transform() : Component
             float dy = _localPos.Y - value.Y;
             float dz = _localPos.Z - value.Z;
 
-            // Using a tiny epsilon (1e-10f) to catch float jitter
+            //do not update anything if the object did not move at all = moved a tiny tiny bit
             if (dx * dx + dy * dy + dz * dz < 1e-10f)
                 return;
             _localPos = value;
@@ -109,18 +116,33 @@ public class Transform() : Component
         }
     }
 
-
+    /// <summary>
+    /// Used to set the quartation rotation using euler angles
+    /// </summary>
     public Vector3 Euler
     {
         get => LocalRotation.ToEulerAngles();
         set => LocalRotation = Quaternion.FromEulerAngles(value);
     }
 
+    /// <summary>
+    /// Returns the local forward vector
+    /// </summary>
     public Vector3 Forward =>
     (new Vector4(0, 0, -1, 0) * GlobalMatrix).Xyz.Normalized();
 
+
+    /// <summary>
+    /// Returns the local up vector
+    /// </summary>
     public Vector3 Up =>
     (new Vector4(0, 1, 0, 0) * GlobalMatrix).Xyz.Normalized();
+
+    /// <summary>
+    /// Returns the local right vector
+    /// </summary>
+    public Vector3 Right =>
+    (new Vector4(1, 0, 0, 0) * GlobalMatrix).Xyz.Normalized();
 
 
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
@@ -145,6 +167,10 @@ public class Transform() : Component
         return _cachedLocalMatrix.Value;
     }
 
+    /// <summary>
+    /// Set's a new parent while keeping its position in world space. This function recalculates the local transformations.
+    /// </summary>
+    /// <param name="parent">The new parent</param>
     public void SetParent(Transform parent)
     {
         var worldPos = Position;

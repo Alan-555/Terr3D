@@ -96,7 +96,7 @@ public class DebugConsole
     [ConsoleCommand("phybox","Spawns a physics box")]
     public void DebugSpawnBox()
     {
-        var box = new Entities.DebugEntity(scene, "box"+Screen.Time, Client.Resources.ResourceManager.Meshes.cube, false);
+        var box = new Entities.DebugEntity(scene, "box"+EngineWindow.Time, Client.Resources.ResourceManager.Meshes.cube, false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
         box.AddComponent<Components.Physics>();
         scene.SceneRegistry.RegisterEntity(box);

@@ -8,9 +8,12 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Components;
 
+/// <summary>
+/// Class responsible for rendering text on the screen. Very inefficient
+/// </summary>
 public class FontRenderer : Component
 {
-
+//TODO: comment
     const int CharSize = 12;
     const int LineSpacing = 0;
     const int NumChars = 16;
@@ -54,7 +57,7 @@ public class FontRenderer : Component
                 yield return r;
         }
         if (DoShowConsole)
-            foreach (var r in RenderText(Console + "_", 0, Screen.Instance.ClientSize.Y - CharSize * Aspect - 10, false))
+            foreach (var r in RenderText(Console + "_", 0, EngineWindow.Instance.ClientSize.Y - CharSize * Aspect - 10, false))
                 yield return r;
 
     }
@@ -68,7 +71,7 @@ public class FontRenderer : Component
             {
                 x = 10000; //dirty force skip (nobody has that large of a monitor, right???)
             }
-            if (x + CharSize * 2 >= Screen.Instance.ClientSize.X)
+            if (x + CharSize * 2 >= EngineWindow.Instance.ClientSize.X)
             {
                 x = 0;
                 float dir = flowDown ? 1 : -1;

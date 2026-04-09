@@ -38,19 +38,15 @@ mat3 getRotationMatrix(vec3 v2) {
 }
 
 float smooth_pulse(float x, float a, float b, float w, float k) {
-    // 1. Prevent division by zero just in case w is perfectly equal to (b - a)
     float d = max((b - a - w) * 0.5, 0.00001);
     
-    // 2. Normalize progress
     float t_left = clamp((x - a) / d, 0.0, 1.0);
     float t_right = clamp((b - x) / d, 0.0, 1.0);
     float t = min(t_left, t_right);
     
-    // 3. Protect against log2(0) NaN explosions in the GPU hardware
     float t_safe = max(t, 0.00001);
     float inv_t_safe = max(1.0 - t, 0.00001);
     
-    // 4. Apply the smoothing safely
     float tk = pow(t_safe, k);
     float inv_tk = pow(inv_t_safe, k);
     

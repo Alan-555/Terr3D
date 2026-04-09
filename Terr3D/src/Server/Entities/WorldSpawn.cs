@@ -11,8 +11,8 @@ using Terr3D.Utils;
 namespace Terr3D.Server.Entities;
 
 /// <summary>
-/// This entity is crucial for the correct execution. It manages common features of the engine, like the terrain, skybox and other very important things. 
-/// The engine will not function without this class
+/// This entity is crucial for the correct runtime. It manages common features of the engine, like the terrain, skybox and other very important things. 
+/// The engine will not function without this entity
 /// </summary>
 public class WorldSpawn : Entity
 {
@@ -88,9 +88,9 @@ public class WorldSpawn : Entity
         Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {SunDir.Y * 0.5f + 0.5f}", 1);
         base.OnUpdate(dt);
         float rot = 0.01f;
-        if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
             rot = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
         {
             rot = -1;
         }

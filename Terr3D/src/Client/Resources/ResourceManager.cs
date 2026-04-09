@@ -1,5 +1,4 @@
 using OpenTK.Graphics.OpenGL4;
-using SixLabors.ImageSharp;
 using Terr3D.Client.Resources.Utils;
 using Terr3D.Utils;
 
@@ -14,11 +13,13 @@ public static class ResourceManager
 
     const string rootPath = "res/";
 
+#pragma warning disable CS8618
     public static ShadersData Shaders { get; private set; }
     public static MeshesData Meshes { get; private set; }
 
     public static TexturesData Textures { get; private set; }
 
+#pragma warning restore CS8618
 
 
     public static void InitialiseGPUResources()
@@ -27,7 +28,7 @@ public static class ResourceManager
         InitShaders();
         Diagnostics.Info("Loading and constructing meshes...");
         LoadMeshes();
-        Diagnostics.Info("Loading textures...");
+        Diagnostics.Info("Loading and uploading textures...");
         LoadTextures();
 
     }
@@ -63,6 +64,12 @@ public static class ResourceManager
     {
         const string shaderPath = rootPath + "shaders/";
 
+        /// <summary>
+        /// Loads a surface shader. Specify a name and both <code>.vert.glsl   .frag.glsl</code> are appended automatically
+        /// </summary>
+        /// <param name="name">The name of the shader in the FS</param>
+        /// <param name="flags"></param>
+        /// <returns>The surface shader, ready to use</returns>
         public static SurfaceShader LoadSurfaceShader(string name, CommonBehaviourFlags flags)
         {
             var v = ReadShader("surface", $"{name}.vert");
@@ -87,7 +94,11 @@ public static class ResourceManager
     private static class MeshLoader
     {
         const string modelPath = rootPath + "models/";
-
+        /// <summary>
+        /// Loads a mesh from a .obj file
+        /// </summary>
+        /// <param name="path">The path to the model</param>
+        /// <returns>The Mesh</returns>
         public static Mesh LoadFromObj(string path)
         {
             var obj = ObjLoader.Load(Path.Combine(modelPath, path + ".obj"));
@@ -98,7 +109,11 @@ public static class ResourceManager
     private static class TextureLoader
     {
         const string texturePath = rootPath + "textures/";
-
+        /// <summary>
+        /// Loads a texture
+        /// </summary>
+        /// <param name="path">The path to the image file</param>
+        /// <returns>The texture</returns>
         public static Texture LoadTexture(string path)
         {
             var img = new Texture(Path.Combine(texturePath, path));

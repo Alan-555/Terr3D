@@ -33,17 +33,17 @@ public class FreeCamera : Entity
     void Move(float dt)
     {
         Vector3 move = new();
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.S))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.S))
             move.Z = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.W))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.W))
             move.Z = -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.A))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.A))
             move.X = -1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.D))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.D))
             move.X = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.Space))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.Space))
             move.Y = 1;
-        if (Screen.Instance.KeyboardState.IsKeyDown(Keys.C))
+        if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.C))
             move.Y = -1;
         var localRight = new Vector4(1, 0, 0, 0) * Transform.GlobalMatrix;
         var localUp = new Vector4(0, 1, 0, 0) * Transform.GlobalMatrix;
@@ -53,7 +53,7 @@ public class FreeCamera : Entity
         var moveUp = move.Y * localUp.Xyz;
         var moveForward = move.Z * localForward.Xyz;
 
-        float speed = Screen.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
+        float speed = EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
 
         Transform.Position += (moveRight + moveUp + moveForward) * dt * speed;
     }
@@ -62,7 +62,7 @@ public class FreeCamera : Entity
     {
 
         Vector3 rotateInput = new();
-        var delta = Screen.Instance.MouseState.Delta;
+        var delta = EngineWindow.Instance.MouseState.Delta;
         rotateInput.X -= delta.Y;
         rotateInput.Y -= delta.X;
 

@@ -5,6 +5,7 @@ layout(location = 2) in vec3 Normal;
 
 out vec3 vertexColor;
 out vec3 localPos;
+out vec3 worldPos;
 out vec3 viewSpace;
 out vec3 normal;
 
@@ -13,9 +14,11 @@ uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
-    gl_Position = projection * view * model * vec4(Position, 1.0);
+    vec4 worldSpacePos = model * vec4(Position, 1.0);
+    gl_Position = projection * view * worldSpacePos;
     localPos = Position;
-    viewSpace = (view * model * vec4(Position, 1.0)).xyz;
+    viewSpace = (view * worldSpacePos).xyz;
     vertexColor = Colour;
     normal = Normal;
+    worldPos = worldSpacePos.xyz;
 }

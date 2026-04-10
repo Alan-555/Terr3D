@@ -10,7 +10,7 @@ public class WorldGenerator
 {
     //Number of chunks per axis
     public const int TrianglesPerChunk = 26;
-    public const int TrianglesPerMeter = 5;
+    public const int TrianglesPerMeter = 2;
 
     public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(WorldSpawn worldSpawn)
     {

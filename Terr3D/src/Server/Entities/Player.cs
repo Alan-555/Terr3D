@@ -20,7 +20,7 @@ public class Player : Entity
     float mouseSensitivity = 10;
 
     float acceleration = 5;
-    float moveSpeed = 11.38f;
+    float moveSpeed = 9.1f; //assuming 1 doom map unit is one meter
     float sprintSpeedModifier = 3;
 
     bool isPlayerFrozen = false;

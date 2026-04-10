@@ -17,7 +17,7 @@ namespace Terr3D.Server.Entities;
 public class WorldSpawn : Entity
 {
 
-    public const float HorizontalPixelUnits = 0.1f;
+    public const float HorizontalPixelUnits = 0.5f;
     public const float VerticalPixelUnits = 0.05f;
 
     public float TerrainHeight => VerticalPixelUnits * 255;

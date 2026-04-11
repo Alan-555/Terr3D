@@ -45,14 +45,14 @@ vec3 ComputeColour(vec3 camDir, vec3 _lightColour, vec4 _lightPos, float _lightI
     }    
 
     float lightDot = max(0.0, dot(lightDir, normal));
-    lightDot = pow(lightDot, 1.5);
-    vec3 diffuse = _lightColour * _lightIntensity * lightDot * material.diffuse;
+    float diffuseDot = pow(lightDot, 1.5);
+    vec3 diffuse = _lightColour * _lightIntensity * diffuseDot * material.diffuse;
     vec3 specular = vec3(0.0);
 
     if(lightDot > 0.0) {
         vec3 halfwayDir = normalize(lightDir + camDir);  
         float specW = pow(max(dot(normal, halfwayDir), 0.0), material.shininess); 
-        specular = _lightColour * _lightIntensity * specW * material.specular;
+        specular = _lightColour * _lightIntensity * specW * material.specular * lightDot;
     }
 
     return (diffuse + specular) * attenuation;
@@ -78,7 +78,7 @@ void main() {
     //dynamic lighting
     vec3 dynamicLights = ComputeColour(camDir, plrLight);
 
-    vec3 finalColour = (ambientColour + dynamicLights + sunColour + moonColour) * texture2D(albedo, uv).xyz;
+    vec3 finalColour = (ambientColour + dynamicLights + sunColour  + moonColour ) * texture2D(albedo, uv).xyz;
 
     FragColor = vec4(finalColour, 0);
 }

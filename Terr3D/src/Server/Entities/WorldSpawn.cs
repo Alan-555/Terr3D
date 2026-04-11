@@ -58,7 +58,7 @@ public class WorldSpawn : Entity
         PopulateTerrain();
 
         frustumCulling = new(this);
-        Diagnostics.Info("Generating occlusion data...");
+        Diagnostics.Info("Generating culling data...");
         frustumCulling.Construct();
 
         //sky quad

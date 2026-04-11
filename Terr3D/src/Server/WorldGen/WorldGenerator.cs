@@ -37,16 +37,25 @@ public class WorldGenerator
         return meshes;
     }
 
+    static readonly ShadedMaterial treeMaterial = new()
+    {
+        diffuse = (0, 1, 0),
+        specular = (0, 0.1f, 0),
+        shininess = 10,
+        albedo = ResourceManager.Textures.tree
+    };
+
+    static readonly ShadedMaterial stoneMaterial = new()
+    {
+        diffuse = new Vector3(1, 1, 1) / 1.5f,
+        specular = new Vector3(1, 1, 1) / 5f,
+        albedo = ResourceManager.Textures.emptyWhite,
+        shininess = 0.1f
+    };
 
     public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
     {
-        var treeMaterial = new ShadedMaterial()
-        {
-            diffuse = (0,1,0),
-            specular = (0,0.1f,0),
-            shininess = 10,
-            albedo = ResourceManager.Textures.tree
-        };
+
         image.ProcessPixelRows(accessor =>
         {
             for (int y = 0; y < accessor.Height; y++)
@@ -55,22 +64,31 @@ public class WorldGenerator
 
                 for (int x = 0; x < pixelRow.Length; x++)
                 {
-                    byte pixel = pixelRow[x].G;
-
-                    if (pixel == 1)
+                    void SpawnModel(Mesh mesh, Material material)
                     {
-                        var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{pixel}@{x},{y}", ResourceManager.Shaders.shaded, ResourceManager.Meshes.tree, true);
-                        modelEntities.Add(modelEntity);
-                        modelEntity.Renderer.material = treeMaterial;
-                        var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x,y)/image.Width);
-                        var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2) , worldSpace2.Y);
+                        var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders.shaded, mesh, true);
+                        modelEntity.Renderer.material = material;
+                        var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
+                        var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
                         var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
                         modelEntity.Transform.Position = worldSpace3;
                         modelEntity.Transform.SetParent(terrainEntity.Transform);
-                        modelEntity.Transform.Euler = new(0,Random.Shared.NextSingle()*MathF.Tau,0);
+                        modelEntity.Transform.Euler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
                         modelEntity.CalculateStaticBB();
+                        modelEntities.Add(modelEntity);
                     }
-                    
+                    byte pixel = pixelRow[x].G;
+                    if (pixel == 1)
+                    {
+                        //tree
+                        SpawnModel(ResourceManager.Meshes.tree, treeMaterial);
+                    }
+                    else if (pixel == 2)
+                    {
+                        //rock
+                        SpawnModel(ResourceManager.Meshes.rock, stoneMaterial);
+
+                    }
                 }
             }
         });

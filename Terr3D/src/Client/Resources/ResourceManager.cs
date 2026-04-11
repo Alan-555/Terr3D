@@ -6,7 +6,7 @@ namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree);
-public record TexturesData(Texture fontAtlas);
+public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
 
 public static class ResourceManager
 {
@@ -58,7 +58,9 @@ public static class ResourceManager
     static void LoadTextures()
     {
         var fontAtlas = TextureLoader.LoadTexture("fontAtlas.png");
-        Textures = new(fontAtlas: fontAtlas);
+        var emptyWhite = TextureLoader.LoadTexture("emptyWhite.png");
+        var tree = TextureLoader.LoadTexture("tree.png");
+        Textures = new(fontAtlas: fontAtlas, emptyWhite: emptyWhite, tree: tree);
     }
 
     private static class ShaderLoader

@@ -44,7 +44,8 @@ public class WorldGenerator
         {
             diffuse = (0,1,0),
             specular = (0,0.1f,0),
-            shininess = 10
+            shininess = 10,
+            albedo = ResourceManager.Textures.tree
         };
         image.ProcessPixelRows(accessor =>
         {

@@ -41,6 +41,6 @@ public class ShadedMaterial : Material
         shader.SetUniform("material.diffuse", ref diffuse);
         shader.SetUniform("material.specular", ref specular);
         shader.SetUniform("material.shininess", ref shininess);
-        shader.SetUniform("albedo", ref albedo);
+        shader.SetUniform("material.albedo", ref albedo);
     }
 }

@@ -9,12 +9,12 @@ out vec4 FragColor;
 
 uniform vec3 sunDir;
 uniform vec3 camPos;
-uniform sampler2D albedo;
 
 struct Material {
     vec3 diffuse;
     vec3 specular;
     float shininess;
+    sampler2D albedo;
 };
 uniform Material material;
 
@@ -78,7 +78,7 @@ void main() {
     //dynamic lighting
     vec3 dynamicLights = ComputeColour(camDir, plrLight);
 
-    vec3 finalColour = (ambientColour + dynamicLights + sunColour  + moonColour ) * texture2D(albedo, uv).xyz;
+    vec3 finalColour = (ambientColour + dynamicLights + sunColour  + moonColour ) * texture2D(material.albedo, uv).xyz;
 
     FragColor = vec4(finalColour, 0);
 }

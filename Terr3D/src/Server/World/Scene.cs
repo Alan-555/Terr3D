@@ -173,6 +173,15 @@ public class Scene
             GL.Disable(EnableCap.CullFace);
             shader.SetUniform("projection", ref orthoProjMatrix);
         }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_DYNAMIC_LIGHTS))
+        {
+            var camPos = new Vector4(SceneRegistry.CurrentCamera.Transform.Position, 1f);
+            shader.SetUniform("plrLight.pos", ref camPos);
+            var clr = new Vector3(245, 186, 69) / 255f;
+            shader.SetUniform("plrLight.colour", ref clr);
+            float intensity = 2;
+            shader.SetUniform("plrLight.intensity", ref intensity);
+        }
     }
 
     public void ClearFlagsAndUniforms(ShaderProgram shader)

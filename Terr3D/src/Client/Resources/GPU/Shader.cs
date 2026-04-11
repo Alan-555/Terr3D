@@ -181,4 +181,9 @@ public enum CommonBehaviourFlags
     /// Uses alpha blending
     /// </summary>
     USE_ALPHA_BLEND = 64,
+
+    /// <summary>
+    /// Provides all the dynamic lights of a scene
+    /// </summary>
+    USE_DYNAMIC_LIGHTS = 128,
 }

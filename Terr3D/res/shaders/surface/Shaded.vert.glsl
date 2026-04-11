@@ -1,7 +1,7 @@
 #version 330 core
 layout(location = 0) in vec3 Position;
-layout(location = 2) in vec3 Normal;
-layout(location = 3) in vec2 TextUV;
+layout(location = 1) in vec3 Normal;
+layout(location = 2) in vec2 TextUV;
 
 out vec3 localPos;
 out vec3 worldPos;

@@ -173,7 +173,7 @@ public static class WorldGeneratorHelpers
                     minHeight = height;
 
                 //push new vertex
-                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), default, normal, (0, 0));
+                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), normal, (0, 0));
             }
         }
 

@@ -15,7 +15,6 @@ public static class ObjLoader
         
         //Temporary lists for raw OBJ data
         List<Vector3> tempPositions = new();
-        List<Vector3> tempColours = new();
         List<Vector2> tempUVs = new();
         List<Vector3> tempNormals = new();
 
@@ -41,19 +40,6 @@ public static class ObjLoader
                 {
                     //Add the vertex data
                     tempPositions.Add(new Vector3(x, y, z));
-                    
-                    //Try read colour data
-                    if (parts.Length == 7 &&
-                        float.TryParse(parts[4], InvariantCulture, out float r) && 
-                        float.TryParse(parts[5], InvariantCulture, out float g) && 
-                        float.TryParse(parts[6], InvariantCulture, out float b))
-                    {
-                        tempColours.Add(new Vector3(r, g, b));
-                    }
-                    else
-                    {
-                        tempColours.Add(Vector3.One); // Default colour - white
-                    }
                 }
             }
             //Texture UVs
@@ -105,7 +91,6 @@ public static class ObjLoader
                             //OBJ indices start with 1, so subtract 1
                             int posIndex = int.Parse(indices[0]) - 1;
                             Vector3 pos = tempPositions[posIndex];
-                            Vector3 col = tempColours[posIndex];
                             
                             //Try reading the uv
                             Vector2 uv = Vector2.Zero;
@@ -122,7 +107,7 @@ public static class ObjLoader
                             }
 
                             //Create and store the new compiled vertex
-                            Vertex newVert = new(pos, col, normal, uv);
+                            Vertex newVert = new(pos, normal, uv);
                             vertices.Add(newVert);
                             
                             uint newIndex = (uint)(vertices.Count - 1);

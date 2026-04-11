@@ -1,7 +1,7 @@
 #version 330 core
 
 layout(location = 0) in vec3 Position;
-layout(location = 3) in vec2 TextUv;
+layout(location = 2) in vec2 TextUv;
 
 uniform mat4 projection;
 uniform mat4 model;

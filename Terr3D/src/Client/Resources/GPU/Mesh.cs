@@ -23,6 +23,7 @@ public class Mesh
         vertices = data;
         triangles = tridata;
 
+        //calculate the model space min and max points
         foreach (var vertex in vertices)
         {
             var pos = vertex.Position;
@@ -47,6 +48,10 @@ public class Mesh
     }
 }
 
+
+/// <summary>
+/// A vertex buffer object
+/// </summary>
 public class VBO : GPU_Resource
 {
     public VBO(Vertex[] vertices)
@@ -96,17 +101,13 @@ public class VAO : GPU_Resource
         GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 0);
         GL.EnableVertexAttribArray(0);
 
-        //Colour
-        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("Colour"));
+        //Normal
+        GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("Normal"));
         GL.EnableVertexAttribArray(1);
 
-        //Normal
-        GL.VertexAttribPointer(2, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("Normal"));
-        GL.EnableVertexAttribArray(2);
-
         //Texture UV
-        GL.VertexAttribPointer(3, 2, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("TextUV"));
-        GL.EnableVertexAttribArray(3);
+        GL.VertexAttribPointer(2, 2, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, Marshal.OffsetOf<Vertex>("TextUV"));
+        GL.EnableVertexAttribArray(2);
 
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, ibo);
         GL.BindVertexArray(0);
@@ -124,14 +125,12 @@ public class VAO : GPU_Resource
 public struct Vertex
 {
     public Vector3 Position;
-    public Vector3 Colour;
     public Vector3 Normal;
     public Vector2 TextUV;
 
-    public Vertex(Vector3 position, Vector3 colour, Vector3 normal, Vector2 textUV)
+    public Vertex(Vector3 position, Vector3 normal, Vector2 textUV)
     {
         Position = position;
-        Colour = colour;
         Normal = normal;
         TextUV = textUV;
     }

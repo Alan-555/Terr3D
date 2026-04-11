@@ -3,11 +3,21 @@ using OpenTK.Mathematics;
 
 namespace Terr3D.Client.Resources;
 
+/// <summary>
+/// Base class for any material
+/// </summary>
 public abstract class Material
 {
+    /// <summary>
+    /// Function that will set the uniforms
+    /// </summary>
+    /// <param name="shader"></param>
     public abstract void SetUniforms(ShaderProgram shader);
 }
 
+/// <summary>
+/// Font material used to render text to the screen
+/// </summary>
 public class FontShaderMaterial : Material
 {
     public Vector4 uvRect;

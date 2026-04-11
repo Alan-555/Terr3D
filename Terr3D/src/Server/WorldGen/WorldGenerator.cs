@@ -27,7 +27,6 @@ public class WorldGenerator
                 float pz = z * step + rootOffset.Z;
                 float h = 0;//(float)Random.Shared.NextDouble();
                 var (terrainMesh, heightData) = GeneratePlane(TrianglesPerChunk, step,
-                new(0,1,0),
                 (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x, z)) + h,
                 (x, z) => worldSpawn.GetTerrainNormal((x,0,z),0.5f),
                 new(px, 0, pz));
@@ -42,15 +41,12 @@ public class WorldGenerator
     {
         double exponent = Math.Log(n, 4);
 
-        // Step 2: Get the floor and ceiling exponents
         int lowerExp = (int)Math.Floor(exponent);
         int upperExp = (int)Math.Ceiling(exponent);
 
-        // Step 3: Calculate the actual powers
         int lowerPower = (int)Math.Pow(4, lowerExp);
         int upperPower = (int)Math.Pow(4, upperExp);
 
-        // Step 4: Return the one with the minimum distance
         if (Math.Abs(n - lowerPower) <= Math.Abs(n - upperPower))
         {
             return lowerPower;
@@ -60,7 +56,7 @@ public class WorldGenerator
             return upperPower;
         }
     }
-    public static (Mesh, Vector2) GeneratePlane(int subdivisions, float size, Vector3 colour, Func<float, float, float> GetHeight, Func<float, float, Vector3> GetNormal, Vector3 origin)
+    public static (Mesh, Vector2) GeneratePlane(int subdivisions, float size, Func<float, float, float> GetHeight, Func<float, float, Vector3> GetNormal, Vector3 origin)
     {
         float minHeight = int.MaxValue, maxHeight = int.MinValue;
         // Ensure we have at least 1 subdivision (1 quad = 2 triangles)
@@ -93,7 +89,7 @@ public class WorldGenerator
                     maxHeight = height;
                 else if(height < minHeight)
                     minHeight = height;
-                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), colour, normal, (0,0));
+                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), default, normal, (0,0));
             }
         }
 

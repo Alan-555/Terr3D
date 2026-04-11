@@ -45,6 +45,14 @@ public class Player : Entity
 
         //Add a renderer to the mesh
         renderer = playerMesh.AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.bambang);
+        renderer.material = new ShadedMaterial()
+        {
+          diffuse = (1,1,1),
+          specular = (0.7f,0,0.8f),
+          shininess = 32
+
+
+        };
         renderer.SetEnabled(false);
 
         //So player can move
@@ -76,8 +84,10 @@ public class Player : Entity
             EngineWindow.Instance.CursorState =  CursorState.Grabbed;
         }
         if (!isPlayerFrozen)
+        {
             Move(dt);
-        Turn(dt);
+            Turn(dt);
+        }
 
     }
 

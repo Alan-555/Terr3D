@@ -26,3 +26,18 @@ public class FontShaderMaterial : Material
         shader.SetUniform("albedo",ref texture);
     }
 }
+
+
+public class ShadedMaterial : Material
+{
+
+    public Vector3 diffuse, specular;
+    public float shininess;
+
+    public override void SetUniforms(ShaderProgram shader)
+    {
+        shader.SetUniform("material.diffuse", ref diffuse);
+        shader.SetUniform("material.specular", ref specular);
+        shader.SetUniform("material.shininess", ref shininess);
+    }
+}

@@ -59,18 +59,25 @@ public class WorldSpawn : Entity
         //sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
-        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX,-1/2f*MathF.PI);
+        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, -1 / 2f * MathF.PI);
 
         scene.SceneRegistry.SetWorldSpawn(this);
     }
     void GenerateChunks()
     {
         var chunks = WorldGenerator.GenerateTerrainMesh(this);
+        var mat = new ShadedMaterial()
+        {
+            diffuse = new Vector3(43, 115, 33) / 255f,
+            specular = new Vector3(17, 46, 13) / 255f,
+            shininess = 5f
+        };
         foreach (var (mesh, pos, heightData) in chunks)
         {
             var ent = new TerrainEntity(Onstage, "Terrain Chunk", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, true);
+            var r = ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, true);
+            r.material = mat;
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);
         }
@@ -79,7 +86,7 @@ public class WorldSpawn : Entity
     public Renderer[] GetVisibleStaticRenderers()
     {
         var r = frustumCulling.GetVisibleStaticRenderers(debugCulling ? Onstage.SceneRegistry.PlayerCam : Onstage.SceneRegistry.CurrentCamera);
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count}",3);
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count}", 3);
         return r;
     }
 
@@ -97,7 +104,7 @@ public class WorldSpawn : Entity
         Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rot * dt);
         Sun.Transform.Rotation *= rotationDelta;
         Sun.Transform.Rotation.Normalize();
-        
+
     }
 
 

@@ -137,6 +137,7 @@ public class ShaderProgram : GPU_Resource
                 GL.BindTexture(TextureTarget.Texture2D, v);
                 GL.Uniform1(location, 0);
                 break;
+            
         }
     }
 

@@ -39,9 +39,9 @@ public class WorldGenerator
 
     static readonly ShadedMaterial treeMaterial = new()
     {
-        diffuse = (0, 1, 0),
-        specular = (0, 0.1f, 0),
-        shininess = 10,
+        diffuse = (0.5f, 0.5f, 0.5f),
+        specular = (0.1f, 0.1f, 0.1f),
+        shininess = 0,
         albedo = ResourceManager.Textures.tree
     };
 
@@ -51,6 +51,13 @@ public class WorldGenerator
         specular = new Vector3(1, 1, 1) / 5f,
         albedo = ResourceManager.Textures.emptyWhite,
         shininess = 0.1f
+    };
+    static readonly ShadedMaterial dragonMaterial = new()
+    {
+        diffuse = new Vector3(0.1f, 0.1f, 0.1f),
+        specular = new Vector3(255, 0, 221) / 255f,
+        albedo = ResourceManager.Textures.emptyWhite,
+        shininess = 64f
     };
 
     public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
@@ -88,6 +95,11 @@ public class WorldGenerator
                         //rock
                         SpawnModel(ResourceManager.Meshes.rock, stoneMaterial);
 
+                    }
+                    else if (pixel == 3)
+                    {
+                        //dragon
+                        SpawnModel(ResourceManager.Meshes.majesticDragon, dragonMaterial);
                     }
                 }
             }

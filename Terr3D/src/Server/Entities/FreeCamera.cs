@@ -7,7 +7,9 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// A camera with fly controls
+/// </summary>
 public class FreeCamera : Entity
 {
     public Camera camera;

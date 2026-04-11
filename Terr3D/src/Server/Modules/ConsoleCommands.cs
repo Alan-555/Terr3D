@@ -8,6 +8,10 @@ using Terr3D.Utils;
 
 namespace Terr3D.Server.Modules;
 
+
+/// <summary>
+/// Handles the execution of console commands
+/// </summary>
 public class DebugConsole
 {
 
@@ -18,6 +22,12 @@ public class DebugConsole
         this.scene = scene;
     }
 
+    /// <summary>
+    /// Runs the command and the args
+    /// </summary>
+    /// <param name="command">The commands</param>
+    /// <param name="args">The args array</param>
+    /// <returns><Command output or null if none/returns>
     public string? RunCommand(string command, params string[] args)
     {
         var method = GetCommand(command);

@@ -9,7 +9,9 @@ using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// Represent the player
+/// </summary>
 public class Player : Entity
 {
     public Camera playerCamera;
@@ -72,7 +74,10 @@ public class Player : Entity
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        //Debug player pos
         Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
+
+        //General controls
         if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F1))
         {
             ToggleFreeCam();
@@ -85,6 +90,8 @@ public class Player : Entity
         {
             EngineWindow.Instance.CursorState =  CursorState.Grabbed;
         }
+
+        //Other controls
         if (!isPlayerFrozen)
         {
             Move(dt);
@@ -96,6 +103,8 @@ public class Player : Entity
 
     void ToggleFreeCam()
     {
+
+        //Which camera to enable?
         bool toEnableFreeCam = Onstage.SceneRegistry.CurrentCamera == playerCamera;
         var newCam = toEnableFreeCam ? freeCamera.camera : playerCamera;
         Onstage.SceneRegistry.CurrentCamera = newCam;
@@ -126,6 +135,7 @@ public class Player : Entity
 
     void Move(float dt)
     {
+        //read keys
         Vector3 move = new();
         if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.S))
             move.Z += 1;
@@ -137,19 +147,24 @@ public class Player : Entity
             move.X += 1;
         if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.Space))
             RequestJump(dt);
+
+        //transform movement vectors
         var localRight = new Vector4(1, 0, 0, 0) * Transform.GlobalMatrix;
         var localForward = new Vector4(0, 0, 1, 0) * Transform.GlobalMatrix;
 
         var moveRight = move.X * localRight.Xyz;
         var moveForward = move.Z * localForward.Xyz;
 
+        //calculate the desired speed and direction
         float wishSpeed = EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.LeftShift) ? moveSpeed * sprintSpeedModifier : moveSpeed;
         var wishDir = moveRight + moveForward;
         if (wishDir.Length == 0)
         {
             return;
         }
+        //normalise the direction
         wishDir.Normalize();
+
 
         Accelerate(wishDir, wishSpeed, dt);
     }
@@ -162,34 +177,42 @@ public class Player : Entity
 
     void Accelerate(Vector3 wishDir, float wishSpeed, float dt)
     {
+        //check how much the wishDir matches current velocity
         float actualWishDirSize = Vector3.Dot(physics.Velocity, wishDir);
 
         float speedToAdd = wishSpeed - actualWishDirSize;
 
         if (speedToAdd <= 0) return;
 
+        //calculate the acceleration speed based on how much speed remain until a cap is reached
         float accelSpeed = MathF.Min(acceleration * dt * wishSpeed, speedToAdd);
 
+        //actually accelerate
         physics.Push(new(wishDir.X * accelSpeed, 0, wishDir.Z * accelSpeed));
     }
 
     void Turn(float dt)
     {
 
+        //read mouse
         Vector3 rotateInput = new();
         var delta = EngineWindow.Instance.MouseState.Delta;
         rotateInput.X = -delta.Y;
         rotateInput.Y = -delta.X;
+
+        //calculate rotation quartations
         Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
         Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
 
-
+        //rotate player and the camera
         Transform.Rotation = yaw * Transform.Rotation;
         playerCamera.Transform.Rotation = playerCamera.Transform.Rotation * pitch;
         float pitchEuler = playerCamera.Transform.LocalRotation.ToEulerAngles().X;
         pitchEuler = Math.Clamp(pitchEuler, -MathF.PI / 2f, MathF.PI / 2f);
         playerCamera.Transform.LocalRotation = Quaternion.FromEulerAngles(pitchEuler, 0, 0);
 
+        //a quartation should be normalised
         Transform.Rotation.Normalize();
+        playerCamera.Transform.Rotation.Normalize();
     }
 }

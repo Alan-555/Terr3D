@@ -3,7 +3,7 @@ using OpenTK.Graphics.OpenGL4;
 namespace Terr3D.Client.Resources;
 
 /// <summary>
-/// A wrapper class for a "surface" shader. Takes a source for both of them, compiles them and links them.
+/// A wrapper class for a "surface" shader. Takes a source for both a vertex and a fragment shader, compiles them and links them.
 /// </summary>
 public class SurfaceShader : ShaderProgram
 {

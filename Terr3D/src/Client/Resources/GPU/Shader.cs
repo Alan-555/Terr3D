@@ -152,6 +152,9 @@ public class ShaderProgram : GPU_Resource
 [Flags]
 public enum CommonBehaviourFlags
 {
+    /// <summary>
+    /// No behaviour for this shader
+    /// </summary>
     NONE = 0,
     /// <summary>
     /// Provides  model, view and projection matrices uniforms

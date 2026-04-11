@@ -5,7 +5,7 @@ using static System.Globalization.CultureInfo;
 namespace Terr3D.Client.Resources.Utils;
 
 /// <summary>
-/// Loads a .obj file
+/// Loads a .obj file and parses its vertices and triangles
 /// </summary>
 public static class ObjLoader
 {

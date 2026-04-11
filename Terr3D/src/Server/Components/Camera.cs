@@ -4,9 +4,13 @@ using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
+
+/// <summary>
+/// Provides projection and view matrices
+/// </summary>
 public class Camera : Component
 {
-    public float FOV = MathF.PI / 2;
+    public float FOV = MathHelper.DegreesToRadians(90f);
 
 
     public Camera()
@@ -16,24 +20,39 @@ public class Camera : Component
 
     Matrix4 GetProjectionMatrix(float aspectRatio)
     {
-        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.05f, 100);
+        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.05f, 256);
     }
     Matrix4 GetOrthoProjectionMatrix(float x, float y)
     {
         return Matrix4.CreateOrthographicOffCenter(0, x, y, 0, 0.1f, 10f);
     }
+
+    /// <summary>
+    /// Updates the aspect ratio of the camera
+    /// </summary>
+    /// <param name="x">The new width</param>
+    /// <param name="y">The new height</param>
     public void UpdateAspect(float x, float y)
     {
         _cachedProjectionMatrix = GetProjectionMatrix(x / y);
-        _cachedOrthoProjectionMatrix = GetOrthoProjectionMatrix(x,y);
+        _cachedOrthoProjectionMatrix = GetOrthoProjectionMatrix(x, y);
     }
 
+    /// <summary>
+    /// The view matrix of the camera
+    /// </summary>
     public Matrix4 ViewMatrix => _cachedViewMatrix ?? ComputeViewMatrix();
     Matrix4? _cachedViewMatrix = null;
 
+    /// <summary>
+    /// The perspective projection matrix of the camera
+    /// </summary>
     public Matrix4 ProjectionMatrix => _cachedProjectionMatrix;
     Matrix4 _cachedProjectionMatrix;
 
+    /// <summary>
+    /// The orthographic projection matrix
+    /// </summary>
     public Matrix4 OrthoProjectionMatrix => _cachedOrthoProjectionMatrix;
     Matrix4 _cachedOrthoProjectionMatrix;
 
@@ -46,12 +65,12 @@ public class Camera : Component
     public override void OnEnable()
     {
         base.OnEnable();
-        UpdateAspect(EngineWindow.Instance.ClientSize.X,EngineWindow.Instance.ClientSize.Y);
+        UpdateAspect(EngineWindow.Instance.ClientSize.X, EngineWindow.Instance.ClientSize.Y);
     }
 
     public override void OnTransformUpdate()
     {
-         //invalidate projection matrix
+        //invalidate projection matrix
         _cachedViewMatrix = null;
     }
 }

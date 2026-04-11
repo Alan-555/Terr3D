@@ -9,7 +9,9 @@ using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// The canvas entity provides logic to render text to the screen
+/// </summary>
 public class Canvas : Entity
 {
     public FontRenderer FontRenderer { get; private set; }

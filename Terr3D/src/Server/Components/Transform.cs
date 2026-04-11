@@ -14,6 +14,10 @@ public class Transform() : Component
     /// The hierarchical parent
     /// </summary>
     public Transform? Parent { get; private set; }
+
+    /// <summary>
+    /// The local position of this object
+    /// </summary>
     public Vector3 LocalPosition
     {
         get => _localPos;
@@ -31,6 +35,10 @@ public class Transform() : Component
         }
     }
     private Vector3 _localPos = new();
+
+    /// <summary>
+    /// The local rotation of this object
+    /// </summary>
     public Quaternion LocalRotation
     {
         get => _localRot;
@@ -42,6 +50,10 @@ public class Transform() : Component
         }
     }
     private Quaternion _localRot = Quaternion.Identity;
+
+    /// <summary>
+    /// The local scale of this object
+    /// </summary>
     public Vector3 LocalScale
     {
         get => _localScale;
@@ -55,6 +67,9 @@ public class Transform() : Component
     }
     private Vector3 _localScale = new(1, 1, 1);
 
+    /// <summary>
+    /// The global position of this object
+    /// </summary>
     public Vector3 Position
     {
         get
@@ -74,7 +89,9 @@ public class Transform() : Component
             LocalPosition = Vector3.TransformPosition(value, parentGlobalInverse);
         }
     }
-
+    /// <summary>
+    /// The global rotation of this object
+    /// </summary>
     public Quaternion Rotation
     {
         get
@@ -94,6 +111,9 @@ public class Transform() : Component
         }
     }
 
+    /// <summary>
+    /// The global scale of this object
+    /// </summary>
     public Vector3 Scale
     {
         get
@@ -119,33 +139,40 @@ public class Transform() : Component
     /// <summary>
     /// Used to set the quartation rotation using euler angles
     /// </summary>
-    public Vector3 Euler
+    public Vector3 LocalEuler
     {
         get => LocalRotation.ToEulerAngles();
         set => LocalRotation = Quaternion.FromEulerAngles(value);
     }
 
     /// <summary>
-    /// Returns the local forward vector
+    /// Returns the local forward vector in the global coordinates
     /// </summary>
     public Vector3 Forward =>
     (new Vector4(0, 0, -1, 0) * GlobalMatrix).Xyz.Normalized();
 
 
     /// <summary>
-    /// Returns the local up vector
+    /// Returns the local up vector in the global cooridnates
     /// </summary>
     public Vector3 Up =>
     (new Vector4(0, 1, 0, 0) * GlobalMatrix).Xyz.Normalized();
 
     /// <summary>
-    /// Returns the local right vector
+    /// Returns the local right vector in the global cooridnates
     /// </summary>
     public Vector3 Right =>
     (new Vector4(1, 0, 0, 0) * GlobalMatrix).Xyz.Normalized();
 
 
+    /// <summary>
+    /// The local 4x4 matrix describing all transformations
+    /// </summary>
     public Matrix4 LocalMatrix => _cachedLocalMatrix ?? ComputeLocalMatrix();
+
+    /// <summary>
+    /// The global 4x4 matrix describing all transformations
+    /// </summary>
     public Matrix4 GlobalMatrix => LocalMatrix * (Parent?.GlobalMatrix ?? Matrix4.Identity);//TODO: global matrix caching. Propagate invalidation to children!!!!
     Matrix4? _cachedLocalMatrix = null;
 
@@ -156,7 +183,7 @@ public class Transform() : Component
         Entity.Thinker.OnTransformUpdate();
     }
 
-    public Matrix4 ComputeLocalMatrix()
+    Matrix4 ComputeLocalMatrix()
     {
         Matrix4 scale = Matrix4.CreateScale(LocalScale);
         Matrix4 rotation = Matrix4.CreateFromQuaternion(LocalRotation);

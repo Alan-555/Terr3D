@@ -3,7 +3,9 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// An empty entity which can be instantiated
+/// </summary>
 public class EmptyEntity : Entity
 {
     public EmptyEntity(Scene scene, string name) : base(scene, name)
@@ -11,6 +13,10 @@ public class EmptyEntity : Entity
     }
 }
 
+
+/// <summary>
+/// Terrain entity also stores its min and max height
+/// </summary>
 public class TerrainEntity : EmptyEntity
 {
     public float maxHeight, minHeight;

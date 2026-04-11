@@ -16,7 +16,7 @@ namespace Terr3D.Server.Entities;
 /// </summary>
 public class WorldSpawn : Entity
 {
-
+    //How is the terrain map transformed to world coordinates
     public const float HorizontalPixelUnits = 0.5f;
     public const float VerticalPixelUnits = 0.05f;
 
@@ -52,19 +52,21 @@ public class WorldSpawn : Entity
             throw new Exception("Terrain map has to be a square!");
         }
 
+        //Store terrain size in units (meters)
         TerrainSize = terrainMap.Width * HorizontalPixelUnits;
         Diagnostics.Info("Begin terrain generation...");
         GenerateChunks();
         PopulateTerrain();
 
+        //Construct the quad tree
         frustumCulling = new(this);
         Diagnostics.Info("Generating culling data...");
         frustumCulling.Construct();
 
-        //sky quad
+        //Add a sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
-        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, -1 / 2f * MathF.PI);
+        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
     }
@@ -77,6 +79,8 @@ public class WorldSpawn : Entity
             specular = new Vector3(17, 46, 13) / 255f,
             shininess = 5f
         };
+
+        //spawn a terrain entity for each chunk
         foreach (var (mesh, pos, heightData) in chunks)
         {
             var ent = new TerrainEntity(Onstage, "Terrain Chunk", heightData);
@@ -93,6 +97,10 @@ public class WorldSpawn : Entity
         WorldGenerator.PopulateWithModels(this, modelEntities, terrainMap);
     }
 
+
+    /// <summary>
+    /// Returns all visible static renderers
+    /// </summary>
     public Renderer[] GetVisibleStaticRenderers()
     {
         var r = frustumCulling.GetVisibleStaticRenderers(debugCulling ? Onstage.SceneRegistry.PlayerCam : Onstage.SceneRegistry.CurrentCamera);
@@ -102,6 +110,7 @@ public class WorldSpawn : Entity
 
     public override void OnUpdate(float dt)
     {
+        //rotate the sun
         Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {SunDir.Y * 0.5f + 0.5f}", 1);
         base.OnUpdate(dt);
         float rot = 0.01f;

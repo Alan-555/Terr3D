@@ -15,12 +15,24 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
     public Mesh mesh = mesh;
     public int TriangleCount => mesh.triangles.Length;
 
+    /// <summary>
+    /// The material applied to this renderer
+    /// </summary>
     public Material? material;
 
+    /// <summary>
+    /// The static bounding box of this entity. Requires to be calculated prior!
+    /// </summary>
     public Volume staticBoundingBox;
 
+    /// <summary>
+    /// What frame this entity was rendered on? Used to ensure that each renderer is drawn exactly once each frame
+    /// </summary>
     public uint renderedOn = 1;
 
+    /// <summary>
+    /// Computes and caches the axis aligned bounding box. Supports all transformations
+    /// </summary>
     public void ComputeStaticBB()
     {
         var modelMin = mesh.minPoint;
@@ -67,6 +79,9 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
         staticBoundingBox = Volume.FromTwoPoints(worldMin, worldMax);
     }
 
+    /// <summary>
+    /// Applies a fresh paint to this object
+    /// </summary>
     public void ApplyMaterial()
     {
         if (material == null) return;

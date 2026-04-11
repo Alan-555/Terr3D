@@ -13,40 +13,59 @@ namespace Terr3D.Server.Components;
 /// </summary>
 public class FontRenderer : Component
 {
-//TODO: comment
-    const int CharSize = 12;
-    const int LineSpacing = 0;
-    const int NumChars = 16;
+    const int CharSize = 12; //The size of the quad on the screen
+    const int LineSpacing = 0; //Extra space between lines
+    const int NumChars = 16; //The number of characters per axis in the font atlas
 
-    const float OffsetX = AtlasSize / NumChars;
-    const float OffsetY = AtlasSize / NumChars - 0.5f;
+    const float OffsetX = AtlasSize / NumChars; //font atlas X stride
+    const float OffsetY = AtlasSize / NumChars - 0.5f; //font atlas Y stride
     const float AtlasSize = 1024;
 
-    const float ScaleX = OffsetX / AtlasSize * 0.3f;
+    const float ScaleX = OffsetX / AtlasSize * 0.3f; //The size of a letter in the atlas
     const float ScaleY = OffsetY / AtlasSize * 0.1f;
 
-    const float Aspect = ScaleX / ScaleY;
+    const float Aspect = ScaleX / ScaleY; //The aspect of a letter
 
     ShaderProgram fontShader = ResourceManager.Shaders.font;
     Mesh quad = ResourceManager.Meshes.quad;
 
     readonly List<(int, string)> parts = new();
 
+    /// <summary>
+    /// Is the console to be rendered?
+    /// </summary>
     public bool DoShowConsole { get; set; }
+
+    /// <summary>
+    /// The console content
+    /// </summary>
     public string Console { get; set; } = "";
 
+    /// <summary>
+    /// Should the debug menu be drawn and tank the framerate?
+    /// </summary>
     public bool DrawDebug { get; set; } = true;
 
+    /// <summary>
+    /// The colour the text is drawn with
+    /// </summary>
     public Vector3 Colour = Vector3.One;
 
-
+    /// <summary>
+    /// Renders a debug label on the screen for this frame
+    /// </summary>
+    /// <param name="text">The text to render</param>
+    /// <param name="order">The order. Lower = higher</param>
     public void RenderLabel(string text, int order)
     {
         parts.Add((order, text));
     }
 
 
-
+    /// <summary>
+    /// Yields all quads to render
+    /// </summary>
+    /// <returns></returns>
     public IEnumerable<Renderer> PrepareFrame()
     {
         if (DrawDebug)
@@ -62,7 +81,10 @@ public class FontRenderer : Component
 
     }
 
-
+    /// <summary>
+    /// Yields all quads to render for a string
+    /// </summary>
+    /// <returns></returns>
     IEnumerable<Renderer> RenderText(string text, float x, float y, bool flowDown = true)
     {
         foreach (char c in text)
@@ -71,6 +93,7 @@ public class FontRenderer : Component
             {
                 x = 10000; //dirty force skip (nobody has that large of a monitor, right???)
             }
+            //Check if we are to wrap the line
             if (x + CharSize * 2 >= EngineWindow.Instance.ClientSize.X)
             {
                 x = 0;
@@ -81,19 +104,24 @@ public class FontRenderer : Component
 
             }//32 - 126
             int charCode = c;
+            //Check if the character is not supported, if not, print the fallback character
             if (charCode < 32 || charCode > 126)
                 charCode = 127;
             charCode -= ' ';
+            //calculate letter dimensions
             var letterPos = new Vector2(10 + x, 10 + y);
             var letterScale = new Vector2(CharSize, CharSize * Aspect);
 
             var r = new Renderer(fontShader, quad);
 
+            //calculate font atlas position of the letter
             float charX = charCode % NumChars, charY = charCode / NumChars;
 
             charX *= OffsetX;
             charY *= OffsetY;
 
+
+            //Compute the uv rect
             float uMin = charX / AtlasSize + ScaleX;
             float vMin = charY / AtlasSize + ScaleY;
             float uMax = (charX + OffsetX) / AtlasSize - ScaleX;

@@ -5,7 +5,7 @@ using OpenTK.Mathematics;
 namespace Terr3D.Client.Resources;
 
 /// <summary>
-/// Defines a VBO, IBO and VAO to store mesh data. The data is kept on the CPU as well
+/// Defines a VBO, IBO and VAO to store mesh data. The data is kept in the RAM as well, should the CPU want to access it
 /// </summary>
 public class Mesh
 {
@@ -70,6 +70,9 @@ public class VBO : GPU_Resource
     }
 }
 
+/// <summary>
+/// An index buffer object - stores indices to vertices
+/// </summary>
 public class IBO : GPU_Resource
 {
     public IBO(Triangle[] triangles)
@@ -88,7 +91,9 @@ public class IBO : GPU_Resource
     }
 }
 
-
+/// <summary>
+/// A vertex array object to pack all vertex attributes together
+/// </summary>
 public class VAO : GPU_Resource
 {
     public VAO(VBO vbo, IBO ibo)

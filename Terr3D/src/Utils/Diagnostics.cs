@@ -1,5 +1,8 @@
 namespace Terr3D.Utils;
 
+/// <summary>
+/// Class that provides utility functions for logging to the console
+/// </summary>
 public static class Diagnostics
 {
     public static void Info(string message, params object[] args) =>

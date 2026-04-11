@@ -31,14 +31,18 @@ public class FrustumCulling(WorldSpawn worldSpawn)
     {
         if (depth <= 0)
         {
+            //this is a leaf node. Let's find the terrain chunk and other objects here
             var chunk = worldSpawn.GetTerrainEntityAt(volume.Position.X, volume.Position.Z);
             float minHeight = chunk.minHeight;
             float maxHeight = chunk.maxHeight;
+
+            //now we find all intersecting models
             List<Renderer> models = [];
             foreach (var model in worldSpawn.ModelEntities)
             {
                 if (model.Renderer.staticBoundingBox.IntersectsInfHeight(volume))
                 {
+                    //we found one. Also, update the max/min heights
                     models.Add(model.Renderer);
                     if (model.Renderer.staticBoundingBox.MinPoint.Y < minHeight)
                         minHeight = model.Renderer.staticBoundingBox.MinPoint.Y;
@@ -46,12 +50,16 @@ public class FrustumCulling(WorldSpawn worldSpawn)
                         maxHeight = model.Renderer.staticBoundingBox.MaxPoint.Y;
                 }
             }
+
+            //calculate the height data
             var halfHeight = (maxHeight - minHeight) / 2f;
             float y = minHeight + halfHeight;
 
 
             volume.Position.Y = y;
             volume.HalfExtents.Y = halfHeight;
+
+            //return the leaf
             return new(volume, [chunk.components.OfType<Renderer>().First(), .. models]);
             //throw new Exception($"No chunk found for volume {volume}");
         }
@@ -148,46 +156,47 @@ public class FrustumCulling(WorldSpawn worldSpawn)
         //Gribb-Hartmann method
         Vector4[] planes = new Vector4[6];
 
-        // Left: Row 4 + Row 1
+        //Left
         planes[0] = new Vector4(vp.M14 + vp.M11, vp.M24 + vp.M21, vp.M34 + vp.M31, vp.M44 + vp.M41).Normalized();
-        // Right: Row 4 - Row 1
+        //Right
         planes[1] = new Vector4(vp.M14 - vp.M11, vp.M24 - vp.M21, vp.M34 - vp.M31, vp.M44 - vp.M41).Normalized();
-        // Bottom: Row 4 + Row 2
+        //Bottom
         planes[2] = new Vector4(vp.M14 + vp.M12, vp.M24 + vp.M22, vp.M34 + vp.M32, vp.M44 + vp.M42).Normalized();
-        // Top: Row 4 - Row 2
+        //Top
         planes[3] = new Vector4(vp.M14 - vp.M12, vp.M24 - vp.M22, vp.M34 - vp.M32, vp.M44 - vp.M42).Normalized();
-        // Near: Row 4 + Row 3
+        //Near
         planes[4] = new Vector4(vp.M14 + vp.M13, vp.M24 + vp.M23, vp.M34 + vp.M33, vp.M44 + vp.M43).Normalized();
-        // Far: Row 4 - Row 3
+        //Far
         planes[5] = new Vector4(vp.M14 - vp.M13, vp.M24 - vp.M23, vp.M34 - vp.M33, vp.M44 - vp.M43).Normalized();
 
 
-        //Assume full
+        //Assume full visibility
         Visibility result = Visibility.FULL;
         Vector3 min = volume.MinPoint;
         Vector3 max = volume.MaxPoint;
 
+        //Check all planes
         for (int i = 0; i < 6; i++)
         {
             Vector4 plane = planes[i];
             Vector3 normal = plane.Xyz;
 
-            Vector3 pVertex;
-            pVertex.X = normal.X >= 0 ? max.X : min.X;
-            pVertex.Y = normal.Y >= 0 ? max.Y : min.Y;
-            pVertex.Z = normal.Z >= 0 ? max.Z : min.Z;
+            Vector3 maxPoint;
+            maxPoint.X = normal.X >= 0 ? max.X : min.X;
+            maxPoint.Y = normal.Y >= 0 ? max.Y : min.Y;
+            maxPoint.Z = normal.Z >= 0 ? max.Z : min.Z;
 
-            Vector3 nVertex;
-            nVertex.X = normal.X >= 0 ? min.X : max.X;
-            nVertex.Y = normal.Y >= 0 ? min.Y : max.Y;
-            nVertex.Z = normal.Z >= 0 ? min.Z : max.Z;
+            Vector3 minPoint;
+            minPoint.X = normal.X >= 0 ? min.X : max.X;
+            minPoint.Y = normal.Y >= 0 ? min.Y : max.Y;
+            minPoint.Z = normal.Z >= 0 ? min.Z : max.Z;
 
-            if (Vector3.Dot(normal, pVertex) + plane.W < 0)
+            if (Vector3.Dot(normal, maxPoint) + plane.W < 0)
             {
                 return Visibility.NONE;
             }
 
-            if (Vector3.Dot(normal, nVertex) + plane.W < 0)
+            if (Vector3.Dot(normal, minPoint) + plane.W < 0)
             {
                 result = Visibility.PARTIAL;
             }

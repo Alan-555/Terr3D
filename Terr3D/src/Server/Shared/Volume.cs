@@ -2,7 +2,9 @@ using OpenTK.Mathematics;
 
 namespace Terr3D.Server.Shared;
 
-
+/// <summary>
+/// Represents a rectangular volume
+/// </summary>
 public struct Volume
 {
     public Vector3 Position;

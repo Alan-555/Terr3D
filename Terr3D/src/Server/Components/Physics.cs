@@ -33,14 +33,24 @@ public class Physics : Component
     /// </summary>
     public float SlopeLimit = MathHelper.DegreesToRadians(45);
 
+    /// <summary>
+    /// Should the entity fall, or stick to the floor?
+    /// </summary>
     public bool entityFalls = true;
 
+    /// <summary>
+    /// Is the entity grounded now?
+    /// </summary>
     public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
 
 
     public Vector3 Velocity => _velocity;
     Vector3 _velocity = new();
 
+    /// <summary>
+    /// Accelerates entity with the given vector
+    /// </summary>
+    /// <param name="pushVector">The acceleration vector</param>
     public void Push(Vector3 pushVector)
     {
         _velocity += pushVector;

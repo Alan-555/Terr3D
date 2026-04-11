@@ -5,15 +5,36 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
+/// <summary>
+/// An entity that can exist in the word. Implements its own custom logic and borrows behaviour from attached components
+/// </summary>
 public abstract class Entity : IThinker
 {
     public string Name { get; set; }
+
+    /// <summary>
+    /// The scene this entity is on
+    /// </summary>
     public Scene Onstage { get; }
+
+    /// <summary>
+    /// The transformation of this entity
+    /// </summary>
     public Transform Transform { get; private init; }
 
+    /// <summary>
+    /// Weather this entity has been destroyed
+    /// </summary>
     public bool IsDestroyed { get; private set; }
 
+    /// <summary>
+    /// List of all attached components
+    /// </summary>
     public List<Component> components = [];
+
+    /// <summary>
+    /// List of its children
+    /// </summary>
     public readonly List<Transform> children = [];
 
     public IThinker Thinker => this;
@@ -29,6 +50,11 @@ public abstract class Entity : IThinker
         Transform = AddComponent<Transform>();
     }
 
+    /// <summary>
+    /// Attaches a new component to this entity
+    /// </summary>
+    /// <typeparam name="T">The classname of the component to instantiate and attach</typeparam>
+    /// <returns>The instantiated and attached entity</returns>
     public T AddComponent<T>() where T : Component, new()
     {
         var component = new T();
@@ -49,6 +75,13 @@ public abstract class Entity : IThinker
         components.Add(component);
     }
 
+    /// <summary>
+    /// Adds a new renderer with the specified params
+    /// </summary>
+    /// <param name="shader">The shader program to use</param>
+    /// <param name="mesh">The mesh to render</param>
+    /// <param name="isStatic">Whether it is a static renderer subject to culling</param>
+    /// <returns>Returns the instantiated and attached renderer</returns>
     public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, bool isStatic = false)
     {
         var renderer = new Renderer(shader, mesh);
@@ -117,9 +150,9 @@ public abstract class Entity : IThinker
         {
             e.Entity.Destroy();
         }
-        if(Transform.Parent != null)
+        if (Transform.Parent != null)
         {
-            if(!Transform.Parent.Entity.IsDestroyed)
+            if (!Transform.Parent.Entity.IsDestroyed)
                 Transform.Parent.Entity.children.Remove(Transform);
         }
     }

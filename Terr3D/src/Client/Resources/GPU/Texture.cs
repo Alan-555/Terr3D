@@ -33,7 +33,7 @@ public class Texture : GPU_Resource
                           PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
         });
         
-        //Prepare mipmaps
+        //Texture filtering
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
     }

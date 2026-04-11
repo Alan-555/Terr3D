@@ -80,8 +80,8 @@ public class WorldGenerator
                         var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
                         modelEntity.Transform.Position = worldSpace3;
                         modelEntity.Transform.SetParent(terrainEntity.Transform);
-                        modelEntity.Transform.Euler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
-                        modelEntity.CalculateStaticBB();
+                        modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
+                        modelEntity.ComputeStaticBB();
                         modelEntities.Add(modelEntity);
                     }
                     byte pixel = pixelRow[x].G;

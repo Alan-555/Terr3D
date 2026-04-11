@@ -2,6 +2,7 @@ using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
 using Terr3D.Server.World;
@@ -79,38 +80,60 @@ public class EngineWindow : GameWindow
 
 
     float _fpsUpdateTimer = 1;
-    public float FPS = 0;
+    float FPS = 0;
 
     protected override void OnRenderFrame(FrameEventArgs e)
     {
         base.OnRenderFrame(e);
 
+        //Clear buffers
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
-        for(int i = 0; i < 1; i++)
+        //Render the scene
         BoundScene?.RenderScene();
+
         SwapBuffers();
     }
+
+    bool _isPaused = false;
+
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
         base.OnUpdateFrame(args);
         float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. At that point. the game is maxing at 1 FPS anyway...
+
+        //calculate the framerate
         FPS = FPS * 0.9f + (1f / dt) * 0.1f;
+
+        //do we update now?
         _fpsUpdateTimer -= dt;
         if (_fpsUpdateTimer <= 0)
         {
             _fpsUpdateTimer = 1;
             Title = $"Terr3D | FPS: {FPS}";
         }
-        BoundScene?.UpdateScene(dt);
 
+        Controls();
+
+        //update scene
+        BoundScene?.UpdateScene(_isPaused ? 0 : dt);
+
+    }
+
+    void Controls()
+    {
+        if (KeyboardState.IsKeyPressed(Keys.Pause))
+        {
+            _isPaused = !_isPaused;
+        }
     }
 
     protected override void OnResize(ResizeEventArgs e)
     {
         base.OnResize(e);
         GL.Viewport(0, 0, e.Width, e.Height);
-        BoundScene.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X , ClientSize.Y);
+        //also update the current camera
+        BoundScene?.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X , ClientSize.Y);
     }
 
     protected override void OnUnload()

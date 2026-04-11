@@ -8,6 +8,10 @@ public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
 public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
 
+
+/// <summary>
+/// Responsible for loading GPU assets (shaders, meshes and textures) and providing static access to them
+/// </summary>
 public static class ResourceManager
 {
 
@@ -22,6 +26,9 @@ public static class ResourceManager
 #pragma warning restore CS8618
 
 
+    /// <summary>
+    /// Load all resources
+    /// </summary>
     public static void InitialiseGPUResources()
     {
         Diagnostics.Info("Loading and compiling shaders...");

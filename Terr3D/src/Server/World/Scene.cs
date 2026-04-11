@@ -12,24 +12,33 @@ public class Scene
 {
     public SceneRegistry SceneRegistry { get; private set; } = new();
 
+    /// <summary>
+    /// Keeps track of the current frame we render. This is used not to render an object twice. Overflowing is fine, yet it may cause an object not to render for one frame under VERY specific conditions. Very unlikely
+    /// </summary>
     uint _frame = 0;
 
+    /// <summary>
+    /// Initialises the world
+    /// </summary>
     public void InitWorld()
     {
         Diagnostics.Info("Initialising world...");
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
+
+        Player player = new Player(this, "Player");
+        SceneRegistry.RegisterEntity(player);
+
+        SceneRegistry.CurrentCamera = player.playerCamera;
+
         Diagnostics.Info("Scene init done");
     }
 
     public void InitDebugScene()
     {
         Diagnostics.Info("Spawning debug entities...");
-        Player player = new Player(this, "Player");
-        SceneRegistry.RegisterEntity(player);
-
-        SceneRegistry.CurrentCamera = player.playerCamera;
+        
 
         DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
         dragon.Transform.Position = new Vector3(0, 0, -1);
@@ -51,7 +60,10 @@ public class Scene
         }
     }
 
-
+    /// <summary>
+    /// Updates all enabled entities and their components
+    /// </summary>
+    /// <param name="dt">The deltatime</param>
     public void UpdateScene(float dt)
     {
         foreach (var ent in SceneRegistry.entities)

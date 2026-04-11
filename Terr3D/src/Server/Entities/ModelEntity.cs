@@ -4,7 +4,9 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-
+/// <summary>
+/// Represent a physical entity in the world
+/// </summary>
 public class ModelEntity : Entity
 {
     public Renderer Renderer {get; private set;}
@@ -13,7 +15,7 @@ public class ModelEntity : Entity
         Renderer = AddRenderer(shader, mesh, isStatic);
     }
 
-    public void CalculateStaticBB()
+    public void ComputeStaticBB()
     {
         Renderer.ComputeStaticBB();
         /*var e = new ModelEntity(Onstage, "", Renderer.ShaderProgram,ResourceManager.Meshes.cube);

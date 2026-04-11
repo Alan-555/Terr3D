@@ -15,7 +15,7 @@ public class WorldGenerator
     public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(WorldSpawn worldSpawn)
     {
         var NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * TrianglesPerMeter / TrianglesPerChunk);
-        NumChunks = (int)MathF.Sqrt(FindPowerOfFour(NumChunks*NumChunks));
+        NumChunks = (int)MathF.Sqrt(WorldGeneratorHelpers.FindPowerOfFour(NumChunks * NumChunks));
         List<(Mesh, Vector2, Vector2)> meshes = [];
         float step = worldSpawn.TerrainSize / NumChunks;
         var rootOffset = worldSpawn.Pivot;
@@ -26,18 +26,65 @@ public class WorldGenerator
                 float px = x * step + rootOffset.X;
                 float pz = z * step + rootOffset.Z;
                 float h = 0;//(float)Random.Shared.NextDouble();
-                var (terrainMesh, heightData) = GeneratePlane(TrianglesPerChunk, step,
+                var (terrainMesh, heightData) = WorldGeneratorHelpers.GeneratePlane(TrianglesPerChunk, step,
                 (x, z) => worldSpawn.SampleHeightSlow(new Vector2(x, z)) + h,
-                (x, z) => worldSpawn.GetTerrainNormal((x,0,z),0.5f),
+                (x, z) => worldSpawn.GetTerrainNormal((x, 0, z), 0.5f),
                 new(px, 0, pz));
                 meshes.Add((terrainMesh, (px, pz), heightData));
             }
         }
 
-       return meshes;
+        return meshes;
     }
 
-    private static int FindPowerOfFour(int n)
+
+    public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
+    {
+        var treeMaterial = new ShadedMaterial()
+        {
+            diffuse = (0,1,0),
+            specular = (0,0.1f,0),
+            shininess = 10
+        };
+        image.ProcessPixelRows(accessor =>
+        {
+            for (int y = 0; y < accessor.Height; y++)
+            {
+                Span<Rgba32> pixelRow = accessor.GetRowSpan(y);
+
+                for (int x = 0; x < pixelRow.Length; x++)
+                {
+                    byte pixel = pixelRow[x].G;
+
+                    if (pixel == 1)
+                    {
+                        var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{pixel}@{x},{y}", ResourceManager.Shaders.shaded, ResourceManager.Meshes.tree, true);
+                        modelEntities.Add(modelEntity);
+                        modelEntity.Renderer.material = treeMaterial;
+                        var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x,y)/image.Width);
+                        var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2) , worldSpace2.Y);
+                        var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
+                        modelEntity.Transform.Position = worldSpace3;
+                        modelEntity.Transform.SetParent(terrainEntity.Transform);
+                        modelEntity.Transform.Euler = new(0,Random.Shared.NextSingle()*MathF.Tau,0);
+                        modelEntity.CalculateStaticBB();
+                    }
+                    
+                }
+            }
+        });
+    }
+
+
+}
+
+
+
+public static class WorldGeneratorHelpers
+{
+
+
+    public static int FindPowerOfFour(int n)
     {
         double exponent = Math.Log(n, 4);
 
@@ -59,10 +106,10 @@ public class WorldGenerator
     public static (Mesh, Vector2) GeneratePlane(int subdivisions, float size, Func<float, float, float> GetHeight, Func<float, float, Vector3> GetNormal, Vector3 origin)
     {
         float minHeight = int.MaxValue, maxHeight = int.MinValue;
-        // Ensure we have at least 1 subdivision (1 quad = 2 triangles)
+        //ensure we have at least one quad
         int segments = Math.Max(1, subdivisions);
 
-        // Vertices count is (segments + 1) ^ 2
+        //calculate the number of required vertices and triangles in one axis
         int vertexCount = (segments + 1) * (segments + 1);
         int triangleCount = segments * segments * 2;
 
@@ -71,42 +118,47 @@ public class WorldGenerator
 
         float step = size / segments;
 
-        //Generate Vertices
+        //generate Vertices
         int vIndex = 0;
         for (int z = 0; z <= segments; z++)
         {
             for (int x = 0; x <= segments; x++)
             {
+                //position in the model space
                 float px_m = x * step;
                 float pz_m = z * step;
+                //position in world space
                 float px = px_m + origin.X;
                 float pz = pz_m + origin.Z;
 
+                //retrieve the normal and the height
                 var normal = GetNormal(px, pz);
-
                 var height = GetHeight(px, pz);
-                if(height > maxHeight)
+
+                //update height
+                if (height > maxHeight)
                     maxHeight = height;
-                else if(height < minHeight)
+                else if (height < minHeight)
                     minHeight = height;
-                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), default, normal, (0,0));
+
+                //push new vertex
+                vertices[vIndex++] = new Vertex(new Vector3(px_m, height, pz_m), default, normal, (0, 0));
             }
         }
 
-        //Generate Triangles (Indices)
+        //generate triangle indices
         int tIndex = 0;
         for (int z = 0; z < segments; z++)
         {
             for (int x = 0; x < segments; x++)
             {
-                //Calculate vertex indices for the current quad
+                //calculate the indexes for the quad
                 uint topLeft = (uint)(z * (segments + 1) + x);
                 uint topRight = topLeft + 1;
                 uint bottomLeft = (uint)((z + 1) * (segments + 1) + x);
                 uint bottomRight = bottomLeft + 1;
 
-                //Triangle 1 (Top Left -> Bottom Left -> Top Right)
-                //Winding order is Counter-Clockwise to face upwards (+Y)
+                //first triangle
                 triangles[tIndex++] = new Triangle
                 {
                     i0 = topLeft,
@@ -114,7 +166,7 @@ public class WorldGenerator
                     i2 = topRight
                 };
 
-                //Triangle 2 (Top Right -> Bottom Left -> Bottom Right)
+                //second triangle
                 triangles[tIndex++] = new Triangle
                 {
                     i0 = topRight,
@@ -124,8 +176,6 @@ public class WorldGenerator
             }
         }
 
-        return (new Mesh(vertices, triangles),(minHeight, maxHeight));
+        return (new Mesh(vertices, triangles), (minHeight, maxHeight));
     }
-
-
 }

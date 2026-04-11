@@ -15,15 +15,35 @@ public class Mesh
     public VBO VBO;
     public IBO IBO;
     public VAO VAO;
+
+    public Vector3 minPoint, maxPoint;
+
     public Mesh(Vertex[] data, Triangle[] tridata)
     {
         vertices = data;
         triangles = tridata;
 
+        foreach (var vertex in vertices)
+        {
+            var pos = vertex.Position;
+            if (pos.X < minPoint.X)
+                minPoint.X = pos.X;
+            if (pos.Y < minPoint.Y)
+                minPoint.Y = pos.Y;
+            if (pos.Z < minPoint.Z)
+                minPoint.Z = pos.Z;
+
+            if (pos.X > maxPoint.X)
+                maxPoint.X = pos.X;
+            if (pos.Y > maxPoint.Y)
+                maxPoint.Y = pos.Y;
+            if (pos.Z > maxPoint.Z)
+                maxPoint.Z = pos.Z;
+        }
 
         VBO = new(vertices);
         IBO = new(triangles);
-        VAO = new(VBO,IBO);
+        VAO = new(VBO, IBO);
     }
 }
 
@@ -39,7 +59,7 @@ public class VBO : GPU_Resource
 
     public override void Dispose()
     {
-        if(_resHandle!=0)
+        if (_resHandle != 0)
             GL.DeleteBuffer(this);
         base.Dispose();
     }
@@ -57,7 +77,7 @@ public class IBO : GPU_Resource
 
     public override void Dispose()
     {
-        if(_resHandle!=0)
+        if (_resHandle != 0)
             GL.DeleteBuffer(this);
         base.Dispose();
     }
@@ -70,7 +90,7 @@ public class VAO : GPU_Resource
     {
         _resHandle = GL.GenVertexArray();
         GL.BindVertexArray(this);
-        GL.BindBuffer(BufferTarget.ArrayBuffer, vbo); 
+        GL.BindBuffer(BufferTarget.ArrayBuffer, vbo);
 
         //Position
         GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, Vertex.SizeInBytes, 0);
@@ -94,7 +114,7 @@ public class VAO : GPU_Resource
 
     public override void Dispose()
     {
-        if(_resHandle!=0)
+        if (_resHandle != 0)
             GL.DeleteVertexArray(this);
         base.Dispose();
     }

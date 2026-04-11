@@ -1,4 +1,6 @@
+using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
+using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
@@ -15,9 +17,59 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
 
     public Material? material;
 
+    public Volume staticBoundingBox;
+
+    public uint renderedOn = 1;
+
+    public void ComputeStaticBB()
+    {
+        var modelMin = mesh.minPoint;
+        var modelMax = mesh.maxPoint;
+
+        //reconstruct all 8 corners
+        Vector3[] corners =
+        [
+            new Vector3(modelMax.X, modelMax.Y, modelMax.Z),
+            new Vector3(modelMax.X, modelMax.Y, modelMin.Z),
+            new Vector3(modelMax.X, modelMin.Y, modelMax.Z),
+            new Vector3(modelMax.X, modelMin.Y, modelMin.Z),
+            new Vector3(modelMin.X, modelMax.Y, modelMax.Z),
+            new Vector3(modelMin.X, modelMax.Y, modelMin.Z),
+            new Vector3(modelMin.X, modelMin.Y, modelMax.Z),
+            new Vector3(modelMin.X, modelMin.Y, modelMin.Z),
+        ];
+
+        //designate one point as the max and min
+        Vector3 firstWorldPoint = (new Vector4(corners[0], 1) * Transform.GlobalMatrix).Xyz;
+        Vector3 worldMin = firstWorldPoint;
+        Vector3 worldMax = firstWorldPoint;
+
+        //inflate using the rest
+        for (int i = 1; i < 8; i++)
+        {
+            Vector3 pos = (new Vector4(corners[i], 1) * Transform.GlobalMatrix).Xyz;
+
+            if (pos.X < worldMin.X)
+                worldMin.X = pos.X;
+            if (pos.Y < worldMin.Y)
+                worldMin.Y = pos.Y;
+            if (pos.Z < worldMin.Z)
+                worldMin.Z = pos.Z;
+
+            if (pos.X > worldMax.X)
+                worldMax.X = pos.X;
+            if (pos.Y > worldMax.Y)
+                worldMax.Y = pos.Y;
+            if (pos.Z > worldMax.Z)
+                worldMax.Z = pos.Z;
+        }
+
+        staticBoundingBox = Volume.FromTwoPoints(worldMin, worldMax);
+    }
+
     public void ApplyMaterial()
     {
-        if(material == null) return;
+        if (material == null) return;
 
         material.SetUniforms(ShaderProgram);
     }

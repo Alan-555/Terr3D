@@ -1,14 +1,15 @@
 using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
+using Terr3D.Server.Shared;
 using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
 
-public class Volume : Component
+public class VolumeComponent : Component
 {
-    public Vector3 Extents { get; set; } = Vector3.One;
+    public Volume Volume {get; private set;}
 
-    public bool CollidesWith(Volume other)
+    public bool CollidesWith(VolumeComponent other)
     {
         if(other == this)
         {

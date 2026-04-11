@@ -27,13 +27,17 @@ public class WorldSpawn : Entity
 
     Image<Rgba32> terrainMap;
 
-    List<TerrainEntity> terrainEntities = [];
 
     public Entity Sun;
 
     public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
 
+    List<TerrainEntity> terrainEntities = [];
     public List<TerrainEntity> TerrainEntities => terrainEntities;
+
+    List<ModelEntity> modelEntities = [];
+    public List<ModelEntity> ModelEntities => modelEntities;
+    
 
     FrustumCulling frustumCulling;
 
@@ -51,6 +55,7 @@ public class WorldSpawn : Entity
         TerrainSize = terrainMap.Width * HorizontalPixelUnits;
         Diagnostics.Info("Begin terrain generation...");
         GenerateChunks();
+        PopulateTerrain();
 
         frustumCulling = new(this);
         Diagnostics.Info("Generating occlusion data...");
@@ -83,10 +88,15 @@ public class WorldSpawn : Entity
         }
     }
 
+    void PopulateTerrain()
+    {
+        WorldGenerator.PopulateWithModels(this, modelEntities, terrainMap);
+    }
+
     public Renderer[] GetVisibleStaticRenderers()
     {
         var r = frustumCulling.GetVisibleStaticRenderers(debugCulling ? Onstage.SceneRegistry.PlayerCam : Onstage.SceneRegistry.CurrentCamera);
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count}", 3);
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count + modelEntities.Count}({terrainEntities.Count} + {modelEntities.Count})", 3);
         return r;
     }
 
@@ -107,6 +117,23 @@ public class WorldSpawn : Entity
 
     }
 
+    /// <summary>
+    /// Returns the TerrainEntity at the specified world space coordinates
+    /// </summary>
+    /// <param name="x">The x coordinate</param>
+    /// <param name="z">The z coordinate</param>
+    /// <returns>The terrain entity at that pos</returns>
+    public TerrainEntity GetTerrainEntityAt(float x, float z)
+    {
+        int sqr = (int)MathF.Sqrt(TerrainEntities.Count);
+        float chunkSize = TerrainSize / sqr;
+
+        int e_x = (int)((x + TerrainSize / 2f) / chunkSize);
+        int e_z = (int)((z + TerrainSize / 2f) / chunkSize);
+
+        return TerrainEntities[e_x * sqr + e_z];
+    }
+
 
     /// <summary>
     /// Converts a Vector3 world position to normalised map space
@@ -117,6 +144,17 @@ public class WorldSpawn : Entity
     {
         var terrainSpace = pos - Pivot;
         return terrainSpace.Xz / TerrainSize;
+    }
+
+    /// <summary>
+    /// Converts a Vector2 normalised map space to world position
+    /// </summary>
+    /// <param name="pos">The NMS position</param>
+    /// <returns>The world space position</returns>
+    public Vector2 NormalisedMapSpaceToWorld(Vector2 pos)
+    {
+        var mapSpace = pos * TerrainSize;
+        return mapSpace + Pivot.Xz;
     }
 
     /// <summary>

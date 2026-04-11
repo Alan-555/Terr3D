@@ -66,7 +66,7 @@ void main() {
     vec3 camDir = normalize(camPos - worldPos);
 
     //dir lighting
-    vec3 sunColour = ComputeColour(camDir, sunColour, vec4(sunDir, 0), 0.75);
+    vec3 sunColour = ComputeColour(camDir, sunColour, vec4(sunDir, 0), 0.75) * dayValue;
 
     vec3 moonColour = ComputeColour(camDir, nightAmbientColour, vec4(-sunDir, 0), 0.75);
 

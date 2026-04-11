@@ -5,7 +5,7 @@ using Terr3D.Utils;
 namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad);
+public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree);
 public record TexturesData(Texture fontAtlas);
 
 public static class ResourceManager
@@ -50,8 +50,9 @@ public static class ResourceManager
         var quad = MeshLoader.LoadFromObj("quad");
         var cube = MeshLoader.LoadFromObj("cube");
         var skyQuad = MeshLoader.LoadFromObj("skyQuad");
+        var tree = MeshLoader.LoadFromObj("tree");
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube, skyQuad: skyQuad);
+        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube, skyQuad: skyQuad, tree: tree);
     }
 
     static void LoadTextures()

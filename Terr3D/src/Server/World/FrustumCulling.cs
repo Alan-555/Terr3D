@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using OpenTK.Mathematics;
-using Terr3D.Client;
+using Terr3D.Server.Shared;
 using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
 
@@ -31,19 +31,29 @@ public class FrustumCulling(WorldSpawn worldSpawn)
     {
         if (depth <= 0)
         {
-            //Could be better. It happens only once though...
-            foreach (var chunk in worldSpawn.TerrainEntities)
+            var chunk = worldSpawn.GetTerrainEntityAt(volume.Position.X, volume.Position.Z);
+            float minHeight = chunk.minHeight;
+            float maxHeight = chunk.maxHeight;
+            List<Renderer> models = [];
+            foreach (var model in worldSpawn.ModelEntities)
             {
-                if (volume.PointInVolumeInfHeight(chunk.Transform.Position + chunkHalfExtents))
+                if (model.Renderer.staticBoundingBox.IntersectsInfHeight(volume))
                 {
-                    var halfHeight = (chunk.maxHeight - chunk.minHeight) / 2f;
-                    float y = chunk.minHeight + halfHeight;
-                    volume.Position.Y = y;
-                    volume.HalfExtents.Y = halfHeight;
-                    return new(volume, [chunk.components.OfType<Renderer>().First()]);
+                    models.Add(model.Renderer);
+                    if (model.Renderer.staticBoundingBox.MinPoint.Y < minHeight)
+                        minHeight = model.Renderer.staticBoundingBox.MinPoint.Y;
+                    if (model.Renderer.staticBoundingBox.MaxPoint.Y > maxHeight)
+                        maxHeight = model.Renderer.staticBoundingBox.MaxPoint.Y;
                 }
             }
-            throw new Exception($"No chunk found for volume {volume}");
+            var halfHeight = (maxHeight - minHeight) / 2f;
+            float y = minHeight + halfHeight;
+
+
+            volume.Position.Y = y;
+            volume.HalfExtents.Y = halfHeight;
+            return new(volume, [chunk.components.OfType<Renderer>().First(), .. models]);
+            //throw new Exception($"No chunk found for volume {volume}");
         }
 
         var node = new QuadTreeNode(volume);
@@ -123,7 +133,7 @@ public class FrustumCulling(WorldSpawn worldSpawn)
         }
 
     }
-    
+
     /// <summary>
     /// Determines whether a volume is a) fully in camera's frustum, b) partially or c) not at all
     /// </summary>
@@ -193,46 +203,6 @@ enum Visibility
     FULL,
     PARTIAL,
     NONE
-}
-
-struct Volume
-{
-    public Vector3 Position;
-    public Vector3 HalfExtents;
-
-    public Vector3 MinPoint => Position - HalfExtents;
-    public Vector3 MaxPoint => Position + HalfExtents;
-
-    public Volume(Vector3 position, Vector3 halfExtents)
-    {
-        Position = position;
-        HalfExtents = halfExtents;
-        HalfExtents.Y = 100;
-    }
-
-    public bool PointInVolumeInfHeight(Vector3 point)
-    {
-        return point.X >= MinPoint.X &&
-               point.Z >= MinPoint.Z &&
-
-               point.X <= MaxPoint.X &&
-               point.Z <= MaxPoint.Z;
-
-    }
-
-    public bool PointInVolume(Vector3 point)
-    {
-        return point.X >= MinPoint.X &&
-               point.Y >= MinPoint.Y &&
-               point.Z >= MinPoint.Z &&
-
-               point.X <= MaxPoint.X &&
-               point.Y <= MaxPoint.Y &&
-               point.Z <= MaxPoint.Z;
-
-    }
-
-    public override string ToString() => $"{Position}±{HalfExtents}";
 }
 
 

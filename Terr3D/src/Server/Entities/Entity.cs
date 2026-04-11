@@ -53,7 +53,9 @@ public abstract class Entity : IThinker
     {
         var renderer = new Renderer(shader, mesh);
         if (isStatic)
+        {
             AddForeignComponent(renderer);
+        }
         else
             AddComponent(renderer);
         return renderer;

@@ -2,6 +2,7 @@ using System.Data;
 using System.Globalization;
 using System.Reflection;
 using Terr3D.Client;
+using Terr3D.Server.Entities;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
@@ -91,6 +92,7 @@ public class DebugConsole
     public void DebugPlayerCull()
     {
         scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+        Player.debugCull = !Player.debugCull;
     }
 
     [ConsoleCommand("phybox","Spawns a physics box")]

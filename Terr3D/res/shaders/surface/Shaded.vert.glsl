@@ -16,6 +16,6 @@ void main() {
     gl_Position = projection * view * worldSpacePos;
     localPos = Position;
     viewSpace = (view * worldSpacePos).xyz;
-    normal = Normal;
+    normal = normalize(mat3(model) * Normal);
     worldPos = worldSpacePos.xyz;
 }

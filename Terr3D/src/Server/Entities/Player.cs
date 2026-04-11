@@ -25,6 +25,8 @@ public class Player : Entity
 
     bool isPlayerFrozen = false;
 
+    public static bool debugCull = false;
+
     public Player(Scene scene, string name) : base(scene, name)
     {
         //Spawn the camera pivot
@@ -86,8 +88,9 @@ public class Player : Entity
         if (!isPlayerFrozen)
         {
             Move(dt);
-            Turn(dt);
         }
+        if(!isPlayerFrozen || debugCull)
+            Turn(dt);
 
     }
 

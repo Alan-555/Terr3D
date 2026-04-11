@@ -12,6 +12,8 @@ public class Scene
 {
     public SceneRegistry SceneRegistry { get; private set; } = new();
 
+    uint _frame = 0;
+
     public void InitWorld()
     {
         Diagnostics.Info("Initialising world...");
@@ -98,13 +100,16 @@ public class Scene
             RenderShader(staticRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
+        _frame++;
 
     }
 
     public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix)
     {
-        //If the renderer is inactive, we do not draw it
-        if (!renderer.IsEnabled || renderer.IsDestroyed) return;
+        //If the renderer is inactive, we do not draw it. Also, if it saw renderer already, we skip it as well
+        if (!renderer.IsEnabled || renderer.IsDestroyed || renderer.renderedOn == _frame) return;
+
+        renderer.renderedOn = _frame;
 
         var shader = renderer.ShaderProgram;
 

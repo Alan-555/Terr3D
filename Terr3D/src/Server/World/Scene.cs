@@ -23,7 +23,7 @@ public class Scene
     public void InitWorld()
     {
         Diagnostics.Info("Initialising world...");
-        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
+        Worldspawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
 

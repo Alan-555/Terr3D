@@ -14,7 +14,7 @@ namespace Terr3D.Server.Entities;
 /// This entity is crucial for the correct runtime. It manages common features of the engine, like the terrain, skybox and other very important things. 
 /// The engine will not function without this entity
 /// </summary>
-public class WorldSpawn : Entity
+public class Worldspawn : Entity
 {
     //How is the terrain map transformed to world coordinates
     public const float HorizontalPixelUnits = 0.5f;
@@ -43,7 +43,7 @@ public class WorldSpawn : Entity
 
     public bool debugCulling = false;
 
-    public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
+    public Worldspawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
     {
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
 

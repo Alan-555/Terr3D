@@ -7,9 +7,9 @@ using Terr3D.Server.Entities;
 namespace Terr3D.Server.World;
 
 
-public class FrustumCulling(WorldSpawn worldSpawn)
+public class FrustumCulling(Worldspawn worldSpawn)
 {
-    readonly WorldSpawn worldSpawn = worldSpawn;
+    readonly Worldspawn worldSpawn = worldSpawn;
     QuadTreeNode rootNode;
 
     Vector3 chunkHalfExtents;

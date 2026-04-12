@@ -19,7 +19,7 @@ public class WorldGenerator
     /// Generates all terrain meshes and packs chunk heights + the world pos into one tuple FIXME: not ideal
     /// </summary>
     /// <param name="worldSpawn">The worldspawn to generate for</param>
-    public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(WorldSpawn worldSpawn)
+    public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(Worldspawn worldSpawn)
     {
         //calculate the number of total chunks (per axis)
         var NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * QuadsPerMeter / QuadsPerChunk);
@@ -80,7 +80,7 @@ public class WorldGenerator
         shininess = 64f
     };
 
-    public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
+    public static void PopulateWithModels(Worldspawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
     {
 
         image.ProcessPixelRows(accessor =>
@@ -213,7 +213,7 @@ public static class WorldGeneratorHelpers
         {
             for (int x = 0; x < segments; x++)
             {
-                //calculate the indexes for the quad
+                //calculate the indices for the quad
                 uint topLeft = (uint)(z * (segments + 1) + x);
                 uint topRight = topLeft + 1;
                 uint bottomLeft = (uint)((z + 1) * (segments + 1) + x);

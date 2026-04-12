@@ -10,7 +10,7 @@ namespace Terr3D.Server.World;
 public class SceneRegistry
 {
 #pragma warning disable CS8618 //FIXME: the warning is there for a reason
-    public WorldSpawn Worldspawn { private set; get; }
+    public Worldspawn Worldspawn { private set; get; }
     public Canvas Canvas { private set; get; }
 
 
@@ -35,7 +35,7 @@ public class SceneRegistry
     public Camera PlayerCam { get; set; }
 #pragma warning restore CS8618
 
-    public void SetWorldSpawn(WorldSpawn worldspawn)
+    public void SetWorldSpawn(Worldspawn worldspawn)
     {
         Worldspawn = worldspawn;
         RegisterEntity(worldspawn);

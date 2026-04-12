@@ -4,8 +4,8 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
+public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font);
+public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
 public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
 
 
@@ -45,22 +45,21 @@ public static class ResourceManager
         var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_DYNAMIC_LIGHTS);
         var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW);
         var font = ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ);
-        var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND);
-        Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume);
+        //var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND);
+        Shaders = new(shaded: shaded, sky: sky, font: font);
     }
 
     static void LoadMeshes()
     {
         var dragon = MeshLoader.LoadFromObj("dragon");
         var tea = MeshLoader.LoadFromObj("tea");
-        var bambang = MeshLoader.LoadFromObj("bambang");
         var quad = MeshLoader.LoadFromObj("quad");
         var cube = MeshLoader.LoadFromObj("cube");
         var skyQuad = MeshLoader.LoadFromObj("skyQuad");
         var tree = MeshLoader.LoadFromObj("tree");
         var rock = MeshLoader.LoadFromObj("stone");
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube, skyQuad: skyQuad, tree: tree, rock: rock);
+        Meshes = new(majesticDragon: dragon, tea: tea, quad: quad, cube: cube, skyQuad: skyQuad, tree: tree, rock: rock);
     }
 
     static void LoadTextures()

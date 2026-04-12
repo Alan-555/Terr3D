@@ -7,8 +7,10 @@ class Program
 {
     static void Main()
     {
+        //first prepare our scene
         var scene = new Scene();
         Diagnostics.Info("Initialising client...");
+        //init the client window
         InitClient(()=>InitRest(scene));
     }
 
@@ -20,6 +22,7 @@ class Program
 
     static void InitRest(Scene scene)
     {
+        //once client and GL context is ready, we initialise the rest
         scene.InitWorld();
         scene.InitDebugScene();
 

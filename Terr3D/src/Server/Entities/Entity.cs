@@ -141,7 +141,6 @@ public abstract class Entity : IThinker
             if (c is Renderer r)
             {
                 Onstage.SceneRegistry.renderers[r.ShaderProgram].Remove(r);
-                Onstage.SceneRegistry.canvasRenderers.Remove(r);
             }
             c.Destroy();
         }

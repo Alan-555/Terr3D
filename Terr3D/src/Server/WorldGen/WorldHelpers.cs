@@ -6,6 +6,10 @@ namespace Terr3D.Server.WorldGen;
 
 public static class WorldHelpers
 {
+
+    /// <summary>
+    /// Uses gaussian blur to interpolate terrain height. Mostly experimental, does not work well
+    /// </summary>
     public static float SampleGaussianHeight(Image<Rgba32> image, float x, float y)
     {
         int[,] kernel = {
@@ -45,7 +49,9 @@ public static class WorldHelpers
         return (blendedHeight / weightSum) / 255f;
     }
 
-
+    /// <summary>
+    /// Samples terrain height and uses bilinear interpolation
+    /// </summary>
     public static float SampleBilinearHeight(Image<Rgba32> image, float x, float y)
     {
 

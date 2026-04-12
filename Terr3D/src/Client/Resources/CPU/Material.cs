@@ -37,7 +37,9 @@ public class FontShaderMaterial : Material
     }
 }
 
-
+/// <summary>
+/// For the shaded shader
+/// </summary>
 public class ShadedMaterial : Material
 {
 

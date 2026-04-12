@@ -56,33 +56,31 @@ float smooth_pulse(float x, float a, float b, float w, float k) {
 }
 
 void main() {
-    mat3 skyMatrix = getRotationMatrix(sunDir);
-    vec3 dir = normalize(viewDir);
-    vec3 rotatedDir = dir * skyMatrix;
-    vec3 dirNorm = (rotatedDir + 1) / 2.0;
-    float dayValue = (sunDir.y + 1) / 2.0;
-    float sim = dot(dir, sunDir);
+    vec3 viewDirNormalised = normalize(viewDir);
+    vec3 rotatedDir = viewDirNormalised * getRotationMatrix(sunDir);
+    rotatedDir = (rotatedDir + 1) / 2.0;
 
-    float colourBlend = 1 / (1 + exp(-(dirNorm.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
-    float redFactor = smooth_pulse(dayValue,0.0,1,0.175,1.8) / (1 / exp(sim) * (dayValue));
+    float dayValue = (sunDir.y + 1) / 2.0;
+    float sunSim = dot(viewDirNormalised, sunDir);
+
+    float colourBlend = 1 / (1 + exp(-(rotatedDir.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
+    float redFactor = smooth_pulse(dayValue,0.0,1,0.175,1.8) / (1 / exp(sunSim) * (dayValue));
     //sun rise/set
     vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0.0, 0.3));
     vec3 resColour = mix(skyNightColour, skyColourReal, colourBlend);
 
 
-    if(abs(dirNorm.y - 0.5) < 0.01) {
+    if(abs(rotatedDir.y - 0.5) < 0.01) {
         //resColour = vec3(1,0,0);
     }
 
     //sun
-    if(sim > 0) {
-        float sunIntensity = pow(sim, sunSize);
-        float sunAuraIntensity = pow(sim, sunAuraSize);
+    if(sunSim > 0) {
+        float sunIntensity = pow(sunSim, sunSize);
+        float sunAuraIntensity = pow(sunSim, sunAuraSize);
         resColour = mix(resColour, sunAuraColour, sunAuraIntensity / max(sunIntensity, 0.7));
         resColour = mix(resColour, sunColour, sunIntensity);
     }
-    vec3 moonDir = -sunDir;
-    sim = dot(dir, moonDir);
     //stars
     if(dayValue < starSpawnThreshold) {
         float starIntensity = 1 - (dayValue / starSpawnThreshold);

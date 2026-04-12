@@ -23,19 +23,14 @@ const float starDensity = 0.03;
 
 const float starSpawnThreshold = 0.6;
 
-mat3 getRotationMatrix(vec3 v2) {
-    vec3 v1 = vec3(0.0, 1.0, 0.0);
-    vec3 v = cross(v1, v2);
+mat3 getRotationMatrix(vec3 inDir) {//TODO: port this horrible mess to the CPU
+    vec3 up = vec3(0.0, 1.0, 0.0);
+    vec3 v = cross(up, inDir);
     float s = length(v);
-    float c = dot(v1, v2);
+    float c = dot(up, inDir);
 
-    // If vectors are nearly identical, return identity
-    if(s < 0.0001)
-        return mat3(1.0);
-
+    //Rodrigues' rotation formula
     mat3 vx = mat3(0.0, v.z, -v.y, -v.z, 0.0, v.x, v.y, -v.x, 0.0);
-
-    // Rodrigues' rotation formula implementation
     return mat3(1.0) + vx + vx * vx * ((1.0 - c) / (s * s));
 }
 
@@ -58,21 +53,28 @@ float smooth_pulse(float x, float a, float b, float w, float k) {
 void main() {
     vec3 viewDirNormalised = normalize(viewDir);
     vec3 rotatedDir = viewDirNormalised * getRotationMatrix(sunDir);
+    //normalise to [0,1]
     rotatedDir = (rotatedDir + 1) / 2.0;
 
+    //normalise to [0,1]
     float dayValue = (sunDir.y + 1) / 2.0;
+
+    //how close we are to the sun
     float sunSim = dot(viewDirNormalised, sunDir);
 
-    float colourBlend = 1 / (1 + exp(-(rotatedDir.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
+    //how red the sky is (dawn and dusk)
     float redFactor = smooth_pulse(dayValue,0.0,1,0.175,1.8) / (1 / exp(sunSim) * (dayValue));
-    //sun rise/set
-    vec3 skyColourReal = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0.0, 0.3));
-    vec3 resColour = mix(skyNightColour, skyColourReal, colourBlend);
+    //blend the day colour with the red factor
+    vec3 skyColour = mix(skyDayColour, sunRiseSetColour, clamp(redFactor, 0.0, 0.3));
 
+    //blend night and day sky
+    float colourBlend = 1 / (1 + exp(-(rotatedDir.y - 0.5 + (2 * dayValue - 1) / 3.0) * 18.4));
+    vec3 resColour = mix(skyNightColour, skyColour, colourBlend);
 
-    if(abs(rotatedDir.y - 0.5) < 0.01) {
-        //resColour = vec3(1,0,0);
-    }
+    //debug day/night border
+    /*if(abs(rotatedDir.y - 0.5) < 0.01) {
+        resColour = vec3(1,0,0);
+    }*/
 
     //sun
     if(sunSim > 0) {
@@ -83,6 +85,7 @@ void main() {
     }
     //stars
     if(dayValue < starSpawnThreshold) {
+        //thanks to https://github.com/n-yoda/unity-skybox-shaders/blob/master/Assets/SkyboxShaders/Skybox-StarrySky.shader
         float starIntensity = 1 - (dayValue / starSpawnThreshold);
         starIntensity = smoothstep(0.0, 1.0, starIntensity);
         vec3 pos = rotatedDir / starsSize;
@@ -90,7 +93,6 @@ void main() {
         float w = 1117;
         float hash = mod(dot(vec3(641, -113, 271), center), w);
         float threshold = w * starDensity;
-        //thanks to https://github.com/n-yoda/unity-skybox-shaders/blob/master/Assets/SkyboxShaders/Skybox-StarrySky.shader
         if(abs(hash) < threshold) {
             float dist = length(pos - center);
             float star = clamp(pow(clamp(0.5 - dist * dist, 0.0, 1.0) * 2, 14), 0.0, 1.0);

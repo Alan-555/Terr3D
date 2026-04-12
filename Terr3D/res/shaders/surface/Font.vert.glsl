@@ -10,7 +10,10 @@ uniform vec4 uvRect; // x: minU, y: minV, z: maxU, w: maxV
 out vec2 uv;
 
 void main() {
+    //calculate the position in screen space (there is no view matrix since text is always rendered in front of the camera)
     gl_Position = projection * model * vec4(Position.xy, 0, 1.0);
+
+    //calculate the correct uvs to grab from the font atlas
     float widthU = uvRect.z - uvRect.x;
     float heightV = uvRect.w - uvRect.y;
 

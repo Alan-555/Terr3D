@@ -5,9 +5,11 @@ in vec3 viewDir;
 
 uniform vec3 sunDir;
 
+//the dominant colours the sky should have
 const vec3 skyDayColour = vec3(0.38, 0.52, 0.88);
 const vec3 skyNightColour = vec3(0.0, 0.05, 0.21);
 
+//sun settings
 const vec3 sunColour = vec3(1.0, 0.98, 0.9);
 const float sunSize = 500;
 const vec3 sunAuraColour = vec3(1.0, 0.98, 0.9);
@@ -15,7 +17,7 @@ const float sunAuraSize = 100;
 
 const vec3 sunRiseSetColour = vec3(0.67, 0.27, 0.11);
 
-
+//star settings
 const float starsSize = 0.0095;
 const float starDensity = 0.03;
 
@@ -90,6 +92,7 @@ void main() {
         float w = 1117;
         float hash = mod(dot(vec3(641, -113, 271), center), w);
         float threshold = w * starDensity;
+        //thanks to https://github.com/n-yoda/unity-skybox-shaders/blob/master/Assets/SkyboxShaders/Skybox-StarrySky.shader
         if(abs(hash) < threshold) {
             float dist = length(pos - center);
             float star = clamp(pow(clamp(0.5 - dist * dist, 0.0, 1.0) * 2, 14), 0.0, 1.0);

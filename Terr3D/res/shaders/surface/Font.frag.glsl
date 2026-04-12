@@ -8,5 +8,6 @@ uniform vec3 colour;
 out vec4 FragColor;
 
 void main() {
-    FragColor = texture2D(albedo, uv) * vec4(colour,1);
+    //just sample the font atlas
+    FragColor = texture(albedo, uv) * vec4(colour,1);
 }

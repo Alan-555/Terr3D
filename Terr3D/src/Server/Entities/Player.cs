@@ -42,7 +42,7 @@ public class Player : Entity
         Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
-        EmptyEntity playerMesh = new(scene, "World model");
+        EmptyEntity playerMesh = new(scene, "Player World model");
         scene.SceneRegistry.RegisterEntity(playerMesh);
         playerMesh.Transform.SetParent(Transform);
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);

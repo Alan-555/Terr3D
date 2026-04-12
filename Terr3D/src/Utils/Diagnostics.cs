@@ -9,7 +9,7 @@ public static class Diagnostics
         Log(LogLevel.INFO, message, args);
 
     public static void Warn(string message, params object[] args) =>
-        Log(LogLevel.INFO, message, args);
+        Log(LogLevel.WARN, message, args);
 
     public static void Error(string message, params object[] args) =>
         Log(LogLevel.ERROR, message, args);

@@ -29,3 +29,7 @@ Thumbs.db
 *.log
 
 dev/
+
+out/
+
+docs/

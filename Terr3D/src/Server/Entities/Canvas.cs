@@ -29,6 +29,9 @@ public class Canvas : Entity
     }
     bool _consoleActive = false;
 
+    List<string> _history = [];
+    int _historyScrollIndex = -1;
+
     bool consoleShowsOutput = false;
 
     DebugConsole debugConsole;
@@ -79,6 +82,15 @@ public class Canvas : Entity
             Console = Console[..^1];
             return;
         }
+        bool up = EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Up);
+        bool down = EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Down);
+        if (up || down)
+        {
+            if(_history.Count==0) return;
+            _historyScrollIndex += up ? 1 : -1;
+            _historyScrollIndex = Math.Clamp(_historyScrollIndex, 0, _history.Count - 1);
+            Console = _history[_historyScrollIndex];
+        }
         if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Enter))
         {
             try
@@ -94,6 +106,7 @@ public class Canvas : Entity
 
     public void OutputToConsole(string str)
     {
+        _historyScrollIndex = 0;
         if (str.StartsWith('\\'))
         {
             if (str.StartsWith("\\e"))
@@ -108,6 +121,8 @@ public class Canvas : Entity
 
     public void RunCommand(string str)
     {
+        _history.Insert(0,str);
+        _historyScrollIndex = -1;
         var parts = str.Split(' ');
         var command = parts[0];
         string[] args = [];

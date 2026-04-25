@@ -58,7 +58,8 @@ public class FontRenderer : Component
     /// <param name="order">The order. Lower = higher</param>
     public void RenderLabel(string text, int order)
     {
-        parts.Add((order, text));
+        if(DrawDebug)
+            parts.Add((order, text));
     }
 
 

@@ -1,5 +1,6 @@
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
@@ -16,133 +17,176 @@ public class Canvas : Entity
 {
     public FontRenderer FontRenderer { get; private set; }
 
-
-
-    string Console { get => FontRenderer.Console; set => FontRenderer.Console = value; }
-    bool ConsoleActive
+    private string ConsoleText
     {
-        get => _consoleActive; set
+        get => FontRenderer.Console;
+        set => FontRenderer.Console = value;
+    }
+
+    private bool ConsoleActive
+    {
+        get => _consoleActive;
+        set
         {
-            _consoleActive = !_consoleActive;
+            _consoleActive = value;
             FontRenderer.DoShowConsole = _consoleActive;
         }
     }
-    bool _consoleActive = false;
+    private bool _consoleActive = false;
 
-    List<string> _history = [];
-    int _historyScrollIndex = -1;
-
-    bool consoleShowsOutput = false;
-
-    DebugConsole debugConsole;
-
+    private readonly List<string> _history = new();
+    private int _historyScrollIndex = -1;
+    private bool _isDisplayingOutput = false;
+    private readonly DebugConsole _debugConsole;
 
     public Canvas(Scene scene, string name) : base(scene, name)
     {
         FontRenderer = AddComponent<FontRenderer>();
-        EngineWindow.Instance.TextInput += KeyPressed;
-        EngineWindow.Instance.KeyDown += KeyEvent;
-        debugConsole = new(scene);
+        _debugConsole = new DebugConsole(scene);
+
+        EngineWindow.Instance.TextInput += OnTextInput;
+        EngineWindow.Instance.KeyDown += OnKeyDown;
+    }
+
+    public override void OnDestroyed()
+    {
+        EngineWindow.Instance.TextInput -= OnTextInput;
+        EngineWindow.Instance.KeyDown -= OnKeyDown;
     }
 
     public void RenderLabel(string text, int order)
     {
+        
         FontRenderer.RenderLabel(text, order);
     }
 
-
-    public void KeyPressed(TextInputEventArgs e)
+    private void OnTextInput(TextInputEventArgs e)
     {
         if (!ConsoleActive) return;
-        if (consoleShowsOutput)
-        {
-            FontRenderer.Colour = Vector3.One;
-            Console = "";
-            consoleShowsOutput = false;
-        }
-        Console += e.AsString;
+
+        ResetConsoleStateIfOutputShowing();
+        ConsoleText += e.AsString;
     }
 
-    public void KeyEvent(KeyboardKeyEventArgs e)
+    private void OnKeyDown(KeyboardKeyEventArgs e)
     {
-        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F2))
-            ConsoleActive = !ConsoleActive;
-        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.F3))
-            FontRenderer.DrawDebug = !FontRenderer.DrawDebug;
+        // Handle global toggles
+        if (!e.IsRepeat)
+        {
+            if (e.Key == Keys.F2)
+            {
+                ConsoleActive = !ConsoleActive;
+                return;
+            }
+
+            if (e.Key == Keys.F3)
+            {
+                FontRenderer.DrawDebug = !FontRenderer.DrawDebug;
+                return;
+            }
+        }
+
         if (!ConsoleActive) return;
-        if (consoleShowsOutput)
+
+        ResetConsoleStateIfOutputShowing();
+
+        switch (e.Key)
+        {
+            case Keys.Backspace:
+                HandleBackspace();
+                break;
+            case Keys.Enter:
+                HandleEnter();
+                break;
+            case Keys.Up:
+                ScrollHistory(1);
+                break;
+            case Keys.Down:
+                ScrollHistory(-1);
+                break;
+        }
+    }
+
+    private void ResetConsoleStateIfOutputShowing()
+    {
+        if (_isDisplayingOutput)
         {
             FontRenderer.Colour = Vector3.One;
-            Console = "";
-            consoleShowsOutput = false;
+            ConsoleText = "";
+            _isDisplayingOutput = false;
         }
-        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Backspace))
+    }
+
+    private void HandleBackspace()
+    {
+        if (ConsoleText.Length > 0)
         {
-            if (Console.Length == 0) return;
-            Console = Console[..^1];
-            return;
+            ConsoleText = ConsoleText[..^1];
         }
-        bool up = EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Up);
-        bool down = EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Down);
-        if (up || down)
+    }
+
+    private void HandleEnter()
+    {
+        try
         {
-            if(_history.Count==0) return;
-            _historyScrollIndex += up ? 1 : -1;
-            _historyScrollIndex = Math.Clamp(_historyScrollIndex, 0, _history.Count - 1);
-            Console = _history[_historyScrollIndex];
+            RunCommand(ConsoleText);
         }
-        if (EngineWindow.Instance.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.Enter))
+        catch (Exception ex)
         {
-            try
-            {
-                RunCommand(Console);
-            }
-            catch (Exception ee)
-            {
-                Diagnostics.Error(ee.ToString());
-            }
+            Diagnostics.Error(ex.ToString());
         }
+    }
+
+    private void ScrollHistory(int direction)
+    {
+        if (_history.Count == 0) return;
+
+        _historyScrollIndex += direction;
+        _historyScrollIndex = Math.Clamp(_historyScrollIndex, 0, _history.Count - 1);
+        ConsoleText = _history[_historyScrollIndex];
     }
 
     public void OutputToConsole(string str)
     {
-        _historyScrollIndex = 0;
-        if (str.StartsWith('\\'))
+        _historyScrollIndex = -1;
+
+        if (str.StartsWith("\\e"))
         {
-            if (str.StartsWith("\\e"))
-            {
-                FontRenderer.Colour = (1,0,0);
-                str = str.Replace("\\e","");
-            }
+            FontRenderer.Colour = (1, 0, 0);
+            str = str.Replace("\\e", "");
         }
-        Console = str;
-        consoleShowsOutput = true;
+
+        ConsoleText = str;
+        _isDisplayingOutput = true;
     }
 
     public void RunCommand(string str)
     {
-        _history.Insert(0,str);
+        if (string.IsNullOrWhiteSpace(str)) return;
+
+        _history.Insert(0, str);
         _historyScrollIndex = -1;
+
         var parts = str.Split(' ');
         var command = parts[0];
-        string[] args = [];
-        if (parts.Length > 1)
-            args = parts[1..];
-        for(int i = 0; i < args.Length; i++)
+        var args = parts.Length > 1 ? parts[1..] : Array.Empty<string>();
+
+        for (int i = 0; i < args.Length; i++)
         {
             args[i] = args[i].Replace("\\_", " ");
         }
+
         Diagnostics.Debug($"Run cmd: {command}");
-        var output = debugConsole.RunCommand(command, args);
+        var output = _debugConsole.RunCommand(command, args);
+
         if (output != null)
         {
             OutputToConsole(output);
         }
         else
         {
-            Console = "";
+            ConsoleText = "";
             ConsoleActive = false;
         }
     }
-
 }

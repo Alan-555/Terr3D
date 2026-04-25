@@ -81,6 +81,8 @@ public class EngineWindow : GameWindow
 
     float _fpsUpdateTimer = 1;
     float FPS = 0;
+    System.Collections.Generic.Queue<float> _frameTimes = new System.Collections.Generic.Queue<float>();
+    const int MaxFrameSamples = 60;
 
     protected override void OnRenderFrame(FrameEventArgs e)
     {
@@ -103,14 +105,26 @@ public class EngineWindow : GameWindow
         float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. At that point. the game is maxing at 1 FPS anyway...
 
         //calculate the framerate
-        FPS = FPS * 0.9f + (1f / dt) * 0.1f;
+        _frameTimes.Enqueue(dt);
+        if (_frameTimes.Count > MaxFrameSamples)
+        {
+            _frameTimes.Dequeue();
+        }
+
+        float averageDt = 0;
+        foreach (float time in _frameTimes)
+        {
+            averageDt += time;
+        }
+        averageDt /= _frameTimes.Count;
+        FPS = 1f / averageDt;
 
         //do we update now?
         _fpsUpdateTimer -= dt;
         if (_fpsUpdateTimer <= 0)
         {
             _fpsUpdateTimer = 1;
-            Title = $"Terr3D | FPS: {FPS}";
+            Title = $"Terr3D | FPS: {MathF.Round(FPS)}";
         }
 
         Controls();

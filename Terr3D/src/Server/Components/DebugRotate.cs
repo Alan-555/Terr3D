@@ -1,13 +1,12 @@
 using OpenTK.Mathematics;
+using Terr3D.Server.Shared;
 
 namespace Terr3D.Server.Components;
 
-public class DebugRotate : Component
+public class DebugRotate : Component, IUpdates
 {
-    public override void OnUpdate(float dt)
+    public void OnUpdate(float dt)
     {
-        base.OnUpdate(dt);
-
         Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, dt) * Transform.Rotation;
     }
 }

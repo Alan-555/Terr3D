@@ -1,39 +1,58 @@
 using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
+using Terr3D.Server.Shared;
 using Terr3D.Utils;
 
 namespace Terr3D.Server.World;
 
 /// <summary>
-/// Used to register entities and other scene-wide accessible things. TODO: the registration system is a mess. Rework
+/// Used to register entities and other scene-wide accessible things. 
+/// Acts as a central database for all components and renderable objects.
 /// </summary>
 public class SceneRegistry
 {
-#pragma warning disable CS8618 //FIXME: the warning is there for a reason
     public WorldSpawn Worldspawn { private set; get; }
     public Canvas Canvas { private set; get; }
-
 
     /// <summary>
     /// All registered entities
     /// </summary>
-    public readonly List<Entity> entities = [];
+    public readonly List<Entity> Entities = [];
 
     /// <summary>
-    /// All registered Renderers grouped by their common shader
+    /// All components and entities that need to be updated every frame
     /// </summary>
-    public readonly Dictionary<int, List<Renderer>> renderers = [];
+    public readonly List<IUpdates> UpdatableObjects = [];
+
+    /// <summary>
+    /// All registered components indexed by their type for fast querying
+    /// </summary>
+    private readonly Dictionary<Type, List<Component>> _componentsByType = [];
+
+    /// <summary>
+    /// Static renderers managed by Quadtree
+    /// </summary>
+    public readonly List<Renderer> StaticRenderers = [];
+
+    /// <summary>
+    /// Dynamic renderers that move and need frustum culling every frame
+    /// </summary>
+    public readonly List<Renderer> DynamicRenderers = [];
+
+    /// <summary>
+    /// UI renderers that are drawn in a separate overlay pass
+    /// </summary>
+    public readonly List<Renderer> UIRenderers = [];
 
     /// <summary>
     /// The current cam that renders
     /// </summary>
-    public Camera CurrentCamera { get; set; } //TODO: unified cam registry + rendering to an arbitrary buffer rather than the screen directly to enable post processing. Only can be active at a time
+    public Camera CurrentCamera { get; set; }
 
     /// <summary>
-    /// Mostly for debuging features and accessing the player... it's messy FIXME:
+    /// Mostly for debuging features and accessing the player...
     /// </summary>
     public Camera PlayerCam { get; set; }
-#pragma warning restore CS8618
 
     public void SetWorldSpawn(WorldSpawn worldspawn)
     {
@@ -47,33 +66,108 @@ public class SceneRegistry
         RegisterEntity(canvas);
     }
 
-
-    public void RegisterComponent(Component component)
-    {
-        //is it a renderer?
-        if (component is Renderer renderer)
-        {
-            //try retrieving the list of common shaders
-            var list = renderers.GetValueOrDefault(renderer.ShaderProgram);
-            //if null, create a new one and add it to the dict
-            if (list is null)
-            {
-                list = new();
-                renderers[renderer.ShaderProgram] = list;
-            }
-            //add the renderer
-            list.Add(renderer);
-        }
-    }
-
     public void RegisterEntity(Entity entity)
     {
-        if (entities.Contains(entity))
+        if (Entities.Contains(entity))
         {
             Diagnostics.Warn($"Registering existing entity {entity}");
             return;
         }
-        entities.Add(entity);
+
+        Entities.Add(entity);
+
+        if (entity is IUpdates updatable)
+        {
+            UpdatableObjects.Add(updatable);
+        }
+
+        // Components added before registration need to be registered too
+        foreach (var component in entity.components)
+        {
+            RegisterComponent(component);
+        }
     }
 
+    public void UnregisterEntity(Entity entity)
+    {
+        Entities.Remove(entity);
+        if (entity is IUpdates updatable)
+        {
+            UpdatableObjects.Remove(updatable);
+        }
+
+        foreach (var component in entity.components)
+        {
+            UnregisterComponent(component);
+        }
+    }
+
+    public void RegisterComponent(Component component)
+    {
+        // Add to type-based dictionary
+        var type = component.GetType();
+        if (!_componentsByType.TryGetValue(type, out List<Component>? value))
+        {
+            value = [];
+            _componentsByType[type] = value;
+        }
+
+        value.Add(component);
+
+        // Add to updatable list if it implements IUpdates
+        if (component is IUpdates updatable)
+        {
+            UpdatableObjects.Add(updatable);
+        }
+
+        // Handle Renderers
+        if (component is Renderer renderer)
+        {
+            if (renderer.IsUI)
+            {
+                UIRenderers.Add(renderer);
+            }
+            else if (renderer.IsStatic)
+            {
+                StaticRenderers.Add(renderer);
+            }
+            else
+            {
+                DynamicRenderers.Add(renderer);
+            }
+        }
+    }
+
+    public void UnregisterComponent(Component component)
+    {
+        var type = component.GetType();
+        if (_componentsByType.TryGetValue(type, out var list))
+        {
+            list.Remove(component);
+        }
+
+        if (component is IUpdates updatable)
+        {
+            UpdatableObjects.Remove(updatable);
+        }
+
+        if (component is Renderer renderer)
+        {
+            StaticRenderers.Remove(renderer);
+            DynamicRenderers.Remove(renderer);
+            UIRenderers.Remove(renderer);
+        }
+    }
+
+    /// <summary>
+    /// Returns all components of a specific type
+    /// </summary>
+    public IEnumerable<T> GetComponents<T>() where T : Component
+    {
+        if (_componentsByType.TryGetValue(typeof(T), out var list))
+        {
+            return list.Cast<T>();
+        }
+        return Enumerable.Empty<T>();
+    }
 }

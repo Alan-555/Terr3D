@@ -89,7 +89,7 @@ public class DebugConsole
 
     public Entities.Entity? GetEntity(string name)
     {
-        return scene.SceneRegistry.entities.FirstOrDefault(e => e.Name == name);
+        return scene.SceneRegistry.Entities.FirstOrDefault(e => e.Name == name);
     }
 
     [ConsoleCommand("tp", "Teleports player to desired coordinates")]
@@ -111,7 +111,6 @@ public class DebugConsole
         var box = new Entities.DebugEntity(scene, "box"+EngineWindow.Time, Client.Resources.ResourceManager.Meshes.cube, false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
         box.AddComponent<Components.Physics>();
-        scene.SceneRegistry.RegisterEntity(box);
     }
 
     [ConsoleCommand("ent_remove", "Kills the specified entity")]
@@ -133,7 +132,7 @@ public class DebugConsole
     public string SceneEntDump()
     {
         string ret = "";
-        foreach (var entity in scene.SceneRegistry.entities)
+        foreach (var entity in scene.SceneRegistry.Entities)
         {
             ret += entity.ToString() + "\n";
         }
@@ -176,8 +175,6 @@ public class DebugConsole
         {
             args = [scene, .. args];
             object? instance = Activator.CreateInstance(entType, args) ?? throw new Exception("Instance is null");
-            var ent = (Entities.Entity)instance;
-            scene.SceneRegistry.RegisterEntity(ent);
             return;
         }
 

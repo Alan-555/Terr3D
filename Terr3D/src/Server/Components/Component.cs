@@ -70,11 +70,6 @@ public abstract class Component : IThinker
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    public virtual void OnUpdate(float dt) { }
-
-    /// <summary>
-    /// <inheritdoc/>
-    /// </summary>
     public virtual void OnEnable() { }
 
     /// <summary>

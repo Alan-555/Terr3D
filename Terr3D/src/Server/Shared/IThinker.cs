@@ -9,12 +9,6 @@ public interface IThinker //TODO: finish
     void OnInitialise();
 
 
-    /// <summary>
-    /// Called each frame
-    /// </summary>
-    /// <param name="dt">The delta time</param>
-    void OnUpdate(float dt);
-
     //Change state
     void OnEnable();
     void OnDisable();
@@ -24,4 +18,13 @@ public interface IThinker //TODO: finish
 
     //End
     void OnDestroyed();
+}
+
+public interface IUpdates
+{
+    /// <summary>
+    /// Called each frame
+    /// </summary>
+    /// <param name="dt">The delta time</param>
+    void OnUpdate(float dt);
 }

@@ -33,7 +33,6 @@ public class Player : Entity
     {
         //Spawn the camera pivot
         EmptyEntity cameraPivot = new(scene, "Player neck");
-        scene.SceneRegistry.RegisterEntity(cameraPivot);
         cameraPivot.Transform.SetParent(Transform);
         cameraPivot.Transform.LocalPosition = new(0, 1.8f, 0);
 
@@ -43,7 +42,6 @@ public class Player : Entity
 
         //Spawn the mesh representation of the player
         EmptyEntity playerMesh = new(scene, "Player World model");
-        scene.SceneRegistry.RegisterEntity(playerMesh);
         playerMesh.Transform.SetParent(Transform);
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
@@ -65,7 +63,6 @@ public class Player : Entity
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");
-        scene.SceneRegistry.RegisterEntity(freeCamera);
         freeCamera.SetEnabled(false);
 
 

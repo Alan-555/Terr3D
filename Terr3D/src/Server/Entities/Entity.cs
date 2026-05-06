@@ -8,7 +8,7 @@ namespace Terr3D.Server.Entities;
 /// <summary>
 /// An entity that can exist in the word. Implements its own custom logic and borrows behaviour from attached components
 /// </summary>
-public abstract class Entity : IThinker
+public abstract class Entity : IThinker, IUpdates
 {
     public string Name { get; set; }
 
@@ -48,6 +48,9 @@ public abstract class Entity : IThinker
         Name = name;
         Onstage = scene;
         Transform = AddComponent<Transform>();
+        
+        // Automatic registration
+        Onstage.SceneRegistry.RegisterEntity(this);
     }
 
     /// <summary>
@@ -69,12 +72,6 @@ public abstract class Entity : IThinker
         Onstage.SceneRegistry.RegisterComponent(component);
     }
 
-    private void AddForeignComponent(Component component)
-    {
-        component.Bind(this);
-        components.Add(component);
-    }
-
     /// <summary>
     /// Adds a new renderer with the specified params
     /// </summary>
@@ -84,13 +81,11 @@ public abstract class Entity : IThinker
     /// <returns>Returns the instantiated and attached renderer</returns>
     public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, bool isStatic = false)
     {
-        var renderer = new Renderer(shader, mesh);
-        if (isStatic)
+        var renderer = new Renderer(shader, mesh)
         {
-            AddForeignComponent(renderer);
-        }
-        else
-            AddComponent(renderer);
+            IsStatic = isStatic
+        };
+        AddComponent(renderer);
         return renderer;
     }
 
@@ -134,14 +129,10 @@ public abstract class Entity : IThinker
     public void Destroy()
     {
         IsDestroyed = true;
-        Onstage.SceneRegistry.entities.Remove(this);
+        Onstage.SceneRegistry.UnregisterEntity(this);
         OnDestroyed();
         foreach (var c in components)
         {
-            if (c is Renderer r)
-            {
-                Onstage.SceneRegistry.renderers[r.ShaderProgram].Remove(r);
-            }
             c.Destroy();
         }
         components.Clear();

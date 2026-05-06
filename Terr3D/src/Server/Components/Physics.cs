@@ -3,6 +3,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
+using Terr3D.Server.Shared;
 using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
@@ -10,7 +11,7 @@ namespace Terr3D.Server.Components;
 /// <summary>
 /// This component provides physics logic for entities. They will be effected by gravity and stay above the terrain
 /// </summary>
-public class Physics : Component
+public class Physics : Component, IUpdates
 {
 
     public static readonly Vector3 Gravity = new(0, -9.81f, 0);
@@ -56,9 +57,8 @@ public class Physics : Component
         _velocity += pushVector;
     }
 
-    public override void OnUpdate(float dt)
+    public void OnUpdate(float dt)
     {
-        base.OnUpdate(dt);
         DebugControls(dt);
 
         //Apply gravity

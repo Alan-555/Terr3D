@@ -27,7 +27,6 @@ public class BoidManager : Entity
             Vector3 pos = new(Random.Shared.Next(radius)*0.5f - 0.5f,Random.Shared.Next(radius)*0.5f - 0.5f,Random.Shared.Next(radius)*0.5f - 0.5f);
             Boid b = new(Onstage, "Boid "+i, this);
             b.Transform.Position = pos;
-            Onstage.SceneRegistry.RegisterEntity(b);
             _boids[i] = b;
         }
     }

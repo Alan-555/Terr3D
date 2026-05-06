@@ -28,7 +28,6 @@ public class Scene
         SceneRegistry.SetCanvas(canvas);
 
         Player player = new Player(this, "Player");
-        SceneRegistry.RegisterEntity(player);
 
         SceneRegistry.CurrentCamera = player.playerCamera;
 
@@ -42,13 +41,11 @@ public class Scene
 
         DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
         dragon.Transform.Position = new Vector3(0, 0, -1);
-        SceneRegistry.RegisterEntity(dragon);
         //dragon.AddComponent<Physics>();
 
         DebugEntity tea = new(this, "tea", ResourceManager.Meshes.tea, false);
         tea.Transform.Position = new Vector3(5, 0, 0);
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
-        SceneRegistry.RegisterEntity(tea);
         tea.Transform.SetParent(dragon.Transform);
 
         BoidManager b = new(this, "Boids");
@@ -59,7 +56,6 @@ public class Scene
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
             bb.Transform.Position = new Vector3(Random.Shared.Next(0, 16), 100, Random.Shared.Next(0, 16));
-            SceneRegistry.RegisterEntity(bb);
             bb.AddComponent<Physics>();
         }
     }
@@ -70,17 +66,14 @@ public class Scene
     /// <param name="dt">The deltatime</param>
     public void UpdateScene(float dt)
     {
-        foreach (var ent in SceneRegistry.entities)
+        //iterate all updatable objects
+        foreach (var updatable in SceneRegistry.UpdatableObjects)
         {
-            if (!ent.IsEnabled)
-                continue;
-            ent.OnUpdate(dt);
-            foreach (var c in ent.components)
-            {
-                if (!c.IsEnabled)
-                    continue;
-                c.OnUpdate(dt);
-            }
+            //check if the subject is enabled
+            if (updatable is Entity { IsEnabled: false }) continue;
+            if (updatable is Component { IsEnabled: false }) continue;
+
+            updatable.OnUpdate(dt);
         }
     }
 
@@ -91,33 +84,42 @@ public class Scene
         var projectionMatrix = SceneRegistry.CurrentCamera.ProjectionMatrix;
         var orthoMatrix = SceneRegistry.CurrentCamera.OrthoProjectionMatrix;
 
-        //iterate all renderers by their shader program
-        foreach (var (_, renderers) in SceneRegistry.renderers)
+        //Gather all visible renderers
+        List<Renderer> worldRenderers = [];
+        
+        //Static renderers
+        worldRenderers.AddRange(SceneRegistry.Worldspawn.GetVisibleStaticRenderers());
+        
+        // Add visible dynamic renderers (simple frustum check)
+        // For now, let's just add all enabled ones, or we can add a frustum check later TODO: finish
+        foreach (var r in SceneRegistry.DynamicRenderers)
         {
-            if (renderers.Count == 0) continue;
-            //retrieve the common shader program and use it
-            var shader = renderers[0].ShaderProgram;
+            if (r.IsEnabled && !r.IsDestroyed)
+            {
+                worldRenderers.Add(r);
+            }
+        }
+
+        //group renderers by their shader
+        var groupedByShader = worldRenderers.GroupBy(r => r.ShaderProgram._resHandle);
+        foreach (var group in groupedByShader)
+        {
+            var shader = group.First().ShaderProgram;
             shader.Use();
-            //draw call for each renderer
-            foreach (var renderer in renderers)
+            foreach (var renderer in group)
             {
                 RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
             }
         }
+
+        //render UI pass
         ResourceManager.Shaders.font.Use();
         foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
         {
             RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
         }
 
-        ResourceManager.Shaders.shaded.Use();
-        foreach (var staticRenderer in SceneRegistry.Worldspawn.GetVisibleStaticRenderers())
-        {
-            RenderShader(staticRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
-        }
-
         _frame++;
-
     }
 
     public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix)

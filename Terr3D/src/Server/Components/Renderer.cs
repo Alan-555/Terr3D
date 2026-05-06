@@ -16,6 +16,16 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
     public int TriangleCount => mesh.triangles.Length;
 
     /// <summary>
+    /// Whether this renderer is static and managed by the Quadtree.
+    /// </summary>
+    public bool IsStatic { get; set; } = false;
+
+    /// <summary>
+    /// Whether this renderer belongs to the UI overlay pass.
+    /// </summary>
+    public bool IsUI { get; set; } = false;
+
+    /// <summary>
     /// The material applied to this renderer
     /// </summary>
     public Material? material;

@@ -189,4 +189,9 @@ public enum CommonBehaviourFlags
     /// Provides all the dynamic lights of a scene
     /// </summary>
     USE_DYNAMIC_LIGHTS = 128,
+
+    /// <summary>
+    /// Renders the object in wireframe mode
+    /// </summary>
+    USE_WIREFRAME = 256,
 }

@@ -113,6 +113,12 @@ public class DebugConsole
         box.AddComponent<Components.Physics>();
     }
 
+    [ConsoleCommand("boids","Spawns the desired amount of boids in the desired radius")]
+    public void DebugSpawnBoids(int num, int radius)
+    {
+        scene.SceneRegistry.Worldspawn.boidManager.SpawnBoids(num, radius);
+    }
+
     [ConsoleCommand("ent_remove", "Kills the specified entity")]
     public void SceneKill(string name)
     {

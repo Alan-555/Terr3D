@@ -4,7 +4,7 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume);
+public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume, SurfaceShader flatColor);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
 public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
 
@@ -46,7 +46,8 @@ public static class ResourceManager
         var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW);
         var font = ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ);
         var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND);
-        Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume);
+        var flatColor = ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME);
+        Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume, flatColor: flatColor);
     }
 
     static void LoadMeshes()

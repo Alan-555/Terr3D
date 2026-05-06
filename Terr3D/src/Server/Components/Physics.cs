@@ -44,6 +44,7 @@ public class Physics : Component, IUpdates
     /// </summary>
     public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
 
+    public Volume_AABB CollisionHull = new(default, new(0.5f, 0.5f, 0.5f));
 
     public Vector3 Velocity => _velocity;
     Vector3 _velocity = new();
@@ -120,7 +121,11 @@ public class Physics : Component, IUpdates
     {
         Transform.Position += _velocity * dt;
         //TODO: finish
-        //var col = Entity.Onstage.Partitioner.QueryCollision(new(Transform.Position, new(0.5f, 1.7f, 0.5f)));
+        var col = Entity.Onstage.Partitioner.QueryCollision(CollisionHull with {Position = Transform.Position}); //TODO: update Volume_AABB so it supports automatic transformation
+        if (col.Length > 0)
+        {
+            Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col.First()}", 5);
+        }
 
 
     }

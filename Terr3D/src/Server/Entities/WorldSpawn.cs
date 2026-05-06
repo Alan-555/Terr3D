@@ -37,6 +37,8 @@ public class WorldSpawn : Entity
 
     List<ModelEntity> modelEntities = [];
     public List<ModelEntity> ModelEntities => modelEntities;
+
+    public BoidManager boidManager { get; private set; }
     
 
     public bool debugCulling = false;
@@ -63,6 +65,9 @@ public class WorldSpawn : Entity
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
+
+        boidManager = new(scene, "BoidManagerSingleton");
+        boidManager.SpawnBoids(32, 5);
     }
     void GenerateChunks()
     {

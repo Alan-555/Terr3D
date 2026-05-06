@@ -28,3 +28,9 @@ public interface IUpdates
     /// <param name="dt">The delta time</param>
     void OnUpdate(float dt);
 }
+
+
+public interface IDebugAction
+{
+    void DebugAction0();
+}

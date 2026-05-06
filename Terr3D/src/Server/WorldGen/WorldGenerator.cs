@@ -90,7 +90,8 @@ public class WorldGenerator
 
                     if (pixel == WorldObjects.Rock)
                     {
-                        modelEntity.AddBoxCollider(new(1, 2, 1), default, true);
+                        var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
+                        new ColliderDebugEntity(worldSpawn.Onstage, "t", test);
                     }
                 }
             }

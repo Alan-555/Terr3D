@@ -57,9 +57,6 @@ public class Scene
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         tea.Transform.SetParent(dragon.Transform);
 
-        BoidManager b = new(this, "Boids");
-        b.SpawnBoids(32, 10);
-
         return;
         for (int i = 0; i < 100; i++)
         {
@@ -97,7 +94,7 @@ public class Scene
         List<Renderer> worldRenderers = [];
         
         //Static renderers
-        worldRenderers.AddRange(Partitioner.QueryFrustum(SceneRegistry.CurrentCamera));
+        worldRenderers.AddRange(Partitioner.QueryFrustum(Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera));
         
         // Add visible dynamic renderers (simple frustum check)
         // For now, let's just add all enabled ones, or we can add a frustum check later TODO: finish
@@ -209,6 +206,10 @@ public class Scene
             float intensity = 2;
             shader.SetUniform("plrLight.intensity", ref intensity);
         }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WIREFRAME))
+        {
+            GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Line);
+        }
     }
 
     public void ClearFlagsAndUniforms(ShaderProgram shader)
@@ -226,6 +227,10 @@ public class Scene
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
             GL.Enable(EnableCap.CullFace);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WIREFRAME))
+        {
+            GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
         }
     }
 }

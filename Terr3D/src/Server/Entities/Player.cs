@@ -4,6 +4,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
+using Terr3D.Server.Shared;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
@@ -60,6 +61,8 @@ public class Player : Entity
         //So player can move
         physics = AddComponent<Physics>();
         physics.Friction = 30;
+        physics.CollisionHull = new(default, new(0.25f, 1.8f/2f, 0.25f));
+        _ = new ColliderDebugEntity(scene, "Player collider debug", ()=>physics.CollisionHull with {Position = Transform.Position + new Vector3(0, 1.8f / 2f,0)});
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");
@@ -95,12 +98,6 @@ public class Player : Entity
         }
         if(!isPlayerFrozen || debugCull)
             Turn(dt);
-
-        var col = Onstage.Partitioner.QueryCollision(new(Transform.Position, new(1,1,1)));
-        if(col.Length > 0)
-        {
-            Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col.First()}", 5);
-        }
 
     }
 

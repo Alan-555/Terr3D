@@ -17,7 +17,7 @@ public class FreeCamera : Entity
     float mouseSensitivity = 10;
 
     float moveSpeed = 3;
-    float sprintSpeedModifier = 3;
+    float sprintSpeedModifier = 10;
 
     public FreeCamera(Scene scene, string name) : base(scene, name)
     {

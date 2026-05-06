@@ -23,8 +23,8 @@ public class Boid : Entity
     float sensoryRadius = 10f;
 
     float separationStrength = 0.5f;
-    float alignmentStrength = 0.05f;
-    float cohesionStrength = 0.005f;
+    float alignmentStrength = 0.01f;
+    float cohesionStrength = 0.01f;
 
     float turnFactor = 0.2f;
 
@@ -139,8 +139,8 @@ public class Boid : Entity
             velocity.Z -= turnFactor;
 
         if (Transform.Position.Y < Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position))
-            velocity.Y += turnFactor;
-        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight)
+            velocity.Y += turnFactor * 5;
+        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 5)
             velocity.Y -= turnFactor;
     }
 }

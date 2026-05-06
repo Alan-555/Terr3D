@@ -22,9 +22,9 @@ public class Boid : Entity
     float safeRadius = 3f;
     float sensoryRadius = 10f;
 
-    float separationStrength = 0.05f;
+    float separationStrength = 0.5f;
     float alignmentStrength = 0.05f;
-    float cohesionStrength = 0.0005f;
+    float cohesionStrength = 0.005f;
 
     float turnFactor = 0.2f;
 
@@ -44,13 +44,21 @@ public class Boid : Entity
         StayWithinBounds();
 
         float speed = velocity.Length;
-        if (speed > maxSpeed)
+
+        if (speed < 0.0001f)
         {
-            velocity = velocity / speed * maxSpeed;
+            velocity = new Vector3(1, 0, 0) * minSpeed;
         }
-        if (speed < minSpeed)
+        else
         {
-            velocity = velocity / speed * minSpeed;
+            if (speed > maxSpeed)
+            {
+                velocity = velocity / speed * maxSpeed;
+            }
+            if (speed < minSpeed)
+            {
+                velocity = velocity / speed * minSpeed;
+            }
         }
 
         Transform.Position += velocity * dt;
@@ -74,8 +82,15 @@ public class Boid : Entity
         foreach (var other in otherVisibleBoids)
         {
             Vector3 away = Transform.Position - other.Transform.Position;
-            away.Normalize();
-            sepVector += away;
+            if (away.LengthSquared > 0.0001f)
+            {
+                away.Normalize();
+                sepVector += away;
+            }
+            else
+            {
+                sepVector += new Vector3(0.01f, 0, 0.01f);
+            }
         }
         if (otherVisibleBoids.Length == 0) return default;
         sepVector /= otherVisibleBoids.Length;
@@ -123,5 +138,9 @@ public class Boid : Entity
         if (Transform.Position.Z > halfSize)
             velocity.Z -= turnFactor;
 
+        if (Transform.Position.Y < Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position))
+            velocity.Y += turnFactor;
+        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight)
+            velocity.Y -= turnFactor;
     }
 }

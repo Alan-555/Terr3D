@@ -1,0 +1,127 @@
+using OpenTK.Mathematics;
+using Terr3D.Client.Resources;
+using Terr3D.Server.Components;
+using Terr3D.Server.World;
+
+namespace Terr3D.Server.Entities;
+
+
+public class Boid : Entity
+{
+    Renderer renderer;
+    BoidManager manager;
+
+    Boid[] otherVisibleBoids;
+
+    Vector3 velocity;
+
+
+    float maxSpeed = 12;
+    float minSpeed = 3;
+
+    float safeRadius = 3f;
+    float sensoryRadius = 10f;
+
+    float separationStrength = 0.05f;
+    float alignmentStrength = 0.05f;
+    float cohesionStrength = 0.0005f;
+
+    float turnFactor = 0.2f;
+
+    public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name)
+    {
+        this.manager = boidManager;
+        renderer = AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.cube);
+    }
+    public override void OnUpdate(float dt)
+    {
+        otherVisibleBoids = [.. YieldOtherVisibleBoids(safeRadius)];
+        velocity += Separation() * separationStrength;
+        otherVisibleBoids = [.. YieldOtherVisibleBoids(sensoryRadius)];
+        velocity += Alignment() * alignmentStrength;
+        velocity += Cohesion() * cohesionStrength;
+
+        StayWithinBounds();
+
+        float speed = velocity.Length;
+        if (speed > maxSpeed)
+        {
+            velocity = velocity / speed * maxSpeed;
+        }
+        if (speed < minSpeed)
+        {
+            velocity = velocity / speed * minSpeed;
+        }
+
+        Transform.Position += velocity * dt;
+    }
+
+
+
+    IEnumerable<Boid> YieldOtherVisibleBoids(float dst)
+    {
+        foreach (var other in manager.Boids)
+        {
+            if (other == this || Vector3.Distance(Transform.Position, other.Transform.Position) > dst) continue;
+            yield return other;
+        }
+        yield break;
+    }
+
+    Vector3 Separation()
+    {
+        Vector3 sepVector = default;
+        foreach (var other in otherVisibleBoids)
+        {
+            Vector3 away = Transform.Position - other.Transform.Position;
+            away.Normalize();
+            sepVector += away;
+        }
+        if (otherVisibleBoids.Length == 0) return default;
+        sepVector /= otherVisibleBoids.Length;
+        return sepVector;
+
+    }
+
+    Vector3 Alignment()
+    {
+        Vector3 neighbourhoodVelocity = default;
+        foreach (var other in otherVisibleBoids)
+        {
+            neighbourhoodVelocity += other.velocity;
+        }
+
+        if (otherVisibleBoids.Length == 0) return default;
+        neighbourhoodVelocity /= otherVisibleBoids.Length;
+
+        return neighbourhoodVelocity - velocity;
+    }
+
+    Vector3 Cohesion()
+    {
+        Vector3 avgPos = default;
+        foreach (var other in otherVisibleBoids)
+        {
+            avgPos += other.Transform.Position;
+        }
+        if (otherVisibleBoids.Length == 0) return default;
+        avgPos /= otherVisibleBoids.Length;
+
+        return avgPos - Transform.Position;
+
+    }
+
+    void StayWithinBounds()
+    {
+        var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
+        if (Transform.Position.X < -halfSize)
+            velocity.X += turnFactor;
+        if (Transform.Position.X > halfSize)
+            velocity.X -= turnFactor;
+        if (Transform.Position.Z < -halfSize)
+            velocity.Z += turnFactor;
+        if (Transform.Position.Z > halfSize)
+            velocity.Z -= turnFactor;
+
+    }
+}

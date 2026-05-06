@@ -50,6 +50,10 @@ public class Scene
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         SceneRegistry.RegisterEntity(tea);
         tea.Transform.SetParent(dragon.Transform);
+
+        BoidManager b = new(this, "Boids");
+        b.SpawnBoids(32, 10);
+
         return;
         for (int i = 0; i < 100; i++)
         {

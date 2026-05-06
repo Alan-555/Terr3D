@@ -25,35 +25,11 @@ public class SpacePartitioner
         return [.. renderers];
     }
 
-    public Volume[] QueryCollision(Volume queryVolume)
+    public Collider[] QueryCollision(Volume_AABB queryVolume)
     {
-        List<Volume> volumes = new();
-        QueryCollision(queryVolume, volumes, _rootNode);
-        return [..volumes];
-    }
-
-    public void QueryCollision(Volume queryVolume, List<Volume> results, QuadTreeNode node)
-    {
-        //Skip this sub-tree entirely
-        if (!node.volume.Intersects(queryVolume))
-            return;
-
-        //If it is a leaf, check collision with all of them
-        if (node.isLeaf)
-        {
-            foreach (var r in node.renderers)
-            {
-                if (r.staticBoundingBox.Intersects(queryVolume))
-                    results.Add(r.staticBoundingBox);
-            }
-            return;
-        }
-
-        //Descend the tree
-        foreach (var child in node.children)
-        {
-            QueryCollision(queryVolume, results, child);
-        }
+        List<Collider> colliders = new();
+        QueryCollision(queryVolume, colliders, _rootNode);
+        return [..colliders];
     }
 
     void QueryFrustum(Camera camera, List<Renderer> renderers, QuadTreeNode node)
@@ -86,6 +62,32 @@ public class SpacePartitioner
         }
     }
 
+    
+
+    public void QueryCollision(Volume_AABB queryVolume, List<Collider> results, QuadTreeNode node)
+    {
+        //Skip this sub-tree entirely
+        if (!node.volume.Intersects(queryVolume))
+            return;
+
+        //If it is a leaf, check collision with all of them
+        if (node.isLeaf)
+        {
+            foreach (var c in node.colliders!)
+            {
+                if (c.Intersects(queryVolume))
+                    results.Add(c);
+            }
+            return;
+        }
+
+        //Descend the tree
+        foreach (var child in node.children)
+        {
+            QueryCollision(queryVolume, results, child);
+        }
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void AddAllLeafs(List<Renderer> renderers, QuadTreeNode node)
     {
@@ -109,7 +111,7 @@ public class SpacePartitioner
     /// <param name="volume">The volume to test visibility for</param>
     /// <returns>The classification</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    Visibility ClassifyVisibilityForFrustum(Camera camera, Volume volume)
+    Visibility ClassifyVisibilityForFrustum(Camera camera, Volume_AABB volume)
     {
         Matrix4 vp = camera.ViewMatrix * camera.ProjectionMatrix;
 

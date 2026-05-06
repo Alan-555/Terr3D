@@ -57,28 +57,7 @@ public class WorldGenerator
         return meshes;
     }
 
-    static readonly ShadedMaterial treeMaterial = new()
-    {
-        diffuse = (0.5f, 0.5f, 0.5f),
-        specular = (0.1f, 0.1f, 0.1f),
-        shininess = 0,
-        albedo = ResourceManager.Textures.tree
-    };
 
-    static readonly ShadedMaterial stoneMaterial = new()
-    {
-        diffuse = new Vector3(1, 1, 1) / 1.5f,
-        specular = new Vector3(1, 1, 1) / 5f,
-        albedo = ResourceManager.Textures.emptyWhite,
-        shininess = 0.1f
-    };
-    static readonly ShadedMaterial dragonMaterial = new()
-    {
-        diffuse = new Vector3(0.1f, 0.1f, 0.1f),
-        specular = new Vector3(255, 0, 221) / 255f,
-        albedo = ResourceManager.Textures.emptyWhite,
-        shininess = 64f
-    };
 
     public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
     {
@@ -91,35 +70,27 @@ public class WorldGenerator
 
                 for (int x = 0; x < pixelRow.Length; x++)
                 {
-                    void SpawnModel(Mesh mesh, Material material)
-                    {
-                        var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders.shaded, mesh, true);
-                        modelEntity.Renderer.material = material;
-                        var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
-                        var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
-                        var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
-                        modelEntity.Transform.Position = worldSpace3;
-                        modelEntity.Transform.SetParent(terrainEntity.Transform);
-                        modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
-                        modelEntity.ComputeStaticBB();
-                        modelEntities.Add(modelEntity);
-                    }
                     byte pixel = pixelRow[x].G;
-                    if (pixel == 1)
-                    {
-                        //tree
-                        SpawnModel(ResourceManager.Meshes.tree, treeMaterial);
-                    }
-                    else if (pixel == 2)
-                    {
-                        //rock
-                        SpawnModel(ResourceManager.Meshes.rock, stoneMaterial);
 
-                    }
-                    else if (pixel == 3)
+                    if (pixel == 0) continue;
+
+
+                    (Mesh mesh, Material material) = WorldObjects.GetObjectObjectFor(pixel);
+
+                    var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders.shaded, mesh, true);
+                    modelEntity.Renderer.material = material;
+                    var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
+                    var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
+                    var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
+                    modelEntity.Transform.Position = worldSpace3;
+                    modelEntity.Transform.SetParent(terrainEntity.Transform);
+                    modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
+                    modelEntity.ComputeStaticBB();
+                    modelEntities.Add(modelEntity);
+
+                    if (pixel == WorldObjects.Rock)
                     {
-                        //dragon
-                        SpawnModel(ResourceManager.Meshes.majesticDragon, dragonMaterial);
+                        modelEntity.AddBoxCollider(new(1, 2, 1), default, true);
                     }
                 }
             }
@@ -133,7 +104,6 @@ public class WorldGenerator
 
 public static class WorldGeneratorHelpers
 {
-
 
     public static int FindPowerOfFour(int n)
     {

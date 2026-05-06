@@ -5,7 +5,7 @@ namespace Terr3D.Server.Shared;
 /// <summary>
 /// Represents a rectangular volume
 /// </summary>
-public struct Volume
+public struct Volume_AABB
 {
     public Vector3 Position;
     public Vector3 HalfExtents;
@@ -13,13 +13,13 @@ public struct Volume
     public Vector3 MinPoint => Position - HalfExtents;
     public Vector3 MaxPoint => Position + HalfExtents;
 
-    public Volume(Vector3 position, Vector3 halfExtents)
+    public Volume_AABB(Vector3 position, Vector3 halfExtents)
     {
         Position = position;
         HalfExtents = halfExtents;
     }
 
-    public static Volume FromTwoPoints(Vector3 minPoint, Vector3 maxPoint)
+    public static Volume_AABB FromTwoPoints(Vector3 minPoint, Vector3 maxPoint)
     {
         var half = (maxPoint - minPoint) / 2f;
         var position = half + minPoint;
@@ -47,14 +47,14 @@ public struct Volume
                point.Z <= MaxPoint.Z;
     }
 
-    public bool Intersects(Volume other)
+    public bool Intersects(Volume_AABB other)
     {
         return Math.Abs(Position.X - other.Position.X) <= (HalfExtents.X + other.HalfExtents.X) &&
                Math.Abs(Position.Y - other.Position.Y) <= (HalfExtents.Y + other.HalfExtents.Y) &&
                Math.Abs(Position.Z - other.Position.Z) <= (HalfExtents.Z + other.HalfExtents.Z);
     }
 
-    public bool IntersectsInfHeight(Volume other)
+    public bool IntersectsInfHeight(Volume_AABB other)
     {
         return Math.Abs(Position.X - other.Position.X) <= (HalfExtents.X + other.HalfExtents.X) &&
                Math.Abs(Position.Z - other.Position.Z) <= (HalfExtents.Z + other.HalfExtents.Z);

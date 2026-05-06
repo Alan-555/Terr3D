@@ -33,7 +33,7 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
     /// <summary>
     /// The static bounding box of this entity. Requires to be calculated prior!
     /// </summary>
-    public Volume staticBoundingBox;
+    public Volume_AABB staticBoundingBox;
 
     /// <summary>
     /// What frame this entity was rendered on? Used to ensure that each renderer is drawn exactly once each frame
@@ -86,7 +86,7 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
                 worldMax.Z = pos.Z;
         }
 
-        staticBoundingBox = Volume.FromTwoPoints(worldMin, worldMax);
+        staticBoundingBox = Volume_AABB.FromTwoPoints(worldMin, worldMax);
     }
 
     /// <summary>

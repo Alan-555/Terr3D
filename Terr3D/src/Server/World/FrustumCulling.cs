@@ -20,11 +20,11 @@ public static class FrustumCulling
 
         int depth = (int)Math.Log(numChunks, 4); //assuming numChunks is divisible by four
         var halfSize = worldSpawn.TerrainSize / 2;
-        var rootVolume = new Volume(Vector3.Zero, new(halfSize));
+        var rootVolume = new Volume_AABB(Vector3.Zero, new(halfSize));
         return ConstructForTerrain(worldSpawn, rootVolume, depth);
     }
 
-    private static QuadTreeNode ConstructForTerrain(WorldSpawn worldSpawn, Volume volume, int depth)
+    private static QuadTreeNode ConstructForTerrain(WorldSpawn worldSpawn, Volume_AABB volume, int depth)
     {
         if (depth <= 0)
         {
@@ -48,6 +48,20 @@ public static class FrustumCulling
                 }
             }
 
+            List<Collider> colliders = [];
+            //then we find all static colliders
+            foreach (var collider in worldSpawn.Onstage.SceneRegistry.GetComponents<Collider>())
+            {
+                //if this collider is not static, we won't put it in the leaf
+                if (!collider.IsStatic) continue;
+
+                //check if this collider is inside the volume (ignoring Y-component)
+                if (collider.IntersectsInfHeight(volume))
+                {
+                    colliders.Add(collider);
+                }
+            }
+
             //calculate the height data
             var halfHeight = (maxHeight - minHeight) / 2f;
             float y = minHeight + halfHeight;
@@ -57,7 +71,7 @@ public static class FrustumCulling
             volume.HalfExtents.Y = halfHeight;
 
             //return the leaf
-            return new(volume, [chunk.components.OfType<Renderer>().First(), .. models]);
+            return new(volume, [chunk.components.OfType<Renderer>().First(), .. models], [.. colliders]);
             //throw new Exception($"No chunk found for volume {volume}");
         }
 
@@ -71,10 +85,10 @@ public static class FrustumCulling
         float far = volume.Position.Z - quarterExtents.Z;
         float near = volume.Position.Z + quarterExtents.Z;
 
-        var quadrant1 = new Volume(new(left, 0, far), quarterExtents);
-        var quadrant2 = new Volume(new(right, 0, far), quarterExtents);
-        var quadrant3 = new Volume(new(left, 0, near), quarterExtents);
-        var quadrant4 = new Volume(new(right, 0, near), quarterExtents);
+        var quadrant1 = new Volume_AABB(new(left, 0, far), quarterExtents);
+        var quadrant2 = new Volume_AABB(new(right, 0, far), quarterExtents);
+        var quadrant3 = new Volume_AABB(new(left, 0, near), quarterExtents);
+        var quadrant4 = new Volume_AABB(new(right, 0, near), quarterExtents);
 
         node.children[0] = ConstructForTerrain(worldSpawn, quadrant1, depth - 1);
         node.children[1] = ConstructForTerrain(worldSpawn, quadrant2, depth - 1);
@@ -91,23 +105,25 @@ public static class FrustumCulling
 public class QuadTreeNode
 {
 
-    public readonly Volume volume;
+    public readonly Volume_AABB volume;
     public readonly QuadTreeNode[] children = new QuadTreeNode[4];
     public readonly Renderer[]? renderers = null;
+    public readonly Collider[]? colliders = null;
     public readonly bool isLeaf;
 
-    public QuadTreeNode(Volume volume)
+    public QuadTreeNode(Volume_AABB volume)
     {
         this.volume = volume;
         isLeaf = false;
         children = new QuadTreeNode[4];
     }
 
-    public QuadTreeNode(Volume volume, Renderer[] renderers)
+    public QuadTreeNode(Volume_AABB volume, Renderer[] renderers, Collider[] colliders)
     {
         this.volume = volume;
         isLeaf = true;
         this.renderers = renderers;
+        this.colliders = colliders;
     }
 
 }

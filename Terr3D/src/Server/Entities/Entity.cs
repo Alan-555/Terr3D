@@ -1,3 +1,4 @@
+using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
@@ -87,6 +88,17 @@ public abstract class Entity : IThinker, IUpdates
         };
         AddComponent(renderer);
         return renderer;
+    }
+
+    /// <summary>
+    /// Adds a new BoxCollider with the specified params
+    /// </summary>
+    /// <returns>Returns the instantiated and attached BoxCollider</returns>
+    public BoxCollider AddBoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false)
+    {
+        var collider = new BoxCollider(halfExtents, centerOffset, isStatic);
+        AddComponent(collider);
+        return collider;
     }
 
     void IThinker.OnTransformUpdate()

@@ -160,14 +160,13 @@ public class SceneRegistry
     }
 
     /// <summary>
-    /// Returns all components of a specific type
+    /// Returns all components that are assignable to the specified type T (supports abstract classes and interfaces)
     /// </summary>
-    public IEnumerable<T> GetComponents<T>() where T : Component
+    public IEnumerable<T> GetComponents<T>() where T : class
     {
-        if (_componentsByType.TryGetValue(typeof(T), out var list))
-        {
-            return list.Cast<T>();
-        }
-        return Enumerable.Empty<T>();
+        return _componentsByType
+            .Where(entry => typeof(T).IsAssignableFrom(entry.Key))
+            .SelectMany(entry => entry.Value)
+            .Cast<T>();
     }
 }

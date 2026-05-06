@@ -91,7 +91,7 @@ public class Physics : Component, IUpdates
         }
 
         //Move the body
-        Transform.Position += _velocity * dt;
+        MoveAndResolveCollisions(dt);
 
         //cache the ground height
         float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
@@ -113,6 +113,16 @@ public class Physics : Component, IUpdates
                 Math.Clamp(Transform.Position.Z, -worldExtents, worldExtents)
             );
         }
+    }
+
+
+    private void MoveAndResolveCollisions(float dt)
+    {
+        Transform.Position += _velocity * dt;
+        //TODO: finish
+        //var col = Entity.Onstage.Partitioner.QueryCollision(new(Transform.Position, new(0.5f, 1.7f, 0.5f)));
+
+
     }
 
     private void ApplyFriction(float dt, float steepness)

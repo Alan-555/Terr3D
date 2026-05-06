@@ -39,8 +39,6 @@ public class WorldSpawn : Entity
     public List<ModelEntity> ModelEntities => modelEntities;
     
 
-    FrustumCulling frustumCulling;
-
     public bool debugCulling = false;
 
     public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
@@ -58,11 +56,7 @@ public class WorldSpawn : Entity
         GenerateChunks();
         PopulateTerrain();
 
-        //Construct the quad tree
-        frustumCulling = new(this);
-        Diagnostics.Info("Generating culling data...");
-        frustumCulling.Construct();
-
+        
         //Add a sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
         Sun = new EmptyEntity(scene, "The sun");
@@ -98,15 +92,7 @@ public class WorldSpawn : Entity
     }
 
 
-    /// <summary>
-    /// Returns all visible static renderers
-    /// </summary>
-    public Renderer[] GetVisibleStaticRenderers()
-    {
-        var r = frustumCulling.GetVisibleStaticRenderers(debugCulling ? Onstage.SceneRegistry.PlayerCam : Onstage.SceneRegistry.CurrentCamera);
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Culling {r.Length}/{terrainEntities.Count + modelEntities.Count}({terrainEntities.Count} + {modelEntities.Count})", 3);
-        return r;
-    }
+    
 
     public override void OnUpdate(float dt)
     {

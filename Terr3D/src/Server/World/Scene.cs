@@ -12,6 +12,8 @@ public class Scene
 {
     public SceneRegistry SceneRegistry { get; private set; } = new();
 
+    public SpacePartitioner Partitioner { get; private set; }
+
     /// <summary>
     /// Keeps track of the current frame we render. This is used not to render an object twice. Overflowing is fine, yet it may cause an object not to render for one frame under VERY specific conditions. Very unlikely
     /// </summary>
@@ -24,9 +26,16 @@ public class Scene
     {
         Diagnostics.Info("Initialising world...");
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
+
+        //Prepare the space partitioner
+        Diagnostics.Info("Generating partitioning data...");
+        Partitioner = new(worldSpawn);
+
+        //Spawn canvas
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
 
+        //Spawn player
         Player player = new Player(this, "Player");
 
         SceneRegistry.CurrentCamera = player.playerCamera;
@@ -88,7 +97,7 @@ public class Scene
         List<Renderer> worldRenderers = [];
         
         //Static renderers
-        worldRenderers.AddRange(SceneRegistry.Worldspawn.GetVisibleStaticRenderers());
+        worldRenderers.AddRange(Partitioner.QueryFrustum(SceneRegistry.CurrentCamera));
         
         // Add visible dynamic renderers (simple frustum check)
         // For now, let's just add all enabled ones, or we can add a frustum check later TODO: finish

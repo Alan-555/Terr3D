@@ -96,6 +96,12 @@ public class Player : Entity
         if(!isPlayerFrozen || debugCull)
             Turn(dt);
 
+        var col = Onstage.Partitioner.QueryCollision(new(Transform.Position, new(1,1,1)));
+        if(col.Length > 0)
+        {
+            Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col.First()}", 5);
+        }
+
     }
 
     void ToggleFreeCam()

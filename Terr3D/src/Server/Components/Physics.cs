@@ -44,7 +44,7 @@ public class Physics : Component, IUpdates
     /// </summary>
     public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
 
-    public Volume_AABB CollisionHull = new(default, new(0.5f, 0.5f, 0.5f));
+    public AABB_Collider? Collider { get; set; }
 
     public Vector3 Velocity => _velocity;
     Vector3 _velocity = new();
@@ -80,9 +80,9 @@ public class Physics : Component, IUpdates
         {
             ApplyFriction(dt, steepness);
         }
-        
+
         //Is the ground too steep?
-        if(Vector3.CalculateAngle(Vector3.UnitY, normal) > SlopeLimit && IsGrounded)
+        if (Vector3.CalculateAngle(Vector3.UnitY, normal) > SlopeLimit && IsGrounded)
         {
             //push downhill
             float force = (1 - steepness) * 5;
@@ -120,12 +120,33 @@ public class Physics : Component, IUpdates
     private void MoveAndResolveCollisions(float dt)
     {
         Transform.Position += _velocity * dt;
-        //TODO: finish
-        var col = Entity.Onstage.Partitioner.QueryCollision(CollisionHull with {Position = Transform.Position}); //TODO: update Volume_AABB so it supports automatic transformation
-        if (col.Length > 0)
+        if (Collider == null) return;
+
+        var colliders = Entity.Onstage.Partitioner.QueryCollision(Collider.AABB);
+        foreach (var col in colliders)
         {
-            Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col.First()}", 5);
+            var currentHull = Collider.AABB;
+            var hit = col.Collide(currentHull);
+
+            if (hit.Depth > 0)
+            {
+                Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col}", 5);
+                Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"{hit.Normal} {hit.Depth}", 6);
+
+                const float epsilon = 0.001f;
+                Transform.Position += hit.Normal * (hit.Depth + epsilon);
+
+                float velocityAlongNormal = Vector3.Dot(_velocity, hit.Normal);
+
+                if (velocityAlongNormal < 0)
+                {
+                    _velocity -= hit.Normal * velocityAlongNormal;
+                }
+            }
         }
+
+
+
 
 
     }

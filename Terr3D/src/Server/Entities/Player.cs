@@ -61,8 +61,8 @@ public class Player : Entity
         //So player can move
         physics = AddComponent<Physics>();
         physics.Friction = 30;
-        physics.CollisionHull = new(default, new(0.25f, 1.8f/2f, 0.25f));
-        _ = new ColliderDebugEntity(scene, "Player collider debug", ()=>physics.CollisionHull with {Position = Transform.Position + new Vector3(0, 1.8f / 2f,0)});
+        physics.Collider = AddAABB_Collider(new(0.25f, 1.8f/2f, 0.25f), new(0,1.8f/2f,0));
+        _ = new DebugDrawWireframe(scene, "Player collider debug", physics.Collider);
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");

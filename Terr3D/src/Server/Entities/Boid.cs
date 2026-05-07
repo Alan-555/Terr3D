@@ -19,10 +19,10 @@ public class Boid : Entity
     float maxSpeed = 12;
     float minSpeed = 3;
 
-    float safeRadius = 3f;
+    float safeRadius = 5f;
     float sensoryRadius = 15f;
 
-    float separationStrength = 0.5f;
+    float separationStrength = 1f;
     float alignmentStrength = 0.01f;
     float cohesionStrength = 0.07f;
 

@@ -11,9 +11,7 @@ public class WireframeBoxRenderer : Renderer, IUpdates
 {
     public Vector3 Color = new(0, 1, 0);
     
-    private Func<Vector3>? _posGetter;
-    private Func<Quaternion>? _rotGetter;
-    private Func<Vector3>? _scaleGetter;
+    private ISupportsWireframe _wireframeShape;
 
     public WireframeBoxRenderer() : base(ResourceManager.Shaders.flatColor, ResourceManager.Meshes.cube)
     {
@@ -22,40 +20,29 @@ public class WireframeBoxRenderer : Renderer, IUpdates
         IsStatic = false; // Always dynamic as it tracks something
     }
 
-    /// <summary>
-    /// Set the renderer to track a rotated BoxCollider
-    /// </summary>
-    public void SetTarget(BoxCollider target)
+    public void SetTarget(ISupportsWireframe target)
     {
-        _posGetter = () => target.Center;
-        _rotGetter = () => target.Transform.Rotation;
-        _scaleGetter = () => target.HalfExtents * 2f;
-    }
-
-    /// <summary>
-    /// Set the renderer to track an Axis-Aligned Bounding Box
-    /// </summary>
-    public void SetTarget(Func<Volume_AABB> aabbGetter)
-    {
-        _posGetter = () => aabbGetter().Position;
-        _rotGetter = () => Quaternion.Identity;
-        _scaleGetter = () => aabbGetter().HalfExtents * 2f;
+        _wireframeShape = target;
     }
 
     public void OnUpdate(float dt)
     {
-        if (_posGetter == null || _rotGetter == null || _scaleGetter == null) 
-            return;
-
-        // Sync with target via delegates
-        Transform.Position = _posGetter();
-        Transform.Rotation = _rotGetter();
-        Transform.Scale = _scaleGetter();
-
         // Set color
         if (material is FlatColorMaterial flatColor)
         {
             flatColor.color = Color;
         }
+
+        Transform.Position = _wireframeShape.GetPos();
+        Transform.Rotation = _wireframeShape.GetRot();
+        Transform.Scale = _wireframeShape.GetScale();
     }
+}
+
+
+public interface ISupportsWireframe
+{
+    public Vector3 GetPos();
+    public Quaternion GetRot();
+    public Vector3 GetScale();
 }

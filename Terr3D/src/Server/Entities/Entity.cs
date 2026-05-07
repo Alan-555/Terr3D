@@ -101,6 +101,13 @@ public abstract class Entity : IThinker, IUpdates
         return collider;
     }
 
+    public AABB_Collider AddAABB_Collider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false)
+    {
+        var collider = new AABB_Collider(halfExtents, centerOffset, isStatic);
+        AddComponent(collider);
+        return collider;
+    }
+
     void IThinker.OnTransformUpdate()
     {
         foreach (var component in components)

@@ -4,45 +4,10 @@ using Terr3D.Server.Shared;
 namespace Terr3D.Server.Components;
 
 
-public abstract class Collider(bool isStatic = false) : Component
-{
-
-    /// <summary>
-    /// Whether this collider is static and managed by the Quadtree.
-    /// </summary>
-    public bool IsStatic { get; set; } = isStatic;
-
-    /// <summary>
-    /// Checks if this collider intersects with another BoxCollider.
-    /// </summary>
-    public abstract bool Intersects(BoxCollider other);
-
-    /// <summary>
-    /// Checks if this collider intersects with an axis-aligned bounding box.
-    /// </summary>
-    public abstract bool Intersects(Volume_AABB aabb);
-
-
-    /// <summary>
-    /// Checks if this collider intersects with an axis-aligned bounding box, ignoring the y component.
-    /// </summary>
-    public abstract bool IntersectsInfHeight(Volume_AABB aabb);
-
-    /// <summary>
-    /// Returns the non-rotated AABB that encompasses this rotated box.
-    /// </summary>
-    public abstract Volume_AABB GetAABB();
-
-    /// <summary>
-    /// Checks collision against an AABB and returns normal and depth for physics resolution.
-    /// </summary>
-    public abstract CollisionData Collide(Volume_AABB aabb);
-}
-
 /// <summary>
 /// A rotated box collider (OBB) that supports collision detection using the Separating Axis Theorem
 /// </summary>
-public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false) : Collider(isStatic)
+public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false) : Collider(isStatic), ISupportsWireframe
 {
     public Vector3 HalfExtents = halfExtents;
     public Vector3 CenterOffset = centerOffset;
@@ -221,5 +186,20 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
         float d = MathF.Abs(Vector3.Dot(distance, axis));
 
         return d > rA + rB;
+    }
+
+    public Vector3 GetPos()
+    {
+        return Transform.Position + CenterOffset;
+    }
+
+    public Quaternion GetRot()
+    {
+        return Transform.Rotation;
+    }
+
+    public Vector3 GetScale()
+    {
+        return HalfExtents * 2;
     }
 }

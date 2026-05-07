@@ -110,7 +110,9 @@ public class DebugConsole
     {
         var box = new Entities.DebugEntity(scene, "box"+EngineWindow.Time, Client.Resources.ResourceManager.Meshes.cube, false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
-        box.AddComponent<Components.Physics>();
+        var p = box.AddComponent<Components.Physics>();
+        p.Collider = box.AddAABB_Collider(new(1,1,1), default);
+        new Entities.DebugDrawWireframe(scene, "box wire", p.Collider);
     }
 
     [ConsoleCommand("boids","Spawns the desired amount of boids in the desired radius")]

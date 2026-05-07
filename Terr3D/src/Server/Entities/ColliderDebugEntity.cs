@@ -8,20 +8,14 @@ namespace Terr3D.Server.Entities;
 /// <summary>
 /// An entity that visualises a spatial volume (BoxCollider or Volume_AABB) using a wireframe renderer.
 /// </summary>
-public class ColliderDebugEntity : Entity
+public class DebugDrawWireframe : Entity
 {
     private WireframeBoxRenderer _wireframe;
 
-    public ColliderDebugEntity(Scene scene, string name, BoxCollider target) : base(scene, name)
+    public DebugDrawWireframe(Scene scene, string name, ISupportsWireframe target) : base(scene, name)
     {
         _wireframe = AddComponent<WireframeBoxRenderer>();
         _wireframe.SetTarget(target);
-    }
-
-    public ColliderDebugEntity(Scene scene, string name, Func<Volume_AABB> aabbGetter) : base(scene, name)
-    {
-        _wireframe = AddComponent<WireframeBoxRenderer>();
-        _wireframe.SetTarget(aabbGetter);
     }
 
     public void SetColor(Vector3 color)

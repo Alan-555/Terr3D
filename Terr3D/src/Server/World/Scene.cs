@@ -233,4 +233,16 @@ public class Scene
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
         }
     }
+
+
+    public void DestroyScene()
+    {
+        Entity[] tempE = new Entity[SceneRegistry.Entities.Count];
+        SceneRegistry.Entities.CopyTo(tempE);
+        foreach(var ent in tempE)
+        {
+            ent.Destroy();
+        }
+
+    }
 }

@@ -9,7 +9,7 @@ namespace Terr3D.Server.World;
 
 public static class FrustumCulling
 {
-    static Vector3 _chunkHalfExtents;
+    static Vector3 _chunkHalfExtents; //TODO: investigate static's impacting on other scenes
 
     public static QuadTreeNode ConstructForTerrain(WorldSpawn worldSpawn)
     {

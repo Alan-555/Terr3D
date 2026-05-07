@@ -252,6 +252,14 @@ public class DebugConsole
         }
         return str;
     }
+
+    [ConsoleCommand(["sceneNew"], "Creates a new scene")]
+    public string SceneNew()
+    {
+        scene.DestroyScene();
+        Program.DebugNewScene();
+        return "";
+    }
 }
 
 

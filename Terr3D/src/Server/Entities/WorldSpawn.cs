@@ -66,8 +66,8 @@ public class WorldSpawn : Entity
 
         scene.SceneRegistry.SetWorldSpawn(this);
 
-        boidManager = new(scene, "BoidManagerSingleton");
-        boidManager.SpawnBoids(32, 5);
+        /*boidManager = new(scene, "BoidManagerSingleton");
+        boidManager.SpawnBoids(32, 5);*/
     }
     void GenerateChunks()
     {

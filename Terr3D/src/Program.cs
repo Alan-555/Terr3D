@@ -7,11 +7,9 @@ class Program
 {
     static void Main()
     {
-        //first prepare our scene
-        var scene = new Scene();
         Diagnostics.Info("Initialising client...");
         //init the client window
-        InitClient(()=>InitRest(scene));
+        InitClient(()=>InitRest());
     }
 
     static void InitClient(Action OnGpuReady)
@@ -20,13 +18,20 @@ class Program
         screen.Run();
     }
 
-    static void InitRest(Scene scene)
+    static void InitRest()
     {
+        Scene scene = new();
+
         //once client and GL context is ready, we initialise the rest
         scene.InitWorld();
         scene.InitDebugScene();
 
         EngineWindow.Instance.ChangeScene(scene);
         Diagnostics.Info("Loading done.");
+    }
+
+    public static void DebugNewScene()
+    {
+        InitRest();
     }
 }

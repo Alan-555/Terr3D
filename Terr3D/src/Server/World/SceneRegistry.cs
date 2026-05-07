@@ -57,13 +57,11 @@ public class SceneRegistry
     public void SetWorldSpawn(WorldSpawn worldspawn)
     {
         Worldspawn = worldspawn;
-        RegisterEntity(worldspawn);
     }
 
     public void SetCanvas(Canvas canvas)
     {
         Canvas = canvas;
-        RegisterEntity(canvas);
     }
 
     public void RegisterEntity(Entity entity)

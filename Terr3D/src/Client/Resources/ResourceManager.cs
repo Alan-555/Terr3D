@@ -105,7 +105,7 @@ public static class ResourceManager
 
     private static class MeshLoader
     {
-        const string modelPath = rootPath + "models/";
+        const string modelPath = rootPath + "meshes/";
         /// <summary>
         /// Loads a mesh from a .obj file
         /// </summary>

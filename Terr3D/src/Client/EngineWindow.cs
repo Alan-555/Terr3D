@@ -6,6 +6,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
 using Terr3D.Server.World;
+using Terr3D.Utils;
 
 namespace Terr3D.Client;
 
@@ -88,6 +89,8 @@ public class EngineWindow : GameWindow
     {
         base.OnRenderFrame(e);
 
+        Profiler.Start(ProfilerPhase.FRAME_PREPARE);
+
         //Clear buffers
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
@@ -95,6 +98,8 @@ public class EngineWindow : GameWindow
         BoundScene?.RenderScene();
 
         SwapBuffers();
+
+        Profiler.EndAll();
     }
 
     bool _isPaused = false;
@@ -102,6 +107,9 @@ public class EngineWindow : GameWindow
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
         base.OnUpdateFrame(args);
+        Profiler.Start(ProfilerPhase.ROOT);
+        Profiler.Start(ProfilerPhase.SCENE_UPDATE);
+
         float dt = MathF.Min((float)args.Time, 1); //cap the time to avoid overshooting. At that point. the game is maxing at 1 FPS anyway...
 
         //calculate the framerate

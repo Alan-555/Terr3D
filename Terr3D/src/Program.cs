@@ -5,8 +5,13 @@ using Terr3D.Utils;
 namespace Terr3D;
 class Program
 {
-    static void Main()
+    public static bool DEBUG_FLAG { get; private set; }
+    static void Main(string[] args)
     {
+        if (args.Contains("--debug") || true)
+        {
+            DEBUG_FLAG = true;
+        }
         Diagnostics.Info("Initialising client...");
         //init the client window
         InitClient(()=>InitRest());
@@ -14,6 +19,8 @@ class Program
 
     static void InitClient(Action OnGpuReady)
     {
+        if(DEBUG_FLAG)
+            Profiler.Initialise();
         var screen = Client.EngineWindow.ConstructScreen(OnGpuReady);
         screen.Run();
     }

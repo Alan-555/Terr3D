@@ -96,9 +96,13 @@ public class Scene
 
         var cam = Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera;
         
+        Profiler.Start(ProfilerPhase.FRAME_RESOLVE_STATIC);
+
         //Static renderers
         worldRenderers.AddRange(Partitioner.QueryFrustum(cam));
         
+        Profiler.Start(ProfilerPhase.FRAME_RESOLVE_DYNAMIC);
+
         // Add visible dynamic renderers (simple frustum check)
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
@@ -108,6 +112,9 @@ public class Scene
                 worldRenderers.Add(r);
             }
         }
+
+        Profiler.Start(ProfilerPhase.FRAME_RENDER);
+        Profiler.Start(ProfilerPhase.FRAME_RENDER_GEOMETRY);
 
         //group renderers by their shader
         var groupedByShader = worldRenderers.GroupBy(r => r.ShaderProgram._resHandle);
@@ -120,6 +127,8 @@ public class Scene
                 RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
             }
         }
+
+        Profiler.Start(ProfilerPhase.FRAME_RENDER_UI);
 
         //render UI pass
         ResourceManager.Shaders.font.Use();

@@ -18,7 +18,7 @@ public class Player : Entity
     public Camera playerCamera;
     public FreeCamera freeCamera;
     public Physics physics;
-    public Renderer renderer;
+    public Renderer worldModelMesh;
 
     float mouseSensitivity = 10;
 
@@ -33,7 +33,7 @@ public class Player : Entity
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         //Spawn the camera pivot
-        EmptyEntity cameraPivot = new(scene, "Player neck", false);
+        EmptyEntity cameraPivot = new(scene, "PlrNeck", false);
         cameraPivot.Transform.SetParent(Transform);
         cameraPivot.Transform.LocalPosition = new(0, 1.8f, 0);
 
@@ -42,13 +42,13 @@ public class Player : Entity
         Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
-        EmptyEntity playerMesh = new(scene, "Player World model", false);
+        EmptyEntity playerMesh = new(scene, "PlrWorldModel", false);
         playerMesh.Transform.SetParent(Transform);
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
-        renderer = playerMesh.AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.bambang);
-        renderer.material = new ShadedMaterial()
+        worldModelMesh = playerMesh.AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.bambang);
+        worldModelMesh.material = new ShadedMaterial()
         {
           diffuse = (1,1,1),
           specular = (0.7f,0,0.8f),
@@ -56,16 +56,16 @@ public class Player : Entity
 
 
         };
-        renderer.SetEnabled(false);
+        worldModelMesh.SetEnabled(false);
 
         //So player can move
         physics = AddComponent<Physics>();
         physics.Friction = 30;
         physics.Collider = AddAABB_Collider(new(0.25f, 1.8f/2f, 0.25f), new(0,1.8f/2f,0));
-        _ = new DebugDrawWireframe(scene, "Player collider debug", physics.Collider, false);
+        _ = new DebugDrawWireframe(scene, "PlrCollider", physics.Collider, false);
 
         //Free cam feature
-        freeCamera = new FreeCamera(scene, "Free cam");
+        freeCamera = new FreeCamera(scene, "FreeCam");
         freeCamera.SetEnabled(false);
 
 
@@ -91,6 +91,12 @@ public class Player : Entity
             EngineWindow.Instance.CursorState =  CursorState.Grabbed;
         }
 
+        if(physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f,0.01f,0.01f))))
+            worldModelMesh.SetEnabled(false);
+        else
+            worldModelMesh.SetEnabled(true);
+
+
         //Other controls
         if (!isPlayerFrozen)
         {
@@ -110,7 +116,6 @@ public class Player : Entity
         Onstage.SceneRegistry.CurrentCamera = newCam;
         if (toEnableFreeCam)
         {
-            renderer.SetEnabled(true);
             playerCamera.SetEnabled(false);
             freeCamera.SetEnabled(true);
             isPlayerFrozen = true;
@@ -127,7 +132,6 @@ public class Player : Entity
                 Transform.Position = freeCamera.Transform.Position;
             }
             playerCamera.SetEnabled(true);
-            renderer.SetEnabled(false);
             freeCamera.SetEnabled(false);
             isPlayerFrozen = false;
         }

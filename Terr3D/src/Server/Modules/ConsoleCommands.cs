@@ -65,6 +65,11 @@ public class DebugConsole
 
         for (int i = 0; i < parameters.Length; i++)
         {
+            if(parameters[i].IsOptional && args.Length <= i)
+            {
+                result.Add(parameters[i].DefaultValue!);
+                continue;
+            }
             if (parameters[i].ParameterType == typeof(object[]))
             {
                 //args
@@ -136,13 +141,13 @@ public class DebugConsole
     }
     
 
-    [ConsoleCommand("ent_dump", "Dumps all entities")]
-    public string SceneEntDump()
+    [ConsoleCommand("ent_dump", "Dumps all dynamic/static entities")]
+    public string SceneEntDump(bool reqStatic = false)
     {
         string ret = "";
         foreach (var entity in scene.SceneRegistry.Entities)
         {
-            if(entity.IsStatic) continue;
+            if(reqStatic && !entity.IsStatic || !reqStatic && entity.IsStatic) continue;
             ret += entity.ToString() + "\n";
         }
 

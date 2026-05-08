@@ -56,7 +56,7 @@ public class Canvas : Entity
 
     public void RenderLabel(string text, int order)
     {
-        
+
         FontRenderer.RenderLabel(text, order);
     }
 
@@ -87,6 +87,14 @@ public class Canvas : Entity
         }
 
         if (!ConsoleActive) return;
+
+        if(e.Key == Keys.Tab)
+        {
+            var i = ConsoleText.LastIndexOf('\n');
+            if(i==-1) return;
+            ConsoleText = ConsoleText.Substring(ConsoleText.IndexOf('\n')+1);
+            return;
+        }
 
         ResetConsoleStateIfOutputShowing();
 

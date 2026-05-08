@@ -61,7 +61,7 @@ public class WorldSpawn : Entity
         
         //Add a sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad, RendererClass.RENDERER_PERSISTENT);
-        Sun = new EmptyEntity(scene, "The sun", false);
+        Sun = new EmptyEntity(scene, "Sun", false);
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
@@ -82,7 +82,7 @@ public class WorldSpawn : Entity
         //spawn a terrain entity for each chunk
         foreach (var (mesh, pos, heightData) in chunks)
         {
-            var ent = new TerrainEntity(Onstage, "Terrain Chunk", heightData);
+            var ent = new TerrainEntity(Onstage, $"TerrainChunk{pos}", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
             var r = ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, RendererClass.RENDERER_STATIC);
             r.material = mat;

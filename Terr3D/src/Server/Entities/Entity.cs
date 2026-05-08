@@ -80,12 +80,9 @@ public abstract class Entity : IThinker, IUpdates
     /// <param name="mesh">The mesh to render</param>
     /// <param name="isStatic">Whether it is a static renderer subject to culling</param>
     /// <returns>Returns the instantiated and attached renderer</returns>
-    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, bool isStatic = false)
+    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, RendererClass rendererClass = RendererClass.RENDERER_DYNAMIC)
     {
-        var renderer = new Renderer(shader, mesh)
-        {
-            IsStatic = isStatic
-        };
+        var renderer = new Renderer(shader, mesh, rendererClass);
         AddComponent(renderer);
         return renderer;
     }

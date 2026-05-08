@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using OpenTK.Mathematics;
+using Terr3D.Server.Components;
 
 namespace Terr3D.Server.Shared;
 
@@ -61,4 +63,75 @@ public struct Volume_AABB
     }
 
     public override string ToString() => $"{Position}±{HalfExtents}";
+
+
+    /// <summary>
+    /// Determines whether a volume is a) fully in camera's frustum, b) partially or c) not at all
+    /// </summary>
+    /// <param name="camera">The camera</param>
+    /// <param name="volume">The volume to test visibility for</param>
+    /// <returns>The classification</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Visibility ClassifyVisibilityForFrustum(Camera camera, Volume_AABB volume)
+    {
+        Matrix4 vp = camera.ViewMatrix * camera.ProjectionMatrix;
+
+        //Gribb-Hartmann method
+        Vector4[] planes = new Vector4[6];
+
+        //Left
+        planes[0] = new Vector4(vp.M14 + vp.M11, vp.M24 + vp.M21, vp.M34 + vp.M31, vp.M44 + vp.M41).Normalized();
+        //Right
+        planes[1] = new Vector4(vp.M14 - vp.M11, vp.M24 - vp.M21, vp.M34 - vp.M31, vp.M44 - vp.M41).Normalized();
+        //Bottom
+        planes[2] = new Vector4(vp.M14 + vp.M12, vp.M24 + vp.M22, vp.M34 + vp.M32, vp.M44 + vp.M42).Normalized();
+        //Top
+        planes[3] = new Vector4(vp.M14 - vp.M12, vp.M24 - vp.M22, vp.M34 - vp.M32, vp.M44 - vp.M42).Normalized();
+        //Near
+        planes[4] = new Vector4(vp.M14 + vp.M13, vp.M24 + vp.M23, vp.M34 + vp.M33, vp.M44 + vp.M43).Normalized();
+        //Far
+        planes[5] = new Vector4(vp.M14 - vp.M13, vp.M24 - vp.M23, vp.M34 - vp.M33, vp.M44 - vp.M43).Normalized();
+
+
+        //Assume full visibility
+        Visibility result = Visibility.FULL;
+        Vector3 min = volume.MinPoint;
+        Vector3 max = volume.MaxPoint;
+
+        //Check all planes
+        for (int i = 0; i < 6; i++)
+        {
+            Vector4 plane = planes[i];
+            Vector3 normal = plane.Xyz;
+
+            Vector3 maxPoint;
+            maxPoint.X = normal.X >= 0 ? max.X : min.X;
+            maxPoint.Y = normal.Y >= 0 ? max.Y : min.Y;
+            maxPoint.Z = normal.Z >= 0 ? max.Z : min.Z;
+
+            Vector3 minPoint;
+            minPoint.X = normal.X >= 0 ? min.X : max.X;
+            minPoint.Y = normal.Y >= 0 ? min.Y : max.Y;
+            minPoint.Z = normal.Z >= 0 ? min.Z : max.Z;
+
+            if (Vector3.Dot(normal, maxPoint) + plane.W < 0)
+            {
+                return Visibility.NONE;
+            }
+
+            if (Vector3.Dot(normal, minPoint) + plane.W < 0)
+            {
+                result = Visibility.PARTIAL;
+            }
+        }
+
+        return result;
+    }
+}
+
+public enum Visibility
+{
+    FULL,
+    PARTIAL,
+    NONE
 }

@@ -9,21 +9,13 @@ namespace Terr3D.Server.Components;
 /// </summary>
 /// <param name="shader"></param>
 /// <param name="mesh"></param>
-public class Renderer(ShaderProgram shader, Mesh mesh) : Component
+public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererClass = RendererClass.RENDERER_DYNAMIC) : Component
 {
     public ShaderProgram ShaderProgram { get; set; } = shader;
     public Mesh mesh = mesh;
     public int TriangleCount => mesh.triangles.Length;
 
-    /// <summary>
-    /// Whether this renderer is static and managed by the Quadtree.
-    /// </summary>
-    public bool IsStatic { get; set; } = false;
-
-    /// <summary>
-    /// Whether this renderer belongs to the UI overlay pass.
-    /// </summary>
-    public bool IsUI { get; set; } = false;
+    public readonly RendererClass rendererClass = rendererClass;
 
     /// <summary>
     /// The material applied to this renderer
@@ -34,6 +26,7 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
     /// The static bounding box of this entity. Requires to be calculated prior!
     /// </summary>
     public Volume_AABB staticBoundingBox;
+
 
     /// <summary>
     /// What frame this entity was rendered on? Used to ensure that each renderer is drawn exactly once each frame
@@ -89,6 +82,32 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
         staticBoundingBox = Volume_AABB.FromTwoPoints(worldMin, worldMax);
     }
 
+    public Volume_AABB DynamicAABB
+    {
+        get
+        {
+            var localCenter = mesh.center;
+            var localExtents = mesh.halfExtents;
+            var matrix = Transform.GlobalMatrix;
+
+            //transform the world center
+            Vector3 worldCenter = (new Vector4(localCenter, 1.0f) * matrix).Xyz;
+
+            //Transform the extends using the transformation matrix
+            Vector3 worldExtents = new(
+                Math.Abs(matrix.M11) * localExtents.X + Math.Abs(matrix.M21) * localExtents.Y + Math.Abs(matrix.M31) * localExtents.Z,
+                Math.Abs(matrix.M12) * localExtents.X + Math.Abs(matrix.M22) * localExtents.Y + Math.Abs(matrix.M32) * localExtents.Z,
+                Math.Abs(matrix.M13) * localExtents.X + Math.Abs(matrix.M23) * localExtents.Y + Math.Abs(matrix.M33) * localExtents.Z
+            );
+
+            //Reconstruct the world min and max and return
+            Vector3 worldMin = worldCenter - worldExtents;
+            Vector3 worldMax = worldCenter + worldExtents;
+
+            return Volume_AABB.FromTwoPoints(worldMin, worldMax);
+        }
+    }
+
     /// <summary>
     /// Applies a fresh paint to this object
     /// </summary>
@@ -98,4 +117,13 @@ public class Renderer(ShaderProgram shader, Mesh mesh) : Component
 
         material.SetUniforms(ShaderProgram);
     }
+}
+
+
+public enum RendererClass
+{
+    RENDERER_DYNAMIC,
+    RENDERER_STATIC,
+    RENDERER_UI,
+    RENDERER_PERSISTENT
 }

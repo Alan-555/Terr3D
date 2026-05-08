@@ -121,17 +121,20 @@ public class SceneRegistry
         // Handle Renderers
         if (component is Renderer renderer)
         {
-            if (renderer.IsUI)
+            switch (renderer.rendererClass)
             {
-                UIRenderers.Add(renderer);
-            }
-            else if (renderer.IsStatic)
-            {
-                StaticRenderers.Add(renderer);
-            }
-            else
-            {
-                DynamicRenderers.Add(renderer);
+                case RendererClass.RENDERER_DYNAMIC:
+                    DynamicRenderers.Add(renderer);
+                    break;
+                case RendererClass.RENDERER_STATIC:
+                    StaticRenderers.Add(renderer);
+                    break;
+                case RendererClass.RENDERER_UI:
+                    StaticRenderers.Add(renderer);
+                    break;
+                case RendererClass.RENDERER_PERSISTENT:
+                    DynamicRenderers.Add(renderer);
+                    break;
             }
         }
     }

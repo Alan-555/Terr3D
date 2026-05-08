@@ -93,6 +93,11 @@ public class WorldGenerator
                         var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
                         new DebugDrawWireframe(worldSpawn.Onstage, "t", test);
                     }
+                    else if(pixel == WorldObjects.Tree)
+                    {
+                        var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
+                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test);
+                    }
                 }
             }
         });

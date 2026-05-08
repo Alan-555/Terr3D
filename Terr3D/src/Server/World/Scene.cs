@@ -4,6 +4,7 @@ using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
+using Terr3D.Server.Shared;
 using Terr3D.Utils;
 
 namespace Terr3D.Server.World;
@@ -92,16 +93,18 @@ public class Scene
 
         //Gather all visible renderers
         List<Renderer> worldRenderers = [];
+
+        var cam = Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera;
         
         //Static renderers
-        worldRenderers.AddRange(Partitioner.QueryFrustum(Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera));
+        worldRenderers.AddRange(Partitioner.QueryFrustum(cam));
         
         // Add visible dynamic renderers (simple frustum check)
-        // For now, let's just add all enabled ones, or we can add a frustum check later TODO: finish
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
             if (r.IsEnabled && !r.IsDestroyed)
             {
+                if(r.rendererClass != RendererClass.RENDERER_PERSISTENT && Volume_AABB.ClassifyVisibilityForFrustum(cam, r.DynamicAABB) == Visibility.NONE) continue;
                 worldRenderers.Add(r);
             }
         }

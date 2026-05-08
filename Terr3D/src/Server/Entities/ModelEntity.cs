@@ -12,7 +12,7 @@ public class ModelEntity : Entity
     public Renderer Renderer {get; private set;}
     public ModelEntity(Scene scene, string name, ShaderProgram shader, Mesh mesh, bool isStatic = false) : base(scene, name)
     {
-        Renderer = AddRenderer(shader, mesh, isStatic);
+        Renderer = AddRenderer(shader, mesh, isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC);
     }
 
     public void ComputeStaticBB()

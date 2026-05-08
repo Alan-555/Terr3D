@@ -16,8 +16,6 @@ public class WireframeBoxRenderer : Renderer, IUpdates
     public WireframeBoxRenderer() : base(ResourceManager.Shaders.flatColor, ResourceManager.Meshes.cube)
     {
         material = new FlatColorMaterial();
-        IsUI = false;
-        IsStatic = false; // Always dynamic as it tracks something
     }
 
     public void SetTarget(ISupportsWireframe target)

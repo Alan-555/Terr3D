@@ -60,14 +60,14 @@ public class WorldSpawn : Entity
 
         
         //Add a sky quad
-        AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad);
+        AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad, RendererClass.RENDERER_PERSISTENT);
         Sun = new EmptyEntity(scene, "The sun");
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
 
-        /*boidManager = new(scene, "BoidManagerSingleton");
-        boidManager.SpawnBoids(32, 5);*/
+        boidManager = new(scene, "BoidManagerSingleton");
+        boidManager.SpawnBoids(32, 5);
     }
     void GenerateChunks()
     {
@@ -84,7 +84,7 @@ public class WorldSpawn : Entity
         {
             var ent = new TerrainEntity(Onstage, "Terrain Chunk", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            var r = ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, true);
+            var r = ent.AddRenderer(ResourceManager.Shaders.shaded, mesh, RendererClass.RENDERER_STATIC);
             r.material = mat;
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);

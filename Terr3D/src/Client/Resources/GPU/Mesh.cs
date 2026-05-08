@@ -16,7 +16,7 @@ public class Mesh
     public IBO IBO;
     public VAO VAO;
 
-    public Vector3 minPoint, maxPoint;
+    public Vector3 minPoint, maxPoint, center, halfExtents;
 
     public Mesh(Vertex[] data, Triangle[] tridata)
     {
@@ -41,6 +41,10 @@ public class Mesh
             if (pos.Z > maxPoint.Z)
                 maxPoint.Z = pos.Z;
         }
+
+
+        center = (maxPoint + minPoint) * 0.5f;
+        halfExtents = (maxPoint - minPoint) * 0.5f;
 
         VBO = new(vertices);
         IBO = new(triangles);

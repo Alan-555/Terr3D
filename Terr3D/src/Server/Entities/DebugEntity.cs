@@ -13,7 +13,7 @@ public class DebugEntity : Entity
     Renderer renderer;
     bool doRotate = true;
 
-    public DebugEntity(Scene scene, string name, Mesh mesh, bool doRotate = true) : base(scene, name)
+    public DebugEntity(Scene scene, string name, Mesh mesh, bool doRotate = true) : base(scene, name, false)
     {
         this.doRotate = doRotate;
 

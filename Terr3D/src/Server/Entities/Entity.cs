@@ -24,9 +24,14 @@ public abstract class Entity : IThinker, IUpdates
     public Transform Transform { get; private init; }
 
     /// <summary>
-    /// Weather this entity has been destroyed
+    /// Whether this entity has been destroyed
     /// </summary>
     public bool IsDestroyed { get; private set; }
+
+    /// <summary>
+    /// Whether this entity is static
+    /// </summary>
+    public bool IsStatic {get; private set; }
 
     /// <summary>
     /// List of all attached components
@@ -44,8 +49,9 @@ public abstract class Entity : IThinker, IUpdates
     bool isEnabled = true;
 
 
-    public Entity(Scene scene, string name)
+    public Entity(Scene scene, string name, bool isStatic)
     {
+        IsStatic = isStatic;
         Name = name;
         Onstage = scene;
         Transform = AddComponent<Transform>();
@@ -107,8 +113,11 @@ public abstract class Entity : IThinker, IUpdates
 
     void IThinker.OnTransformUpdate()
     {
+        if(IsStatic) return;
         foreach (var component in components)
             component.Thinker.OnTransformUpdate();
+        foreach(var child in children)
+            child.Entity.Thinker.OnTransformUpdate();
     }
 
     public void SetEnabled(bool state)

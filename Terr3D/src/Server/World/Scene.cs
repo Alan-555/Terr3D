@@ -26,7 +26,7 @@ public class Scene
     public void InitWorld()
     {
         Diagnostics.Info("Initialising world...");
-        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
+        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.png");
 
         //Prepare the space partitioner
         Diagnostics.Info("Generating partitioning data...");
@@ -49,7 +49,7 @@ public class Scene
         Diagnostics.Info("Spawning debug entities...");
 
 
-        DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
+        /*DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
         dragon.Transform.Position = new Vector3(0, 0, -1);
         //dragon.AddComponent<Physics>();
 
@@ -58,13 +58,12 @@ public class Scene
         tea.Transform.Rotation = Quaternion.FromEulerAngles(0, -90, 0);
         tea.Transform.SetParent(dragon.Transform);
 
-        return;
         for (int i = 0; i < 100; i++)
         {
             DebugEntity bb = new(this, "Bambang", ResourceManager.Meshes.bambang);
             bb.Transform.Position = new Vector3(Random.Shared.Next(0, 16), 100, Random.Shared.Next(0, 16));
             bb.AddComponent<Physics>();
-        }
+        }*/
     }
 
     /// <summary>

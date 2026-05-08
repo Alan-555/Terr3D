@@ -1,6 +1,7 @@
 using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Shared;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
 
@@ -82,10 +83,13 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
         staticBoundingBox = Volume_AABB.FromTwoPoints(worldMin, worldMax);
     }
 
+    private Volume_AABB? _cachedDynamicAABB = null;
+
     public Volume_AABB DynamicAABB
     {
         get
         {
+            if(_cachedDynamicAABB != null) return _cachedDynamicAABB.Value;
             var localCenter = mesh.center;
             var localExtents = mesh.halfExtents;
             var matrix = Transform.GlobalMatrix;
@@ -104,7 +108,7 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
             Vector3 worldMin = worldCenter - worldExtents;
             Vector3 worldMax = worldCenter + worldExtents;
 
-            return Volume_AABB.FromTwoPoints(worldMin, worldMax);
+            return (_cachedDynamicAABB = Volume_AABB.FromTwoPoints(worldMin, worldMax)).Value;
         }
     }
 
@@ -116,6 +120,12 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
         if (material == null) return;
 
         material.SetUniforms(ShaderProgram);
+    }
+
+    public override void OnTransformUpdate()
+    {
+        //invalidate
+        _cachedDynamicAABB = null;
     }
 }
 

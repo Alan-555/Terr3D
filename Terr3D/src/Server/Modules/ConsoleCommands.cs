@@ -108,11 +108,11 @@ public class DebugConsole
     [ConsoleCommand("phybox","Spawns a physics box")]
     public void DebugSpawnBox()
     {
-        var box = new Entities.DebugEntity(scene, "box"+EngineWindow.Time, Client.Resources.ResourceManager.Meshes.cube, false);
+        var box = new Entities.DebugEntity(scene, "box"+(int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes.cube, false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddAABB_Collider(new(1,1,1), default);
-        new Entities.DebugDrawWireframe(scene, "box wire", p.Collider);
+        (new Entities.DebugDrawWireframe(scene, "box wire", p.Collider, false)).Transform.SetParent(box.Transform);
     }
 
     [ConsoleCommand("boids","Spawns the desired amount of boids in the desired radius")]
@@ -142,10 +142,21 @@ public class DebugConsole
         string ret = "";
         foreach (var entity in scene.SceneRegistry.Entities)
         {
+            if(entity.IsStatic) continue;
             ret += entity.ToString() + "\n";
         }
 
         return ret;
+    }
+
+    [ConsoleCommand("ent_parent", "Sets the parent of an entity")]
+    public string EntParentTo(string child, string parent)
+    {
+        var otherEnt = GetEntity(parent) ?? throw new("Entity not found");
+        var targetEnt = GetEntity(child) ?? throw new("Entity not found");
+        targetEnt.Transform.SetParent(otherEnt.Transform);
+
+        return "";
     }
 
     [ConsoleCommand("classlist", "Dumps all Entity classes")]

@@ -14,7 +14,7 @@ public class BoidManager : Entity
     public List<Boid> Boids => _boids;
 
 
-    public BoidManager(Scene scene, string name) : base(scene, name)
+    public BoidManager(Scene scene, string name) : base(scene, name, true)
     {
 
     }

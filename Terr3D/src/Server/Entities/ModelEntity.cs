@@ -10,7 +10,7 @@ namespace Terr3D.Server.Entities;
 public class ModelEntity : Entity
 {
     public Renderer Renderer {get; private set;}
-    public ModelEntity(Scene scene, string name, ShaderProgram shader, Mesh mesh, bool isStatic = false) : base(scene, name)
+    public ModelEntity(Scene scene, string name, ShaderProgram shader, Mesh mesh, bool isStatic = false) : base(scene, name, isStatic)
     {
         Renderer = AddRenderer(shader, mesh, isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC);
     }

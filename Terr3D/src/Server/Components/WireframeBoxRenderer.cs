@@ -10,7 +10,7 @@ namespace Terr3D.Server.Components;
 public class WireframeBoxRenderer : Renderer, IUpdates
 {
     public Vector3 Color = new(0, 1, 0);
-    
+
     private ISupportsWireframe _wireframeShape;
 
     public WireframeBoxRenderer() : base(ResourceManager.Shaders.flatColor, ResourceManager.Meshes.cube)
@@ -21,6 +21,10 @@ public class WireframeBoxRenderer : Renderer, IUpdates
     public void SetTarget(ISupportsWireframe target)
     {
         _wireframeShape = target;
+
+        Transform.Position = _wireframeShape.GetPos();
+        Transform.Rotation = _wireframeShape.GetRot();
+        Transform.Scale = _wireframeShape.GetScale();
     }
 
     public void OnUpdate(float dt)
@@ -29,6 +33,21 @@ public class WireframeBoxRenderer : Renderer, IUpdates
         if (material is FlatColorMaterial flatColor)
         {
             flatColor.color = Color;
+        }
+
+        if (Entity.IsStatic) return;
+
+        if (_wireframeShape == null)
+        {
+            foreach (var c in Entity.components)
+            {
+                if (c is ISupportsWireframe w)
+                {
+                    SetTarget(w);
+                }
+            }
+            Destroy();
+            return;
         }
 
         Transform.Position = _wireframeShape.GetPos();

@@ -45,6 +45,12 @@ public class Transform() : Component
         set
         {
             //TODO: implement epsilon check
+            if (Math.Abs(_localRot.X - value.X) < 1e-10f &&
+                Math.Abs(_localRot.Y - value.Y) < 1e-10f &&
+                Math.Abs(_localRot.Z - value.Z) < 1e-10f &&
+                Math.Abs(_localRot.W - value.W) < 1e-10f)
+                return;
+
             _localRot = value;
             SetDirty();
         }

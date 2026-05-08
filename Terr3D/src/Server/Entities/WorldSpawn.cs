@@ -43,7 +43,7 @@ public class WorldSpawn : Entity
 
     public bool debugCulling = false;
 
-    public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name)
+    public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name, true)
     {
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
 
@@ -61,13 +61,13 @@ public class WorldSpawn : Entity
         
         //Add a sky quad
         AddRenderer(ResourceManager.Shaders.sky, ResourceManager.Meshes.skyQuad, RendererClass.RENDERER_PERSISTENT);
-        Sun = new EmptyEntity(scene, "The sun");
+        Sun = new EmptyEntity(scene, "The sun", false);
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
 
         boidManager = new(scene, "BoidManagerSingleton");
-        boidManager.SpawnBoids(32, 5);
+        //boidManager.SpawnBoids(32, 5);
     }
     void GenerateChunks()
     {

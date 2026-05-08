@@ -74,8 +74,9 @@ public class WorldGenerator
 
                     if (pixel == 0) continue;
 
-
-                    (Mesh mesh, Material material) = WorldObjects.GetObjectObjectFor(pixel);
+                    var tuple = WorldObjects.GetObjectObjectFor(pixel);
+                    if(tuple == null) continue;
+                    (Mesh mesh, Material material) = tuple.Value;
 
                     var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders.shaded, mesh, true);
                     modelEntity.Renderer.material = material;
@@ -91,12 +92,12 @@ public class WorldGenerator
                     if (pixel == WorldObjects.Rock)
                     {
                         var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
-                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test);
+                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
                     }
                     else if(pixel == WorldObjects.Tree)
                     {
                         var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
-                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test);
+                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
                     }
                 }
             }

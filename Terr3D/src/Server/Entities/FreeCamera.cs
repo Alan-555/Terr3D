@@ -19,7 +19,7 @@ public class FreeCamera : Entity
     float moveSpeed = 3;
     float sprintSpeedModifier = 10;
 
-    public FreeCamera(Scene scene, string name) : base(scene, name)
+    public FreeCamera(Scene scene, string name) : base(scene, name, false)
     {
         camera = AddComponent<Camera>();
     }

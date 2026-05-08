@@ -8,7 +8,7 @@ class Program
     public static bool DEBUG_FLAG { get; private set; }
     static void Main(string[] args)
     {
-        if (args.Contains("--debug") || true)
+        if (args.Contains("--debug"))
         {
             DEBUG_FLAG = true;
         }

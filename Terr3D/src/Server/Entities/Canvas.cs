@@ -39,7 +39,7 @@ public class Canvas : Entity
     private bool _isDisplayingOutput = false;
     private readonly DebugConsole _debugConsole;
 
-    public Canvas(Scene scene, string name) : base(scene, name)
+    public Canvas(Scene scene, string name) : base(scene, name, true)
     {
         FontRenderer = AddComponent<FontRenderer>();
         _debugConsole = new DebugConsole(scene);

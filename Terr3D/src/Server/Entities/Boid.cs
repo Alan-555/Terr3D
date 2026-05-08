@@ -28,7 +28,7 @@ public class Boid : Entity
 
     float turnFactor = 0.2f;
 
-    public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name)
+    public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
         renderer = AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.cube);

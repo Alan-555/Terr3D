@@ -30,10 +30,10 @@ public class Player : Entity
 
     public static bool debugCull = false;
 
-    public Player(Scene scene, string name) : base(scene, name)
+    public Player(Scene scene, string name) : base(scene, name, false)
     {
         //Spawn the camera pivot
-        EmptyEntity cameraPivot = new(scene, "Player neck");
+        EmptyEntity cameraPivot = new(scene, "Player neck", false);
         cameraPivot.Transform.SetParent(Transform);
         cameraPivot.Transform.LocalPosition = new(0, 1.8f, 0);
 
@@ -42,7 +42,7 @@ public class Player : Entity
         Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
-        EmptyEntity playerMesh = new(scene, "Player World model");
+        EmptyEntity playerMesh = new(scene, "Player World model", false);
         playerMesh.Transform.SetParent(Transform);
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
@@ -62,7 +62,7 @@ public class Player : Entity
         physics = AddComponent<Physics>();
         physics.Friction = 30;
         physics.Collider = AddAABB_Collider(new(0.25f, 1.8f/2f, 0.25f), new(0,1.8f/2f,0));
-        _ = new DebugDrawWireframe(scene, "Player collider debug", physics.Collider);
+        _ = new DebugDrawWireframe(scene, "Player collider debug", physics.Collider, false);
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "Free cam");

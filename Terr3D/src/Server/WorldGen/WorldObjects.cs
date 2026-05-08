@@ -34,14 +34,14 @@ public static class WorldObjects
         shininess = 64f
     };
 
-    public static (Mesh mesh, Material material) GetObjectObjectFor(byte i)
+    public static (Mesh mesh, Material material)? GetObjectObjectFor(byte i)
     {
         return i switch
         {
             Tree   => (ResourceManager.Meshes.tree, treeMaterial),
             Rock   => (ResourceManager.Meshes.rock, stoneMaterial),
             Dragon => (ResourceManager.Meshes.majesticDragon, dragonMaterial),
-            _ => throw new ArgumentOutOfRangeException(nameof(i)),
+            _ => null,
         };
     }
 }

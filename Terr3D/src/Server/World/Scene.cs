@@ -47,7 +47,7 @@ public class Scene
     public void InitDebugScene()
     {
         Diagnostics.Info("Spawning debug entities...");
-        
+
 
         DebugEntity dragon = new(this, "dragon", ResourceManager.Meshes.majesticDragon);
         dragon.Transform.Position = new Vector3(0, 0, -1);
@@ -95,20 +95,25 @@ public class Scene
         List<Renderer> worldRenderers = [];
 
         var cam = Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera;
-        
+
         Profiler.Start(ProfilerPhase.FRAME_RESOLVE_STATIC);
 
         //Static renderers
         worldRenderers.AddRange(Partitioner.QueryFrustum(cam));
-        
+
         Profiler.Start(ProfilerPhase.FRAME_RESOLVE_DYNAMIC);
 
         // Add visible dynamic renderers (simple frustum check)
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
-            if (r.IsEnabled && !r.IsDestroyed)
+            if (r.IsEnabled &&
+             !r.IsDestroyed &&
+             (
+                r.rendererClass == RendererClass.RENDERER_PERSISTENT ||
+                Volume_AABB.ClassifyVisibilityForFrustum(cam, r.DynamicAABB) != Visibility.NONE
+             )
+            )
             {
-                if(r.rendererClass != RendererClass.RENDERER_PERSISTENT && Volume_AABB.ClassifyVisibilityForFrustum(cam, r.DynamicAABB) == Visibility.NONE) continue;
                 worldRenderers.Add(r);
             }
         }
@@ -251,7 +256,7 @@ public class Scene
     {
         Entity[] tempE = new Entity[SceneRegistry.Entities.Count];
         SceneRegistry.Entities.CopyTo(tempE);
-        foreach(var ent in tempE)
+        foreach (var ent in tempE)
         {
             ent.Destroy();
         }

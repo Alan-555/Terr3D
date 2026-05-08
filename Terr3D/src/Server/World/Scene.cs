@@ -26,7 +26,7 @@ public class Scene
     public void InitWorld()
     {
         Diagnostics.Info("Initialising world...");
-        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/terrain.png");
+        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
 
         //Prepare the space partitioner
         Diagnostics.Info("Generating partitioning data...");

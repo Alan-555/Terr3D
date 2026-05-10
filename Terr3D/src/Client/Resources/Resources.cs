@@ -13,20 +13,20 @@ public static class Resources
 
     public static class Meshes
     {
-        public const string Dragon = "dragon";
-        public const string Tea = "tea";
-        public const string Bambang = "bambang";
-        public const string Quad = "quad";
-        public const string Cube = "cube";
-        public const string SkyQuad = "skyQuad";
-        public const string Tree = "tree";
-        public const string Rock = "stone";
+        public const string Dragon = "dragon.obj";
+        public const string Tea = "tea.obj";
+        public const string Bambang = "bambang.obj";
+        public const string Quad = "quad.obj";
+        public const string Cube = "cube.obj";
+        public const string SkyQuad = "skyQuad.obj";
+        public const string Tree = "tree.obj";
+        public const string Rock = "stone.obj";
     }
 
     public static class Textures
     {
-        public const string FontAtlas = "fontAtlas";
-        public const string EmptyWhite = "emptyWhite";
-        public const string Tree = "tree";
+        public const string FontAtlas = "fontAtlas.png";
+        public const string EmptyWhite = "emptyWhite.png";
+        public const string Tree = "tree.png";
     }
 }

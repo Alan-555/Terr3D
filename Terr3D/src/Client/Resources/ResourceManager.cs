@@ -51,7 +51,7 @@ public static class ResourceManager
 
         foreach (var file in Directory.GetFiles(meshDir, "*.obj"))
         {
-            var name = Path.GetFileNameWithoutExtension(file);
+            var name = Path.GetFileName(file);
             Meshes.Register(name, MeshLoader.LoadFromObj(name));
         }
     }
@@ -66,7 +66,7 @@ public static class ResourceManager
             var ext = Path.GetExtension(file).ToLower();
             if (ext == ".png" || ext == ".bmp" || ext == ".jpg")
             {
-                var name = Path.GetFileNameWithoutExtension(file);
+                var name = Path.GetFileName(file);
                 Textures.Register(name, TextureLoader.LoadTexture(Path.GetFileName(file)));
             }
         }
@@ -125,7 +125,7 @@ public static class ResourceManager
         /// <returns>The Mesh</returns>
         public static Mesh LoadFromObj(string path)
         {
-            var obj = ObjLoader.Load(Path.Combine(modelPath, path + ".obj"));
+            var obj = ObjLoader.Load(Path.Combine(modelPath, path));
             return new(obj.Item1, obj.Item2);
         }
     }

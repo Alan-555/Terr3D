@@ -1,12 +1,12 @@
 name: "Tree"
-mesh: "tree"
+mesh: "tree.obj"
 properties:
   is_static: true
 
 material:
   shader: "Shaded"
   properties:
-    albedo: "tree"
+    albedo: "tree.png"
     diffuse: [1, 1, 1]
     specular: [0, 0, 0]
     shininess: 0

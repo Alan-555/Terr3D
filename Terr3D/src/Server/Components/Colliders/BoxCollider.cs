@@ -65,11 +65,10 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
 
     public override CollisionData Collide(Volume_AABB aabb)
     {
-        // 1. Fast AABB check
         if (!GetAABB().Intersects(aabb))
             return new CollisionData { Intersects = false };
 
-        // 2. Detailed SAT check
+
         Vector3[] axesA = [Transform.Right, Transform.Up, -Transform.Forward];
         Vector3[] axesB = [Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ];
 
@@ -156,7 +155,6 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
     {
         Vector3 distance = otherCenter - Center;
 
-        // Check 15 axes: 3 from A, 3 from B, 9 cross products
         for (int i = 0; i < 3; i++) if (IsSeparatedOnAxis(axesA[i], axesA, axesB, halfA, halfB, distance)) return false;
         for (int i = 0; i < 3; i++) if (IsSeparatedOnAxis(axesB[i], axesA, axesB, halfA, halfB, distance)) return false;
 
@@ -190,7 +188,7 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
 
     public Vector3 GetPos()
     {
-        return Transform.Position + CenterOffset;
+        return Center;
     }
 
     public Quaternion GetRot()

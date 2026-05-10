@@ -11,6 +11,13 @@ public static class WorldObjects
     public const int Rock = 2;
     public const int Dragon = 3;
 
+    public static readonly Dictionary<int, string> Models = new()
+    {
+        {Tree, "tree"},
+        {Rock, "rock"},
+        {Dragon, "dragon"}
+    };
+
     static readonly ShadedMaterial treeMaterial = new()
     {
         diffuse = (0.5f, 0.5f, 0.5f),
@@ -33,15 +40,4 @@ public static class WorldObjects
         albedo = ResourceManager.Textures[Resources.Textures.EmptyWhite],
         shininess = 64f
     };
-
-    public static (Mesh mesh, Material material)? GetObjectObjectFor(byte i)
-    {
-        return i switch
-        {
-            Tree   => (ResourceManager.Meshes[Resources.Meshes.Tree], treeMaterial),
-            Rock   => (ResourceManager.Meshes[Resources.Meshes.Rock], stoneMaterial),
-            Dragon => (ResourceManager.Meshes[Resources.Meshes.Dragon], dragonMaterial),
-            _ => null,
-        };
-    }
 }

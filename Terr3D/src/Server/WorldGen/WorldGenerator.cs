@@ -3,6 +3,7 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Entities;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.WorldGen;
 
@@ -74,13 +75,21 @@ public class WorldGenerator
 
                     if (pixel == 0) continue;
 
-                    var tuple = WorldObjects.GetObjectObjectFor(pixel);
-                    if(tuple == null) continue;
-                    (Mesh mesh, Material material) = tuple.Value;
-
                     //var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders[Resources.Shaders.Shaded], mesh, true);
 
-                    var model = ResourceManager.Models["tree"];
+                    if (!WorldObjects.Models.TryGetValue(pixel, out var modelName))
+                    {
+                        Diagnostics.Warn($"Unknown byte value in object map {pixel}");
+                        continue;
+                    }
+
+                    var model = ResourceManager.Models[modelName];
+
+                    if (model == null)
+                    {
+                        Diagnostics.Error($"Spawning unknown modeldef '{modelName}'");
+                        continue;
+                    }
 
                     var modelEntity = new ModelEntity(worldSpawn.Onstage, model);
 

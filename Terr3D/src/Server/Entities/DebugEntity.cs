@@ -17,7 +17,7 @@ public class DebugEntity : Entity
     {
         this.doRotate = doRotate;
 
-        renderer = AddRenderer(ResourceManager.Shaders.shaded, mesh);
+        renderer = AddRenderer(ResourceManager.Shaders[Resources.Shaders.Shaded], mesh);
     }
     public override void OnUpdate(float dt)
     {

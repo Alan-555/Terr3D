@@ -16,21 +16,21 @@ public static class WorldObjects
         diffuse = (0.5f, 0.5f, 0.5f),
         specular = (0.1f, 0.1f, 0.1f),
         shininess = 0,
-        albedo = ResourceManager.Textures.tree
+        albedo = ResourceManager.Textures[Resources.Textures.Tree]
     };
 
     static readonly ShadedMaterial stoneMaterial = new()
     {
         diffuse = new Vector3(1, 1, 1) / 1.5f,
         specular = new Vector3(1, 1, 1) / 5f,
-        albedo = ResourceManager.Textures.emptyWhite,
+        albedo = ResourceManager.Textures[Resources.Textures.EmptyWhite],
         shininess = 0.1f
     };
     static readonly ShadedMaterial dragonMaterial = new()
     {
         diffuse = new Vector3(0.1f, 0.1f, 0.1f),
         specular = new Vector3(255, 0, 221) / 255f,
-        albedo = ResourceManager.Textures.emptyWhite,
+        albedo = ResourceManager.Textures[Resources.Textures.EmptyWhite],
         shininess = 64f
     };
 
@@ -38,9 +38,9 @@ public static class WorldObjects
     {
         return i switch
         {
-            Tree   => (ResourceManager.Meshes.tree, treeMaterial),
-            Rock   => (ResourceManager.Meshes.rock, stoneMaterial),
-            Dragon => (ResourceManager.Meshes.majesticDragon, dragonMaterial),
+            Tree   => (ResourceManager.Meshes[Resources.Meshes.Tree], treeMaterial),
+            Rock   => (ResourceManager.Meshes[Resources.Meshes.Rock], stoneMaterial),
+            Dragon => (ResourceManager.Meshes[Resources.Meshes.Dragon], dragonMaterial),
             _ => null,
         };
     }

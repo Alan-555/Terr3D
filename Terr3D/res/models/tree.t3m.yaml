@@ -1,9 +1,15 @@
 name: "Tree"
-mesh: "tree.obj"
+mesh: "tree"
 properties:
   is_static: true
 
-#material:
+material:
+  shader: "Shaded"
+  properties:
+    albedo: "tree"
+    diffuse: [1, 1, 1]
+    specular: [0, 0, 0]
+    shininess: 0
 
 
 colliders:

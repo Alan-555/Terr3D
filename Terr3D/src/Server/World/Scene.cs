@@ -135,7 +135,7 @@ public class Scene
         Profiler.Start(ProfilerPhase.FRAME_RENDER_UI);
 
         //render UI pass
-        ResourceManager.Shaders.font.Use();
+        ResourceManager.Shaders[Resources.Shaders.Font].Use();
         foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
         {
             RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);

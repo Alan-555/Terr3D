@@ -78,8 +78,13 @@ public class WorldGenerator
                     if(tuple == null) continue;
                     (Mesh mesh, Material material) = tuple.Value;
 
-                    var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders.shaded, mesh, true);
-                    modelEntity.Renderer.material = material;
+                    //var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders[Resources.Shaders.Shaded], mesh, true);
+
+                    var model = ResourceManager.Models["tree"];
+
+                    var modelEntity = new ModelEntity(worldSpawn.Onstage, model);
+
+                    //modelEntity.Renderer.material = material;
                     var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
                     var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
                     var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
@@ -89,7 +94,7 @@ public class WorldGenerator
                     modelEntity.ComputeStaticBB();
                     modelEntities.Add(modelEntity);
 
-                    if (pixel == WorldObjects.Rock)
+                    /*if (pixel == WorldObjects.Rock)
                     {
                         var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
                         new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
@@ -98,7 +103,7 @@ public class WorldGenerator
                     {
                         var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
                         new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
-                    }
+                    }*/
                 }
             }
         });

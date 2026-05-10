@@ -26,8 +26,8 @@ public class FontRenderer : Component
 
     const float Aspect = ScaleX / ScaleY; //The aspect of a letter
 
-    ShaderProgram fontShader = ResourceManager.Shaders.font;
-    Mesh quad = ResourceManager.Meshes.quad;
+    ShaderProgram fontShader = ResourceManager.Shaders[Resources.Shaders.Font];
+    Mesh quad = ResourceManager.Meshes[Resources.Meshes.Quad];
 
     readonly List<(int, string)> parts = new();
 
@@ -131,7 +131,7 @@ public class FontRenderer : Component
             r.material = new FontShaderMaterial()
             {
                 uvRect = (uMin, vMin, uMax, vMax),
-                texture = ResourceManager.Textures.fontAtlas,
+                texture = ResourceManager.Textures[Resources.Textures.FontAtlas],
                 model = Matrix4.CreateScale(letterScale.X, letterScale.Y, 0) * Matrix4.CreateTranslation(letterPos.X, letterPos.Y, -5),
                 colour = Colour
 

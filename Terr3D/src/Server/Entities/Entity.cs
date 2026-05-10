@@ -3,6 +3,7 @@ using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
 using Terr3D.Server.World;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
@@ -88,6 +89,10 @@ public abstract class Entity : IThinker, IUpdates
     /// <returns>Returns the instantiated and attached renderer</returns>
     public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, RendererClass rendererClass = RendererClass.RENDERER_DYNAMIC)
     {
+        if(IsStatic && rendererClass == RendererClass.RENDERER_DYNAMIC)
+            Diagnostics.Warn("Creating a dynamic renderer on a static object!");
+        if(!IsStatic && rendererClass == RendererClass.RENDERER_STATIC)
+            Diagnostics.Error("Creating a static renderer on a dynamic object!");            
         var renderer = new Renderer(shader, mesh, rendererClass);
         AddComponent(renderer);
         return renderer;

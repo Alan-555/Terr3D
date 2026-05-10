@@ -31,7 +31,7 @@ public class Boid : Entity
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
-        renderer = AddRenderer(ResourceManager.Shaders.shaded, ResourceManager.Meshes.cube);
+        renderer = AddRenderer(ResourceManager.Shaders[Resources.Shaders.Shaded], ResourceManager.Meshes[Resources.Meshes.Cube]);
     }
     public override void OnUpdate(float dt)
     {

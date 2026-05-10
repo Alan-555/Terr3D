@@ -5,29 +5,17 @@ using YamlDotNet.Serialization;
 
 namespace Terr3D.Client.Resources;
 
-public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume, SurfaceShader flatColor);
-public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
-public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
-public record ModelsData(ModelDefinition tree);
-
-
 /// <summary>
 /// Responsible for loading GPU assets (shaders, meshes and textures) and providing static access to them
 /// </summary>
 public static class ResourceManager
 {
-
     const string rootPath = "res/";
 
-#pragma warning disable CS8618
-    public static ShadersData Shaders { get; private set; }
-    public static MeshesData Meshes { get; private set; }
-    public static TexturesData Textures { get; private set; }
-    public static ModelsData Models { get; private set; }
-
-#pragma warning restore CS8618
-
-
+    public static ResourceRegistry<SurfaceShader> Shaders { get; } = new();
+    public static ResourceRegistry<Mesh> Meshes { get; } = new();
+    public static ResourceRegistry<Texture> Textures { get; } = new();
+    public static ResourceRegistry<ModelDefinition> Models { get; } = new();
 
     /// <summary>
     /// Load all resources
@@ -36,51 +24,64 @@ public static class ResourceManager
     {
         Diagnostics.Info("Loading and compiling shaders...");
         InitShaders();
-        Diagnostics.Info("Loading and constructing meshes...");
+        
+        Diagnostics.Info("Discovering and loading meshes...");
         LoadMeshes();
-        Diagnostics.Info("Parsing model data...");
-        LoadModels();
-        Diagnostics.Info("Loading and uploading textures...");
+        
+        Diagnostics.Info("Discovering and loading textures...");
         LoadTextures();
 
+        Diagnostics.Info("Discovering and parsing model definitions...");
+        LoadModels();
     }
 
     static void InitShaders()
     {
-        var shaded = ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_DYNAMIC_LIGHTS);
-        var sky = ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW);
-        var font = ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ);
-        var volume = ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND);
-        var flatColor = ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME);
-        Shaders = new(shaded: shaded, sky: sky, font: font, volume: volume, flatColor: flatColor);
+        Shaders.Register(Terr3D.Resources.Shaders.Shaded, ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_DYNAMIC_LIGHTS));
+        Shaders.Register(Terr3D.Resources.Shaders.Sky, ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW));
+        Shaders.Register(Terr3D.Resources.Shaders.Font, ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ));
+        Shaders.Register(Terr3D.Resources.Shaders.Volume, ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND));
+        Shaders.Register(Terr3D.Resources.Shaders.FlatColor, ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME));
     }
 
     static void LoadMeshes()
     {
-        var dragon = MeshLoader.LoadFromObj("dragon");
-        var tea = MeshLoader.LoadFromObj("tea");
-        var bambang = MeshLoader.LoadFromObj("bambang");
-        var quad = MeshLoader.LoadFromObj("quad");
-        var cube = MeshLoader.LoadFromObj("cube");
-        var skyQuad = MeshLoader.LoadFromObj("skyQuad");
-        var tree = MeshLoader.LoadFromObj("tree");
-        var rock = MeshLoader.LoadFromObj("stone");
+        var meshDir = Path.Combine(rootPath, "meshes");
+        if (!Directory.Exists(meshDir)) return;
 
-        Meshes = new(majesticDragon: dragon, tea: tea, bambang: bambang, quad: quad, cube: cube, skyQuad: skyQuad, tree: tree, rock: rock);
+        foreach (var file in Directory.GetFiles(meshDir, "*.obj"))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            Meshes.Register(name, MeshLoader.LoadFromObj(name));
+        }
     }
 
     static void LoadTextures()
     {
-        var fontAtlas = TextureLoader.LoadTexture("fontAtlas.png");
-        var emptyWhite = TextureLoader.LoadTexture("emptyWhite.png");
-        var tree = TextureLoader.LoadTexture("tree.png");
-        Textures = new(fontAtlas: fontAtlas, emptyWhite: emptyWhite, tree: tree);
+        var texDir = Path.Combine(rootPath, "textures");
+        if (!Directory.Exists(texDir)) return;
+
+        foreach (var file in Directory.GetFiles(texDir, "*.*"))
+        {
+            var ext = Path.GetExtension(file).ToLower();
+            if (ext == ".png" || ext == ".bmp" || ext == ".jpg")
+            {
+                var name = Path.GetFileNameWithoutExtension(file);
+                Textures.Register(name, TextureLoader.LoadTexture(Path.GetFileName(file)));
+            }
+        }
     }
 
     static void LoadModels()
     {
-        var tree = ModelParser.ParseModelDefinition("tree");
-        Models = new(tree: tree);
+        var modelDir = Path.Combine(rootPath, "models");
+        if (!Directory.Exists(modelDir)) return;
+
+        foreach (var file in Directory.GetFiles(modelDir, "*.t3m.yaml"))
+        {
+            var name = Path.GetFileName(file).Replace(".t3m.yaml", "");
+            Models.Register(name, ModelParser.ParseModelDefinition(name));
+        }
     }
 
     private static class ShaderLoader

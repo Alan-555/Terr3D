@@ -1,12 +1,14 @@
 using OpenTK.Graphics.OpenGL4;
 using Terr3D.Client.Resources.Utils;
 using Terr3D.Utils;
+using YamlDotNet.Serialization;
 
 namespace Terr3D.Client.Resources;
 
 public record ShadersData(SurfaceShader shaded, SurfaceShader sky, SurfaceShader font, SurfaceShader volume, SurfaceShader flatColor);
 public record MeshesData(Mesh majesticDragon, Mesh tea, Mesh bambang, Mesh quad, Mesh cube, Mesh skyQuad, Mesh tree, Mesh rock);
 public record TexturesData(Texture fontAtlas, Texture emptyWhite, Texture tree);
+public record ModelsData(ModelDefinition tree);
 
 
 /// <summary>
@@ -20,10 +22,11 @@ public static class ResourceManager
 #pragma warning disable CS8618
     public static ShadersData Shaders { get; private set; }
     public static MeshesData Meshes { get; private set; }
-
     public static TexturesData Textures { get; private set; }
+    public static ModelsData Models { get; private set; }
 
 #pragma warning restore CS8618
+
 
 
     /// <summary>
@@ -35,6 +38,8 @@ public static class ResourceManager
         InitShaders();
         Diagnostics.Info("Loading and constructing meshes...");
         LoadMeshes();
+        Diagnostics.Info("Parsing model data...");
+        LoadModels();
         Diagnostics.Info("Loading and uploading textures...");
         LoadTextures();
 
@@ -70,6 +75,12 @@ public static class ResourceManager
         var emptyWhite = TextureLoader.LoadTexture("emptyWhite.png");
         var tree = TextureLoader.LoadTexture("tree.png");
         Textures = new(fontAtlas: fontAtlas, emptyWhite: emptyWhite, tree: tree);
+    }
+
+    static void LoadModels()
+    {
+        var tree = ModelParser.ParseModelDefinition("tree");
+        Models = new(tree: tree);
     }
 
     private static class ShaderLoader
@@ -130,6 +141,17 @@ public static class ResourceManager
         {
             var img = new Texture(Path.Combine(texturePath, path));
             return img;
+        }
+    }
+
+    private static class ModelParser
+    {
+        static IDeserializer deserialiser = new DeserializerBuilder().Build();
+        const string texturePath = rootPath + "models/";
+        public static ModelDefinition ParseModelDefinition(string path)
+        {
+            var content = File.ReadAllText(Path.Combine(texturePath, $"{path}.t3m.yaml"));
+            return deserialiser.Deserialize<ModelDefinition>(content);
         }
     }
 }

@@ -15,6 +15,11 @@ public class ModelEntity : Entity
         Renderer = AddRenderer(shader, mesh, isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC);
     }
 
+    public ModelEntity(Scene scene, ModelDefinition definition) : base(scene, $"{definition.Name}", definition.Properties.IsStatic) //TODO: names
+    {
+        
+    }
+
     public void ComputeStaticBB()
     {
         Renderer.ComputeStaticBB();

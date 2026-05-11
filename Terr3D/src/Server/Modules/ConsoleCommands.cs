@@ -113,7 +113,7 @@ public class DebugConsole
     [ConsoleCommand("phybox","Spawns a physics box")]
     public void DebugSpawnBox()
     {
-        var box = new Entities.DebugEntity(scene, "box"+(int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Resources.Meshes.Cube], false);
+        var box = new Entities.DebugEntity(scene, "box"+(int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddAABB_Collider(new(1,1,1), default);

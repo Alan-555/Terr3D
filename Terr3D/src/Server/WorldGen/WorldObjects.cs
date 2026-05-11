@@ -23,21 +23,21 @@ public static class WorldObjects
         diffuse = (0.5f, 0.5f, 0.5f),
         specular = (0.1f, 0.1f, 0.1f),
         shininess = 0,
-        albedo = ResourceManager.Textures[Resources.Textures.Tree]
+        albedo = ResourceManager.Textures[ResRegistry.Textures.Tree]
     };
 
     static readonly ShadedMaterial stoneMaterial = new()
     {
         diffuse = new Vector3(1, 1, 1) / 1.5f,
         specular = new Vector3(1, 1, 1) / 5f,
-        albedo = ResourceManager.Textures[Resources.Textures.EmptyWhite],
+        albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
         shininess = 0.1f
     };
     static readonly ShadedMaterial dragonMaterial = new()
     {
         diffuse = new Vector3(0.1f, 0.1f, 0.1f),
         specular = new Vector3(255, 0, 221) / 255f,
-        albedo = ResourceManager.Textures[Resources.Textures.EmptyWhite],
+        albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
         shininess = 64f
     };
 }

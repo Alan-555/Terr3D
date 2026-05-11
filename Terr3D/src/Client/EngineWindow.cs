@@ -32,6 +32,12 @@ public class EngineWindow : GameWindow
     public Scene? BoundScene { get; private set; }
 
     /// <summary>
+    /// The scene drawer that draws the scene
+    /// </summary>
+    public SceneDrawer? SceneDrawer { get; private set; }
+
+
+    /// <summary>
     /// An action fired once the GPU assets are ready
     /// </summary>
     Action? OnGpuReady;
@@ -44,6 +50,7 @@ public class EngineWindow : GameWindow
     public void ChangeScene(Scene scene)
     {
         BoundScene = scene;
+        SceneDrawer = new(scene);
     }
 
     public static EngineWindow ConstructScreen(Action onGpuReady)
@@ -95,7 +102,7 @@ public class EngineWindow : GameWindow
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
         //Render the scene
-        BoundScene?.RenderScene();
+        SceneDrawer?.RenderScene();
 
         SwapBuffers();
 

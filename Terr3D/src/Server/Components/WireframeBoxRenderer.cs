@@ -13,7 +13,7 @@ public class WireframeBoxRenderer : Renderer, IUpdates
 
     private ISupportsWireframe _wireframeShape;
 
-    public WireframeBoxRenderer() : base(ResourceManager.Shaders[Resources.Shaders.FlatColor], ResourceManager.Meshes[Resources.Meshes.Cube])
+    public WireframeBoxRenderer() : base(ResourceManager.Shaders[ResRegistry.Shaders.FlatColor], ResourceManager.Meshes[ResRegistry.Meshes.Cube])
     {
         material = new FlatColorMaterial();
     }

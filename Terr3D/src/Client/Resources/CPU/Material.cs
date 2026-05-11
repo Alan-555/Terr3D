@@ -46,7 +46,7 @@ public class ShadedMaterial : Material
     public Vector3 diffuse, specular;
     public float shininess;
 
-    public Texture albedo = ResourceManager.Textures[Terr3D.Resources.Textures.EmptyWhite];
+    public Texture albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite];
 
     public override void SetUniforms(ShaderProgram shader)
     {

@@ -10,6 +10,10 @@ namespace Terr3D.Server.Components;
 /// </summary>
 public class Camera : Component
 {
+
+    public const float Near = 0.05f;
+    public const float Far = 256;
+
     public float FOV = MathHelper.DegreesToRadians(90f);
 
 
@@ -20,7 +24,7 @@ public class Camera : Component
 
     Matrix4 GetProjectionMatrix(float aspectRatio)
     {
-        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, 0.05f, 256);
+        return Matrix4.CreatePerspectiveFieldOfView(FOV, aspectRatio, Near, Far);
     }
     Matrix4 GetOrthoProjectionMatrix(float x, float y)
     {

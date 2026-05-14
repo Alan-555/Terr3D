@@ -14,6 +14,8 @@ public class SceneDrawer
 
     const int DepthBufferRes = 1024;
 
+    const float ShadowDistance = 32;
+
     public Scene scene;
 
     public SceneRegistry SceneRegistry { get; private set; }
@@ -52,7 +54,7 @@ public class SceneDrawer
         if (Player.debugCull)
             viewProjMatrixForCulling = SceneRegistry.PlayerCam.ViewMatrix * SceneRegistry.PlayerCam.ProjectionMatrix;
 
-        var lightMatrix = DepthPass(viewProjMatrixForCulling);
+        var lightMatrix = DepthPass(ref viewMatrix, projectionMatrix);
 
         if (debugDepth == null)
         {
@@ -79,8 +81,12 @@ public class SceneDrawer
         _frame++;
     }
 
-    Matrix4 DepthPass(Matrix4 viewProjMatrix)
+    Matrix4 DepthPass(ref Matrix4 viewMatrix, Matrix4 projectionMatrix)
     {
+        projectionMatrix.M33 = -(ShadowDistance + Camera.Near) / (ShadowDistance - Camera.Near);
+        projectionMatrix.M43 = -(2.0f * ShadowDistance * Camera.Near) / (ShadowDistance - Camera.Near);
+
+        var viewProjMatrix = viewMatrix * projectionMatrix;
         var lightMatrix = CalculateLightMatrix(ref viewProjMatrix);
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)depthBuffer);
         GL.Viewport(0, 0, DepthBufferRes, DepthBufferRes);
@@ -328,8 +334,24 @@ public class SceneDrawer
             maxPoint = Vector3.ComponentMax(maxPoint, lightSpacePos);
         }
 
+        float worldUnitsPerTexel = (maxPoint.X - minPoint.X) / DepthBufferRes;
 
-        return lightViewMatrix * Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(90), 1, 0.1f, 256f);
+        minPoint.X = MathF.Floor(minPoint.X / worldUnitsPerTexel) * worldUnitsPerTexel;
+        maxPoint.X = MathF.Floor(maxPoint.X / worldUnitsPerTexel) * worldUnitsPerTexel;
+        minPoint.Y = MathF.Floor(minPoint.Y / worldUnitsPerTexel) * worldUnitsPerTexel;
+        maxPoint.Y = MathF.Floor(maxPoint.Y / worldUnitsPerTexel) * worldUnitsPerTexel;
+
+        float zMultiplier = 25.0f;
+        float zNear = -maxPoint.Z - zMultiplier;
+        float zFar = -minPoint.Z + zMultiplier;
+
+        var lightProjectionMatrix = Matrix4.CreateOrthographicOffCenter(
+            minPoint.X, maxPoint.X,
+            minPoint.Y, maxPoint.Y,
+            zNear, zFar
+        );
+
+        return lightViewMatrix * lightProjectionMatrix;
 
     }
 

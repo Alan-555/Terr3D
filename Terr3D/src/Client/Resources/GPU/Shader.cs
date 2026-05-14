@@ -106,9 +106,9 @@ public class ShaderProgram : GPU_Resource
     /// <typeparam name="T">The CPU type of the uniform to be set</typeparam>
     /// <param name="name">The name of the uniform to be set</param>
     /// <param name="value">The value to set the uniform to</param>
-    public void SetUniform<T>(string name, ref T value)
+    public void SetUniform<T>(string name, ref T value, int unit = -1)
     {
-        if(!uniforms.TryGetValue(name, out var location))
+        if (!uniforms.TryGetValue(name, out var location))
         {
             Diagnostics.Warn($"Setting unknown uniform {name} for ShaderProgram {_resHandle}");
         }
@@ -133,12 +133,23 @@ public class ShaderProgram : GPU_Resource
                 GL.UniformMatrix4(location, false, ref v);
                 break;
             case Texture v:
-                GL.ActiveTexture(TextureUnit.Texture0);
-                GL.BindTexture(TextureTarget.Texture2D, v);
-                GL.Uniform1(location, 0);
+                SetTexture(location, v, unit);
                 break;
-            
+
         }
+    }
+
+    void SetTexture(int location, Texture tex, int unit)
+    {
+        if(unit == -1)
+        {
+            throw new ArgumentException("Unit was not specified!");
+        }
+        GL.ActiveTexture(TextureUnit.Texture0 + unit);
+
+        GL.BindTexture(TextureTarget.Texture2D, tex);
+
+        GL.Uniform1(location, unit);
     }
 
     public override void Dispose()
@@ -198,4 +209,6 @@ public enum CommonBehaviourFlags
     USE_RENDER_PRIORITY = 512,
 
     USE_MODEL_MATRIX = 1024,
+
+    USE_SHADOW_MAP = 2048,
 }

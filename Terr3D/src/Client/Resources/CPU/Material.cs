@@ -33,7 +33,7 @@ public class FontShaderMaterial : Material
         shader.SetUniform("uvRect", ref uvRect);
         shader.SetUniform("model", ref model);
         shader.SetUniform("colour", ref colour);
-        shader.SetUniform("albedo",ref texture);
+        shader.SetUniform("albedo",ref texture, 0);
     }
 }
 
@@ -53,7 +53,7 @@ public class ShadedMaterial : Material
         shader.SetUniform("material.diffuse", ref diffuse);
         shader.SetUniform("material.specular", ref specular);
         shader.SetUniform("material.shininess", ref shininess);
-        shader.SetUniform("material.albedo", ref albedo);
+        shader.SetUniform("material.albedo", ref albedo, 0);
     }
 }
 
@@ -63,6 +63,6 @@ public class ScreenTextureMaterial : Material
 
     public override void SetUniforms(ShaderProgram shader)
     {
-        shader.SetUniform("text", ref text);
+        shader.SetUniform("text", ref text, 0);
     }
 }

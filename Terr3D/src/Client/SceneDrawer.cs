@@ -9,16 +9,25 @@ using Terr3D.Utils;
 
 namespace Terr3D.Client;
 
-public class SceneDrawer(Scene scene)
+public class SceneDrawer
 {
 
     const int DepthBufferRes = 1024;
 
-    public Scene scene = scene;
+    public Scene scene;
 
-    public SceneRegistry SceneRegistry { get; private set; } = scene.SceneRegistry;
+    public SceneRegistry SceneRegistry { get; private set; }
 
     readonly DepthFrameBuffer depthBuffer = new(DepthBufferRes);
+
+    Texture depthBufferTexture;
+
+    public SceneDrawer(Scene scene)
+    {
+        this.scene = scene;
+        SceneRegistry = scene.SceneRegistry;
+        depthBufferTexture = new Texture(depthBuffer.depthMap);
+    }
 
     /// <summary>
     /// Keeps track of the current frame we render. This is used not to render an object twice. Overflowing is fine, yet it may cause an object not to render for one frame under VERY specific conditions. Very unlikely
@@ -26,6 +35,8 @@ public class SceneDrawer(Scene scene)
     uint _frame = 0;
 
     public Renderer debugDepth;
+
+    public EmptyEntity debugCenter;
 
     public void RenderScene()
     {
@@ -37,37 +48,40 @@ public class SceneDrawer(Scene scene)
         var orthoMatrix = cam.OrthoProjectionMatrix;
         var viewProjMatrixForCulling = viewMatrix * projectionMatrix;
 
+
         if (Player.debugCull)
             viewProjMatrixForCulling = SceneRegistry.PlayerCam.ViewMatrix * SceneRegistry.PlayerCam.ProjectionMatrix;
-        
-        DepthPass(ref viewProjMatrixForCulling);
 
-        if(debugDepth == null)
+        var lightMatrix = DepthPass(viewProjMatrixForCulling);
+
+        if (debugDepth == null)
         {
             var e = new EmptyEntity(scene, "", false);
-            debugDepth = e.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_PERSISTENT);
+            debugDepth = e.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_UI);
             debugDepth.material = new ScreenTextureMaterial()
             {
                 text = new(depthBuffer.depthMap),
             };
 
         }
+        MatrixPackage mat = new(ref viewMatrix, ref projectionMatrix, ref viewProjMatrixForCulling, ref orthoMatrix, ref lightMatrix);
 
-        RenderGeometry(ref viewMatrix, ref projectionMatrix, ref orthoMatrix, ref viewProjMatrixForCulling);
+        RenderGeometry(ref mat);
 
 
         //render UI pass
         ResourceManager.Shaders[ResRegistry.Shaders.Font].Use();
         foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
         {
-            RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, true, ResourceManager.Shaders[ResRegistry.Shaders.Font]);
+            RenderShader(fontRenderer, ref mat, true, ResourceManager.Shaders[ResRegistry.Shaders.Font]);
         }
 
         _frame++;
     }
 
-    void DepthPass(ref Matrix4 viewProjMatrix)
+    Matrix4 DepthPass(Matrix4 viewProjMatrix)
     {
+        var lightMatrix = CalculateLightMatrix(ref viewProjMatrix);
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)depthBuffer);
         GL.Viewport(0, 0, DepthBufferRes, DepthBufferRes);
 
@@ -77,25 +91,27 @@ public class SceneDrawer(Scene scene)
 
         depthShader.Use();
 
-        depthShader.SetUniform("viewProjMatrix", ref viewProjMatrix);
+        depthShader.SetUniform("viewProjMatrix", ref lightMatrix);
 
-        var identity = Matrix4.Identity;
-        RenderGeometry(ref identity, ref identity, ref identity, ref viewProjMatrix, depthShader);
+        MatrixPackage mat = new(ref lightMatrix);
+        RenderGeometry(ref mat, depthShader);
 
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
         GL.Viewport(0, 0, EngineWindow.Instance.ClientSize.X, EngineWindow.Instance.ClientSize.Y);
 
         _frame++;
+
+        return lightMatrix;
     }
 
-    void RenderGeometry(ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix, ref Matrix4 viewProjMatrixForCulling, ShaderProgram? shaderOverride = null)
+    void RenderGeometry(ref MatrixPackage mat, ShaderProgram? shaderOverride = null)
     {
 
         //Gather all visible renderers
         List<Renderer> worldRenderers = [];
 
         //Static renderers
-        worldRenderers = scene.Partitioner.QueryFrustum(viewProjMatrixForCulling);
+        worldRenderers = scene.Partitioner.QueryFrustum(mat.viewProjMatrix);
 
 
         // Add visible dynamic renderers (simple frustum check)
@@ -105,7 +121,7 @@ public class SceneDrawer(Scene scene)
              !r.IsDestroyed &&
              (
                 r.rendererClass == RendererClass.RENDERER_PERSISTENT ||
-                Volume_AABB.ClassifyVisibilityForFrustum(viewProjMatrixForCulling, r.DynamicAABB) != Visibility.NONE
+                Volume_AABB.ClassifyVisibilityForFrustum(mat.viewProjMatrix, r.DynamicAABB) != Visibility.NONE
              )
             )
             {
@@ -118,7 +134,7 @@ public class SceneDrawer(Scene scene)
             shaderOverride.Use();
             foreach (var renderer in worldRenderers)
             {
-                RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, false, shaderOverride);
+                RenderShader(renderer, ref mat, false, shaderOverride);
             }
         }
         else
@@ -131,13 +147,13 @@ public class SceneDrawer(Scene scene)
                 shader.Use();
                 foreach (var renderer in group)
                 {
-                    RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, true, shader);
+                    RenderShader(renderer, ref mat, true, shader);
                 }
             }
         }
     }
 
-    public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix, bool useMaterials, ShaderProgram shader)
+    void RenderShader(Renderer renderer, ref MatrixPackage mat, bool useMaterials, ShaderProgram shader)
     {
         //If the renderer is inactive, we do not draw it. Also, if it saw renderer already, we skip it as well
         if (!renderer.IsEnabled || renderer.IsDestroyed || renderer.renderedOn == _frame) return;
@@ -145,7 +161,7 @@ public class SceneDrawer(Scene scene)
         renderer.renderedOn = _frame;
 
         //Upload common uniforms to the GPU and set flags
-        PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, useMaterials);
+        PrepareUniformsAndFlags(shader, renderer, ref mat, useMaterials);
 
         //Bind the VAO
         GL.BindVertexArray(renderer.mesh.VAO);
@@ -160,7 +176,7 @@ public class SceneDrawer(Scene scene)
         ClearFlagsAndUniforms(shader);
     }
 
-    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoProjMatrix, bool useMaterials)
+    void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref MatrixPackage mat, bool useMaterials)
     {
         if (useMaterials && renderer.material != null)
         {
@@ -170,8 +186,8 @@ public class SceneDrawer(Scene scene)
         {
             var modelMatrix = renderer.Transform.GlobalMatrix;
             shader.SetUniform("model", ref modelMatrix);
-            shader.SetUniform("view", ref viewMatrix);
-            shader.SetUniform("projection", ref projectionMatrix);
+            shader.SetUniform("view", ref mat.viewMatrix);
+            shader.SetUniform("projection", ref mat.projectionMatrix);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_MODEL_MATRIX))
         {
@@ -180,7 +196,7 @@ public class SceneDrawer(Scene scene)
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
         {
-            var invProjView = (new Matrix4(new Matrix3(viewMatrix)) * projectionMatrix).Inverted();
+            var invProjView = (new Matrix4(new Matrix3(mat.viewMatrix)) * mat.projectionMatrix).Inverted();
             shader.SetUniform("invProjView", ref invProjView);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
@@ -207,7 +223,7 @@ public class SceneDrawer(Scene scene)
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ORTHO_PROJ))
         {
             GL.Disable(EnableCap.CullFace);
-            shader.SetUniform("projection", ref orthoProjMatrix);
+            shader.SetUniform("projection", ref mat.orthoMatrix);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_DYNAMIC_LIGHTS))
         {
@@ -226,6 +242,11 @@ public class SceneDrawer(Scene scene)
         {
             GL.Disable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Always);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SHADOW_MAP))
+        {
+            shader.SetUniform("shadowMap", ref depthBufferTexture, 31);
+            shader.SetUniform("lightMatrix", ref mat.lightMatrix);
         }
     }
 
@@ -256,4 +277,89 @@ public class SceneDrawer(Scene scene)
         }
     }
 
+    public Matrix4 CalculateLightMatrix(ref Matrix4 viewProjMatrix)
+    {
+        var ivpMat = viewProjMatrix.Inverted();
+
+        Vector3[] corners = [
+            new(-1, -1, -1),
+            new(+1, -1, -1),
+            new(-1, +1, -1),
+            new(+1, +1, -1),
+
+            new(-1, -1, +1),
+            new(+1, -1, +1),
+            new(-1, +1, +1),
+            new(+1, +1, +1),
+        ];
+
+        Vector3[] corners_world = new Vector3[8];
+
+        Vector3 center = default;
+
+        for (int i = 0; i < 8; i++)
+        {
+            var v4 = new Vector4(corners[i], 1) * ivpMat;
+            corners_world[i] = v4.Xyz / v4.W;
+
+            center += corners_world[i];
+        }
+
+        center /= 8;
+
+        var lightPos = center + (scene.SceneRegistry.Worldspawn.SunDir * 32f);
+        Quaternion inverseSunRot = scene.SceneRegistry.Worldspawn.Sun.Transform.Rotation.Inverted();
+
+        Matrix4 lightRotationMatrix = Matrix4.CreateFromQuaternion(inverseSunRot);
+
+        Matrix4 lightTranslationMatrix = Matrix4.CreateTranslation(-lightPos);
+
+        var lightViewMatrix = lightTranslationMatrix * lightRotationMatrix;
+
+        Vector3 minPoint = new Vector3(float.PositiveInfinity);
+        Vector3 maxPoint = new Vector3(float.NegativeInfinity);
+
+        for (int i = 0; i < 8; i++)
+        {
+            var v4 = new Vector4(corners_world[i], 1) * lightViewMatrix;
+            var lightSpacePos = v4.Xyz;
+
+            minPoint = Vector3.ComponentMin(minPoint, lightSpacePos);
+            maxPoint = Vector3.ComponentMax(maxPoint, lightSpacePos);
+        }
+
+
+        return lightViewMatrix * Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(90), 1, 0.1f, 256f);
+
+    }
+
+}
+
+
+readonly ref struct MatrixPackage
+{
+    public readonly ref Matrix4 viewMatrix;
+    public readonly ref Matrix4 projectionMatrix;
+    public readonly ref Matrix4 viewProjMatrix;
+    public readonly ref Matrix4 orthoMatrix;
+    public readonly ref Matrix4 lightMatrix;
+
+    public MatrixPackage(
+        ref Matrix4 viewMatrix,
+        ref Matrix4 projectionMatrix,
+        ref Matrix4 viewProjMatrix,
+        ref Matrix4 orthoMatrix,
+        ref Matrix4 lightMatrix)
+    {
+        this.viewMatrix = ref viewMatrix;
+        this.projectionMatrix = ref projectionMatrix;
+        this.viewProjMatrix = ref viewProjMatrix;
+        this.orthoMatrix = ref orthoMatrix;
+        this.lightMatrix = ref lightMatrix;
+    }
+
+    public MatrixPackage(ref Matrix4 viewProjMatrix)
+    {
+        this.viewProjMatrix = ref viewProjMatrix;
+    }
 }

@@ -18,10 +18,10 @@ public class SpacePartitioner
     }
 
 
-    public Renderer[] QueryFrustum(Camera camera)
+    public Renderer[] QueryFrustum(ref Matrix4 viewProj)
     {
         List<Renderer> renderers = new();
-        QueryFrustum(camera, renderers, _rootNode);
+        QueryFrustum(ref viewProj, renderers, _rootNode);
         return [.. renderers];
     }
 
@@ -32,9 +32,9 @@ public class SpacePartitioner
         return [..colliders];
     }
 
-    void QueryFrustum(Camera camera, List<Renderer> renderers, QuadTreeNode node)
+    void QueryFrustum(ref Matrix4 viewProj, List<Renderer> renderers, QuadTreeNode node)
     {
-        var classification = Volume_AABB.ClassifyVisibilityForFrustum(camera, node.volume);
+        var classification = Volume_AABB.ClassifyVisibilityForFrustum(ref viewProj, node.volume);
         if (classification == Visibility.NONE)
         {
             //do not bother searching further. Cull this entire node
@@ -58,7 +58,7 @@ public class SpacePartitioner
 
         foreach (var child in node.children)
         {
-            QueryFrustum(camera, renderers, child);
+            QueryFrustum(ref viewProj, renderers, child);
         }
     }
 

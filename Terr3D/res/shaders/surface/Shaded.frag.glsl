@@ -92,6 +92,6 @@ void main() {
     vec3 dynamicLights = ComputeColour(camDir, plrLight);
 
     vec3 finalColour = (ambientColour + dynamicLights + sunColour  + moonColour ) * texture2D(material.albedo, uv).xyz;
-
+    finalColour = finalColour * 0.0001 + texture2D(material.albedo, uv).xyz;
     FragColor = vec4(finalColour, 0);
 }

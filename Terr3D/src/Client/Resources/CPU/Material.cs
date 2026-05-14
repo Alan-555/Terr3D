@@ -15,6 +15,21 @@ public abstract class Material
     public abstract void SetUniforms(ShaderProgram shader);
 }
 
+
+public class TextureMaterial : Material
+{
+    
+    public Vector2 Position;
+
+    public required Texture texture;
+
+
+    public override void SetUniforms(ShaderProgram shader)
+    {
+        shader.SetUniform("screenTexture", ref texture);
+    }
+}
+
 /// <summary>
 /// Font material used to render text to the screen
 /// </summary>

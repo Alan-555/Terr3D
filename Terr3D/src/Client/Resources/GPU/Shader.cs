@@ -194,4 +194,9 @@ public enum CommonBehaviourFlags
     /// Renders the object in wireframe mode
     /// </summary>
     USE_WIREFRAME = 256,
+
+    /// <summary>
+    /// Provides the model matrix only
+    /// </summary>
+    USE_MODEL_ONLY = 512,
 }

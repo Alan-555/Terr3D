@@ -56,3 +56,13 @@ public class ShadedMaterial : Material
         shader.SetUniform("material.albedo", ref albedo);
     }
 }
+
+public class ScreenTextureMaterial : Material
+{
+    public Texture text;
+
+    public override void SetUniforms(ShaderProgram shader)
+    {
+        shader.SetUniform("text", ref text);
+    }
+}

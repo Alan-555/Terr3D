@@ -42,6 +42,8 @@ public static class ResourceManager
         Shaders.Register(ResRegistry.Shaders.Font, ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ));
         Shaders.Register(ResRegistry.Shaders.Volume, ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND));
         Shaders.Register(ResRegistry.Shaders.FlatColor, ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME));
+        Shaders.Register(ResRegistry.Shaders.Depth, ShaderLoader.LoadSurfaceShader("Depth", CommonBehaviourFlags.USE_MODEL_MATRIX));
+        Shaders.Register(ResRegistry.Shaders.ScreenTexture, ShaderLoader.LoadSurfaceShader("ScreenText", CommonBehaviourFlags.USE_RENDER_PRIORITY));
     }
 
     static void LoadMeshes()

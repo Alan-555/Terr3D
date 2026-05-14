@@ -9,6 +9,8 @@ public static class ResRegistry
         public const string Font = "Font";
         public const string Volume = "Volume";
         public const string FlatColor = "FlatColor";
+        public const string Depth = "Depth";
+        public const string ScreenTexture = "ScreenText";
     }
 
     public static class Meshes

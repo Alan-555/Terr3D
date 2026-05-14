@@ -12,35 +12,91 @@ namespace Terr3D.Client;
 public class SceneDrawer(Scene scene)
 {
 
+    const int DepthBufferRes = 1024;
+
     public Scene scene = scene;
 
     public SceneRegistry SceneRegistry { get; private set; } = scene.SceneRegistry;
+
+    readonly DepthFrameBuffer depthBuffer = new(DepthBufferRes);
 
     /// <summary>
     /// Keeps track of the current frame we render. This is used not to render an object twice. Overflowing is fine, yet it may cause an object not to render for one frame under VERY specific conditions. Very unlikely
     /// </summary>
     uint _frame = 0;
 
-
+    public Renderer debugDepth;
 
     public void RenderScene()
     {
+        var cam = SceneRegistry.CurrentCamera;
+
         //cache matrices
-        var viewMatrix = SceneRegistry.CurrentCamera.ViewMatrix;
-        var projectionMatrix = SceneRegistry.CurrentCamera.ProjectionMatrix;
-        var orthoMatrix = SceneRegistry.CurrentCamera.OrthoProjectionMatrix;
+        var viewMatrix = cam.ViewMatrix;
+        var projectionMatrix = cam.ProjectionMatrix;
+        var orthoMatrix = cam.OrthoProjectionMatrix;
+        var viewProjMatrixForCulling = viewMatrix * projectionMatrix;
+
+        if (Player.debugCull)
+            viewProjMatrixForCulling = SceneRegistry.PlayerCam.ViewMatrix * SceneRegistry.PlayerCam.ProjectionMatrix;
+        
+        DepthPass(ref viewProjMatrixForCulling);
+
+        if(debugDepth == null)
+        {
+            var e = new EmptyEntity(scene, "", false);
+            debugDepth = e.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_PERSISTENT);
+            debugDepth.material = new ScreenTextureMaterial()
+            {
+                text = new(depthBuffer.depthMap),
+            };
+
+        }
+
+        RenderGeometry(ref viewMatrix, ref projectionMatrix, ref orthoMatrix, ref viewProjMatrixForCulling);
+
+
+        //render UI pass
+        ResourceManager.Shaders[ResRegistry.Shaders.Font].Use();
+        foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
+        {
+            RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, true, ResourceManager.Shaders[ResRegistry.Shaders.Font]);
+        }
+
+        _frame++;
+    }
+
+    void DepthPass(ref Matrix4 viewProjMatrix)
+    {
+        GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)depthBuffer);
+        GL.Viewport(0, 0, DepthBufferRes, DepthBufferRes);
+
+        GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+
+        var depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
+
+        depthShader.Use();
+
+        depthShader.SetUniform("viewProjMatrix", ref viewProjMatrix);
+
+        var identity = Matrix4.Identity;
+        RenderGeometry(ref identity, ref identity, ref identity, ref viewProjMatrix, depthShader);
+
+        GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+        GL.Viewport(0, 0, EngineWindow.Instance.ClientSize.X, EngineWindow.Instance.ClientSize.Y);
+
+        _frame++;
+    }
+
+    void RenderGeometry(ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix, ref Matrix4 viewProjMatrixForCulling, ShaderProgram? shaderOverride = null)
+    {
 
         //Gather all visible renderers
         List<Renderer> worldRenderers = [];
 
-        var cam = Player.debugCull ? SceneRegistry.PlayerCam : SceneRegistry.CurrentCamera;
-
-        Profiler.Start(ProfilerPhase.FRAME_RESOLVE_STATIC);
-
         //Static renderers
-        worldRenderers.AddRange(scene.Partitioner.QueryFrustum(cam));
+        worldRenderers = scene.Partitioner.QueryFrustum(viewProjMatrixForCulling);
 
-        Profiler.Start(ProfilerPhase.FRAME_RESOLVE_DYNAMIC);
 
         // Add visible dynamic renderers (simple frustum check)
         foreach (var r in SceneRegistry.DynamicRenderers)
@@ -49,7 +105,7 @@ public class SceneDrawer(Scene scene)
              !r.IsDestroyed &&
              (
                 r.rendererClass == RendererClass.RENDERER_PERSISTENT ||
-                Volume_AABB.ClassifyVisibilityForFrustum(cam, r.DynamicAABB) != Visibility.NONE
+                Volume_AABB.ClassifyVisibilityForFrustum(viewProjMatrixForCulling, r.DynamicAABB) != Visibility.NONE
              )
             )
             {
@@ -57,44 +113,39 @@ public class SceneDrawer(Scene scene)
             }
         }
 
-        Profiler.Start(ProfilerPhase.FRAME_RENDER);
-        Profiler.Start(ProfilerPhase.FRAME_RENDER_GEOMETRY);
-
-        //group renderers by their shader
-        var groupedByShader = worldRenderers.GroupBy(r => r.ShaderProgram._resHandle);
-        foreach (var group in groupedByShader)
+        if (shaderOverride != null)
         {
-            var shader = group.First().ShaderProgram;
-            shader.Use();
-            foreach (var renderer in group)
+            shaderOverride.Use();
+            foreach (var renderer in worldRenderers)
             {
-                RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
+                RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, false, shaderOverride);
             }
         }
-
-        Profiler.Start(ProfilerPhase.FRAME_RENDER_UI);
-
-        //render UI pass
-        ResourceManager.Shaders[ResRegistry.Shaders.Font].Use();
-        foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
+        else
         {
-            RenderShader(fontRenderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
+            //group renderers by their shader
+            var groupedByShader = worldRenderers.GroupBy(r => r.ShaderProgram._resHandle);
+            foreach (var group in groupedByShader)
+            {
+                var shader = group.First().ShaderProgram;
+                shader.Use();
+                foreach (var renderer in group)
+                {
+                    RenderShader(renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, true, shader);
+                }
+            }
         }
-
-        _frame++;
     }
 
-    public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix)
+    public void RenderShader(Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoMatrix, bool useMaterials, ShaderProgram shader)
     {
         //If the renderer is inactive, we do not draw it. Also, if it saw renderer already, we skip it as well
         if (!renderer.IsEnabled || renderer.IsDestroyed || renderer.renderedOn == _frame) return;
 
         renderer.renderedOn = _frame;
 
-        var shader = renderer.ShaderProgram;
-
         //Upload common uniforms to the GPU and set flags
-        PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix);
+        PrepareUniformsAndFlags(shader, renderer, ref viewMatrix, ref projectionMatrix, ref orthoMatrix, useMaterials);
 
         //Bind the VAO
         GL.BindVertexArray(renderer.mesh.VAO);
@@ -109,9 +160,9 @@ public class SceneDrawer(Scene scene)
         ClearFlagsAndUniforms(shader);
     }
 
-    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoProjMatrix)
+    public void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref Matrix4 viewMatrix, ref Matrix4 projectionMatrix, ref Matrix4 orthoProjMatrix, bool useMaterials)
     {
-        if (renderer.material != null)
+        if (useMaterials && renderer.material != null)
         {
             renderer.ApplyMaterial();
         }
@@ -121,6 +172,11 @@ public class SceneDrawer(Scene scene)
             shader.SetUniform("model", ref modelMatrix);
             shader.SetUniform("view", ref viewMatrix);
             shader.SetUniform("projection", ref projectionMatrix);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_MODEL_MATRIX))
+        {
+            var modelMatrix = renderer.Transform.GlobalMatrix;
+            shader.SetUniform("model", ref modelMatrix);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_INV_PROJ_VIEW))
         {
@@ -166,6 +222,11 @@ public class SceneDrawer(Scene scene)
         {
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Line);
         }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_RENDER_PRIORITY))
+        {
+            GL.Disable(EnableCap.CullFace);
+            GL.DepthFunc(DepthFunction.Always);
+        }
     }
 
     public void ClearFlagsAndUniforms(ShaderProgram shader)
@@ -187,6 +248,11 @@ public class SceneDrawer(Scene scene)
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WIREFRAME))
         {
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_RENDER_PRIORITY))
+        {
+            GL.Enable(EnableCap.CullFace);
+            GL.DepthFunc(DepthFunction.Less);
         }
     }
 

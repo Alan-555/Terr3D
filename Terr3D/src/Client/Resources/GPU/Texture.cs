@@ -38,6 +38,11 @@ public class Texture : GPU_Resource
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
     }
 
+    public Texture(int existingTexture)
+    {
+        _resHandle = existingTexture;
+    }
+
     public override void Dispose()
     {
         if (_resHandle != 0)

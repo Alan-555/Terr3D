@@ -71,7 +71,7 @@ public class SceneDrawer(Scene scene)
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)depthBuffer);
         GL.Viewport(0, 0, DepthBufferRes, DepthBufferRes);
 
-        GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+        GL.Clear(ClearBufferMask.DepthBufferBit);
 
         var depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
 

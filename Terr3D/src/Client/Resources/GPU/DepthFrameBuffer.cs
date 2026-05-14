@@ -1,6 +1,7 @@
 using OpenTK.Graphics.OpenGL4;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using Terr3D.Utils;
 
 namespace Terr3D.Client.Resources;
 
@@ -26,10 +27,19 @@ public class DepthFrameBuffer : GPU_Resource
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
 
-        //GL.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthAttachment, TextureTarget.Texture2D, depthMap, 0);
+        GL.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthAttachment, TextureTarget.Texture2D, depthMap, 0);
 
-        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureCompareFunc, (int)DepthFunction.Lequal); //TODO: investiage if this is the correct enum
+        GL.DrawBuffer(DrawBufferMode.None);
+        GL.ReadBuffer(ReadBufferMode.None);
+
+        GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureCompareFunc, (int)DepthFunction.Lequal); 
         GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureCompareMode, (int)TextureCompareMode.None);
+
+        var status = GL.CheckFramebufferStatus(FramebufferTarget.Framebuffer);
+        if (status != FramebufferErrorCode.FramebufferComplete)
+        {
+            Diagnostics.Error($"Framebuffer is incomplete: {status}");
+        }
 
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
     }
@@ -39,7 +49,7 @@ public class DepthFrameBuffer : GPU_Resource
     {
         if (_resHandle != 0)
         {
-            GL.DeleteTexture(_resHandle);
+            GL.DeleteFramebuffer(_resHandle);
             GL.DeleteTexture(depthMap);
         }
         base.Dispose();

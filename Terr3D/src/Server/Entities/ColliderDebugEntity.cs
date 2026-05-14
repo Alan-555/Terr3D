@@ -14,6 +14,7 @@ public class DebugDrawWireframe : Entity
 
     public DebugDrawWireframe(Scene scene, string name, ISupportsWireframe target, bool isStatic) : base(scene, name, isStatic)
     {
+        return;
         _wireframe = AddComponent<WireframeBoxRenderer>();
         _wireframe.SetTarget(target);
     }

@@ -70,6 +70,11 @@ public class SceneDrawer
 
         RenderGeometry(ref mat);
 
+        //render particles
+        foreach (var ps in SceneRegistry.ParticleSystems)
+        {
+            ps.Render(ref mat.viewMatrix, ref mat.projectionMatrix);
+        }
 
         //render UI pass
         ResourceManager.Shaders[ResRegistry.Shaders.Font].Use();

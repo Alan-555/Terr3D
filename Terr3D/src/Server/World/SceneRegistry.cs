@@ -44,6 +44,8 @@ public class SceneRegistry
     /// </summary>
     public readonly List<Renderer> UIRenderers = [];
 
+    public readonly List<ParticleSystem> ParticleSystems = [];
+
     /// <summary>
     /// The current cam that renders
     /// </summary>
@@ -118,6 +120,11 @@ public class SceneRegistry
             UpdatableObjects.Add(updatable);
         }
 
+        if (component is ParticleSystem particleSystem)
+        {
+            ParticleSystems.Add(particleSystem);
+        }
+
         // Handle Renderers
         if (component is Renderer renderer)
         {
@@ -150,6 +157,11 @@ public class SceneRegistry
         if (component is IUpdates updatable)
         {
             UpdatableObjects.Remove(updatable);
+        }
+
+        if (component is ParticleSystem particleSystem)
+        {
+            ParticleSystems.Remove(particleSystem);
         }
 
         if (component is Renderer renderer)

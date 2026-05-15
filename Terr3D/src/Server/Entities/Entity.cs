@@ -73,7 +73,7 @@ public abstract class Entity : IThinker, IUpdates
         return component;
     }
 
-    private void AddComponent(Component component)
+    public void AddComponent(Component component)
     {
         component.Bind(this);
         components.Add(component);

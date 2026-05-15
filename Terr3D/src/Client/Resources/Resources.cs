@@ -11,6 +11,7 @@ public static class ResRegistry
         public const string FlatColor = "FlatColor";
         public const string Depth = "Depth";
         public const string ScreenTexture = "ScreenText";
+        public const string Particle = "Particle";
     }
 
     public static class Meshes

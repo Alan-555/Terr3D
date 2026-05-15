@@ -68,6 +68,9 @@ public class WorldSpawn : Entity
 
         boidManager = new(scene, "BoidManagerSingleton");
         //boidManager.SpawnBoids(32, 5);
+
+        //add rain
+        AddComponent(new ParticleSystem(5000, ResourceManager.Textures[ResRegistry.Textures.EmptyWhite]));
     }
     void GenerateChunks()
     {

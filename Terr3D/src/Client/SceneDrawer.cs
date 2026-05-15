@@ -16,19 +16,29 @@ public class SceneDrawer
 
     const float ShadowDistance = 32;
 
+    const float SunDistance = 32;
+
+    const float SunOrthoExtension = 25;
+
     public Scene scene;
 
     public SceneRegistry SceneRegistry { get; private set; }
 
     readonly DepthFrameBuffer depthBuffer = new(DepthBufferRes);
 
-    Texture depthBufferTexture;
+    Texture _depthBufferTexture;
+
+    ShaderProgram _depthShader;
+
+    ShaderProgram _fontShader;
 
     public SceneDrawer(Scene scene)
     {
         this.scene = scene;
         SceneRegistry = scene.SceneRegistry;
-        depthBufferTexture = new Texture(depthBuffer.depthMap);
+        _depthBufferTexture = new Texture(depthBuffer.depthMap);
+        _depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
+        _fontShader = ResourceManager.Shaders[ResRegistry.Shaders.Font];
     }
 
     /// <summary>
@@ -36,10 +46,10 @@ public class SceneDrawer
     /// </summary>
     uint _frame = 0;
 
-    public Renderer debugDepth;
 
-    public EmptyEntity debugCenter;
-
+    /// <summary>
+    /// Renders the entire scene to the default buffer
+    /// </summary>
     public void RenderScene()
     {
         var cam = SceneRegistry.CurrentCamera;
@@ -54,93 +64,105 @@ public class SceneDrawer
         if (Player.debugCull)
             viewProjMatrixForCulling = SceneRegistry.PlayerCam.ViewMatrix * SceneRegistry.PlayerCam.ProjectionMatrix;
 
-        var lightMatrix = DepthPass(ref viewMatrix, projectionMatrix);
+        //render to the light depth buffer and obtain the light matrix 
+        DepthPass(ref viewMatrix, projectionMatrix, out var lightMatrix);
 
-        if (debugDepth == null)
-        {
-            var e = new EmptyEntity(scene, "", false);
-            debugDepth = e.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_UI);
-            debugDepth.material = new ScreenTextureMaterial()
-            {
-                text = new(depthBuffer.depthMap),
-            };
-
-        }
+        //package the matrices
         MatrixPackage mat = new(ref viewMatrix, ref projectionMatrix, ref viewProjMatrixForCulling, ref orthoMatrix, ref lightMatrix);
 
+        //render the geometry using default shaders
         RenderGeometry(ref mat);
 
 
         //render UI pass
-        ResourceManager.Shaders[ResRegistry.Shaders.Font].Use();
+        _fontShader.Use();
         foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
         {
-            RenderShader(fontRenderer, ref mat, true, ResourceManager.Shaders[ResRegistry.Shaders.Font]);
+            RenderShader(fontRenderer, _fontShader, ref mat, true);
         }
 
         _frame++;
     }
 
-    Matrix4 DepthPass(ref Matrix4 viewMatrix, Matrix4 projectionMatrix)
+    //Renders the scene into a depth texture used for shadow mapping
+    void DepthPass(ref Matrix4 viewMatrix, Matrix4 projectionMatrix, out Matrix4 lightMatrix)
     {
+        //bring the camera far clip plane closer
         projectionMatrix.M33 = -(ShadowDistance + Camera.Near) / (ShadowDistance - Camera.Near);
         projectionMatrix.M43 = -(2.0f * ShadowDistance * Camera.Near) / (ShadowDistance - Camera.Near);
 
+        //compute the view-projection matrix
         var viewProjMatrix = viewMatrix * projectionMatrix;
-        var lightMatrix = CalculateLightMatrix(ref viewProjMatrix);
+
+        //compute the light matrix
+        lightMatrix = CalculateLightMatrix(ref viewProjMatrix);
+
+        //bind the depth buffer
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)depthBuffer);
         GL.Viewport(0, 0, DepthBufferRes, DepthBufferRes);
 
         GL.Clear(ClearBufferMask.DepthBufferBit);
 
-        var depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
+        //use the depth shader
+        _depthShader.Use();
 
-        depthShader.Use();
+        _depthShader.SetUniform("viewProjMatrix", ref lightMatrix);
 
-        depthShader.SetUniform("viewProjMatrix", ref lightMatrix);
+        //package the matrices
 
         MatrixPackage mat = new(ref lightMatrix);
-        RenderGeometry(ref mat, depthShader);
 
+        //and render to the buffer
+        RenderGeometry(ref mat, _depthShader);
+
+        //clean up
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
         GL.Viewport(0, 0, EngineWindow.Instance.ClientSize.X, EngineWindow.Instance.ClientSize.Y);
 
+        //technically we rendered a frame, so we tell the renderers to render again
         _frame++;
-
-        return lightMatrix;
     }
 
+    /// <summary>
+    /// Renders all visible scene geometry with the renderer's default shader and material or optionally with a specified shader override
+    /// </summary>
+    /// <param name="mat">The package of matrices to use</param>
+    /// <param name="shaderOverride">Optionally the shader to be used</param>
     void RenderGeometry(ref MatrixPackage mat, ShaderProgram? shaderOverride = null)
     {
 
-        //Gather all visible renderers
+        //gather all potentially visible renderers
         List<Renderer> worldRenderers = [];
 
-        //Static renderers
+        //static renderers
         worldRenderers = scene.Partitioner.QueryFrustum(mat.viewProjMatrix);
 
 
-        // Add visible dynamic renderers (simple frustum check)
+        //dynamic renderers
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
-            if (r.IsEnabled &&
-             !r.IsDestroyed &&
-             (
-                r.rendererClass == RendererClass.RENDERER_PERSISTENT ||
-                Volume_AABB.ClassifyVisibilityForFrustum(mat.viewProjMatrix, r.DynamicAABB) != Visibility.NONE
-             )
+            if (
+                r.IsEnabled &&  //has to be enabled
+                !r.IsDestroyed && //mustn't be destroyed
+                (
+                    r.rendererClass == RendererClass.RENDERER_PERSISTENT || //is either persistent or...
+                    Volume_AABB.ClassifyVisibilityForFrustum(mat.viewProjMatrix, r.DynamicAABB) != Visibility.NONE //... is potentially visible
+                )
             )
             {
+                //then do add it
                 worldRenderers.Add(r);
             }
         }
 
+        //if the shader is overridden
         if (shaderOverride != null)
         {
+            //use the shader and render all potentially visible renderers
             shaderOverride.Use();
             foreach (var renderer in worldRenderers)
             {
-                RenderShader(renderer, ref mat, false, shaderOverride);
+                RenderShader(renderer, shaderOverride, ref mat, false);
             }
         }
         else
@@ -153,38 +175,51 @@ public class SceneDrawer
                 shader.Use();
                 foreach (var renderer in group)
                 {
-                    RenderShader(renderer, ref mat, true, shader);
+                    RenderShader(renderer, shader, ref mat, true);
                 }
             }
         }
     }
-
-    void RenderShader(Renderer renderer, ref MatrixPackage mat, bool useMaterials, ShaderProgram shader)
+    /// <summary>
+    /// Renders a renderer to the bound buffer. The shader has to be activated prior!!
+    /// </summary>
+    /// <param name="renderer">The renderer to render</param>
+    /// <param name="shader">The shader to render it with</param>
+    /// <param name="mat">The matrices to use</param>
+    /// <param name="useMaterials">Flag whether to use the renderer's materials</param>
+    void RenderShader(Renderer renderer, ShaderProgram shader, ref MatrixPackage mat, bool useMaterials)
     {
-        //If the renderer is inactive, we do not draw it. Also, if it saw renderer already, we skip it as well
+        //if the renderer is inactive, we do not draw it. Also, if it saw renderer already, we skip it as well
         if (!renderer.IsEnabled || renderer.IsDestroyed || renderer.renderedOn == _frame) return;
 
         renderer.renderedOn = _frame;
 
-        //Upload common uniforms to the GPU and set flags
+        //upload common uniforms to the GPU and set flags
         PrepareUniformsAndFlags(shader, renderer, ref mat, useMaterials);
 
-        //Bind the VAO
+        //bind the VAO
         GL.BindVertexArray(renderer.mesh.VAO);
 
-        //Dispatch the draw call
+        //dispatch the draw call
         GL.DrawElements(PrimitiveType.Triangles, renderer.TriangleCount * 3, DrawElementsType.UnsignedInt, 0);
 
-        //Unbind the VAO
+        //unbind the VAO
         GL.BindVertexArray(0);
 
-        //Clean up
+        //clean up
         ClearFlagsAndUniforms(shader);
     }
 
+    /// <summary>
+    /// Uploads all the uniforms requested by the shader and potentially its materials
+    /// </summary>
+    /// <param name="shader">The shader to use</param>
+    /// <param name="renderer">The renderer to upload it for</param>
+    /// <param name="mat">The matrices</param>
+    /// <param name="useMaterials">A flag whether to upload the materials as well</param>
     void PrepareUniformsAndFlags(ShaderProgram shader, Renderer renderer, ref MatrixPackage mat, bool useMaterials)
     {
-        if (useMaterials && renderer.material != null)
+        if (useMaterials)
         {
             renderer.ApplyMaterial();
         }
@@ -251,11 +286,15 @@ public class SceneDrawer
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SHADOW_MAP))
         {
-            shader.SetUniform("shadowMap", ref depthBufferTexture, 31);
+            shader.SetUniform("shadowMap", ref _depthBufferTexture, 31);
             shader.SetUniform("lightMatrix", ref mat.lightMatrix);
         }
     }
 
+    /// <summary>
+    /// Restores the OpenGL state, should it have been modified
+    /// </summary>
+    /// <param name="shader">The shader that caused havoc</param>
     public void ClearFlagsAndUniforms(ShaderProgram shader)
     {
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SKY))
@@ -283,10 +322,17 @@ public class SceneDrawer
         }
     }
 
+    /// <summary>
+    /// Calculate the light matrix. This is a matrix that transforms worldspace coordinates into light space coordinates
+    /// </summary>
+    /// <param name="viewProjMatrix">The current camera's view-projection matrix</param>
+    /// <returns></returns>
     public Matrix4 CalculateLightMatrix(ref Matrix4 viewProjMatrix)
     {
+        //invert the view-projection matrix
         var ivpMat = viewProjMatrix.Inverted();
 
+        //the NDC corners
         Vector3[] corners = [
             new(-1, -1, -1),
             new(+1, -1, -1),
@@ -303,6 +349,7 @@ public class SceneDrawer
 
         Vector3 center = default;
 
+        //convert all NDC points into worldpsace coordinates and calculate the worldspace center of the camera frustum
         for (int i = 0; i < 8; i++)
         {
             var v4 = new Vector4(corners[i], 1) * ivpMat;
@@ -313,8 +360,11 @@ public class SceneDrawer
 
         center /= 8;
 
-        var lightPos = center + (scene.SceneRegistry.Worldspawn.SunDir * 32f);
-        Quaternion inverseSunRot = scene.SceneRegistry.Worldspawn.Sun.Transform.Rotation.Inverted();
+        //move the light space camera further away towards the sun
+        var lightPos = center + (SceneRegistry.Worldspawn.SunDir * SunDistance);
+
+        //compute the light view matrix
+        Quaternion inverseSunRot = SceneRegistry.Worldspawn.Sun.Transform.Rotation.Inverted();
 
         Matrix4 lightRotationMatrix = Matrix4.CreateFromQuaternion(inverseSunRot);
 
@@ -322,8 +372,10 @@ public class SceneDrawer
 
         var lightViewMatrix = lightTranslationMatrix * lightRotationMatrix;
 
-        Vector3 minPoint = new Vector3(float.PositiveInfinity);
-        Vector3 maxPoint = new Vector3(float.NegativeInfinity);
+        //calculate the light space aligned bounding box of the rendering camera frustum
+
+        Vector3 minPoint = new(float.PositiveInfinity);
+        Vector3 maxPoint = new(float.NegativeInfinity);
 
         for (int i = 0; i < 8; i++)
         {
@@ -334,17 +386,11 @@ public class SceneDrawer
             maxPoint = Vector3.ComponentMax(maxPoint, lightSpacePos);
         }
 
-        float worldUnitsPerTexel = (maxPoint.X - minPoint.X) / DepthBufferRes;
+        //expand the near and far clip planes to catch camera shadow casters
+        float zNear = -maxPoint.Z - SunOrthoExtension;
+        float zFar = -minPoint.Z + SunOrthoExtension;
 
-        minPoint.X = MathF.Floor(minPoint.X / worldUnitsPerTexel) * worldUnitsPerTexel;
-        maxPoint.X = MathF.Floor(maxPoint.X / worldUnitsPerTexel) * worldUnitsPerTexel;
-        minPoint.Y = MathF.Floor(minPoint.Y / worldUnitsPerTexel) * worldUnitsPerTexel;
-        maxPoint.Y = MathF.Floor(maxPoint.Y / worldUnitsPerTexel) * worldUnitsPerTexel;
-
-        float zMultiplier = 25.0f;
-        float zNear = -maxPoint.Z - zMultiplier;
-        float zFar = -minPoint.Z + zMultiplier;
-
+        //finally calculate the projection matrix and return the view-projection matrix
         var lightProjectionMatrix = Matrix4.CreateOrthographicOffCenter(
             minPoint.X, maxPoint.X,
             minPoint.Y, maxPoint.Y,

@@ -71,11 +71,10 @@ public class WorldGenerator
 
                 for (int x = 0; x < pixelRow.Length; x++)
                 {
+                    //retrieve the green channel value
                     byte pixel = pixelRow[x].G;
 
-                    if (pixel == 0) continue;
-
-                    //var modelEntity = new ModelEntity(worldSpawn.Onstage, $"TO_{mesh.IBO._resHandle}@{x},{y}", ResourceManager.Shaders[Resources.Shaders.Shaded], mesh, true);
+                    if (pixel == 0) continue; //no object
 
                     if (!WorldObjects.Models.TryGetValue(pixel, out var modelName))
                     {
@@ -93,7 +92,6 @@ public class WorldGenerator
 
                     var modelEntity = new ModelEntity(worldSpawn.Onstage, model);
 
-                    //modelEntity.Renderer.material = material;
                     var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
                     var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
                     var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
@@ -102,17 +100,6 @@ public class WorldGenerator
                     modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
                     modelEntity.ComputeStaticBB();
                     modelEntities.Add(modelEntity);
-
-                    /*if (pixel == WorldObjects.Rock)
-                    {
-                        var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
-                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
-                    }
-                    else if(pixel == WorldObjects.Tree)
-                    {
-                        var test = modelEntity.AddBoxCollider(new(0.9f, 2.1f, 0.9f), new(0, 1.2f, 0), true);
-                        new DebugDrawWireframe(worldSpawn.Onstage, "t", test, true);
-                    }*/
                 }
             }
         });

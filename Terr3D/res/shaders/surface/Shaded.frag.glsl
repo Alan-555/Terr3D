@@ -35,7 +35,7 @@ const vec3 sunColour = vec3(0.89, 0.81, 0.66);
 const vec3 dayAmbientColour = vec3(0.15, 0.2, 0.22);
 const vec3 nightAmbientColour = vec3(0.03, 0.05, 0.13);
 
-const float fogDensity = 0.0125;
+uniform float fogDensity;
 
 const float mapBorder = 50;
 uniform float worldHalfExtents;
@@ -111,6 +111,8 @@ float InShadow() {
 }
 
 vec3 Fog(vec3 finalColour) {
+    if(fogDensity == 0)
+        return finalColour;
     float camera_dx = max(0.0, abs(camPos.x) - (worldHalfExtents - mapBorder));
     float camera_dz = max(0.0, abs(camPos.z) - (worldHalfExtents - mapBorder));
     float camera_fromInner = sqrt(camera_dx * camera_dx + camera_dz * camera_dz);

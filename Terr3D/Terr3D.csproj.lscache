@@ -106,6 +106,7 @@ src/
   FreeCamera.cs
   ModelEntity.cs
   Player.cs
+  WeatherController.cs
   WorldSpawn.cs
  Server/
   Modules/ConsoleCommands.cs

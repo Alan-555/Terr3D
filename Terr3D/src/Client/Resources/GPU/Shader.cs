@@ -99,7 +99,11 @@ public class ShaderProgram : GPU_Resource
     {
         GL.UseProgram(this);
     }
-
+    public void SetUniformNoRef<T>(string name, T value, int unit = -1)
+    {
+        T val = value;
+        SetUniform(name, ref val, unit);
+    }
     /// <summary>
     /// Sets a specific uniform
     /// </summary>
@@ -141,7 +145,7 @@ public class ShaderProgram : GPU_Resource
 
     void SetTexture(int location, Texture tex, int unit)
     {
-        if(unit == -1)
+        if (unit == -1)
         {
             throw new ArgumentException("Unit was not specified!");
         }

@@ -1,6 +1,7 @@
 using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
+using Terr3D.Server.Shared;
 using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
@@ -28,6 +29,9 @@ public class Boid : Entity
 
     float turnFactor = 0.2f;
 
+    float avoidanceStrength = 5f;
+    float avoidanceLookahead = 10f;
+
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
@@ -40,6 +44,8 @@ public class Boid : Entity
         otherVisibleBoids = [.. YieldOtherVisibleBoids(sensoryRadius)];
         velocity += Alignment() * alignmentStrength;
         velocity += Cohesion() * cohesionStrength;
+
+        velocity += AvoidObstacles() * avoidanceStrength;
 
         StayWithinBounds();
 
@@ -126,6 +132,23 @@ public class Boid : Entity
 
     }
 
+    Vector3 AvoidObstacles()
+    {
+        if (velocity.LengthSquared < 0.001f) return default;
+
+        Ray forwardRay = new Ray(Transform.Position, velocity);
+        if (Onstage.Partitioner.Raycast(forwardRay, out var hit))
+        {
+            if (hit.Distance < avoidanceLookahead)
+            {
+                float forceFactor = 1.0f - (hit.Distance / avoidanceLookahead);
+                return hit.Normal * forceFactor;
+            }
+        }
+
+        return default;
+    }
+
     void StayWithinBounds()
     {
         var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
@@ -140,7 +163,7 @@ public class Boid : Entity
 
         if (Transform.Position.Y < Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position))
             velocity.Y += turnFactor * 5;
-        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 5)
+        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1)
             velocity.Y -= turnFactor;
     }
 }

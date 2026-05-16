@@ -67,7 +67,7 @@ public class DebugConsole
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            if(parameters[i].IsOptional && args.Length <= i)
+            if (parameters[i].IsOptional && args.Length <= i)
             {
                 result.Add(parameters[i].DefaultValue!);
                 continue;
@@ -112,20 +112,26 @@ public class DebugConsole
         Player.debugCull = !Player.debugCull;
     }
 
-    [ConsoleCommand("phybox","Spawns a physics box")]
+    [ConsoleCommand("phybox", "Spawns a physics box")]
     public void DebugSpawnBox()
     {
-        var box = new Entities.DebugEntity(scene, "box"+(int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
-        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
+        var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
+        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0, 10, 0);
         var p = box.AddComponent<Components.Physics>();
-        p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1,1,1), default));
+        p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
         (new Entities.DebugDrawWireframe(scene, "box wire", p.Collider, false)).Transform.SetParent(box.Transform);
     }
 
-    [ConsoleCommand("boids","Spawns the desired amount of boids in the desired radius")]
+    [ConsoleCommand("boids", "Spawns the desired amount of boids in the desired radius")]
     public void DebugSpawnBoids(int num, int radius)
     {
         scene.SceneRegistry.Worldspawn.boidManager.SpawnBoids(num, radius);
+    }
+
+    [ConsoleCommand("fog", "Change the fog density")]
+    public void DebugSpawnBoids(float density)
+    {
+        WeatherController.FogDensity = density;
     }
 
     [ConsoleCommand("ent_remove", "Kills the specified entity")]
@@ -139,9 +145,9 @@ public class DebugConsole
     public void SceneTp(string entName, float x, float y, float z)
     {
         var ent = GetEntity(entName) ?? throw new("Entity not found");
-        ent.Transform.Position  = (x,y,z);
+        ent.Transform.Position = (x, y, z);
     }
-    
+
 
     [ConsoleCommand("ent_dump", "Dumps all dynamic/static entities")]
     public string SceneEntDump(bool reqStatic = false)
@@ -149,7 +155,7 @@ public class DebugConsole
         string ret = "";
         foreach (var entity in scene.SceneRegistry.Entities)
         {
-            if(reqStatic && !entity.IsStatic || !reqStatic && entity.IsStatic) continue;
+            if (reqStatic && !entity.IsStatic || !reqStatic && entity.IsStatic) continue;
             ret += entity.ToString() + "\n";
         }
 
@@ -195,7 +201,7 @@ public class DebugConsole
     [ConsoleCommand("ent_create", "Creates a new entity")]
     public void SceneEntNew(string name, params object[] args)
     {
-        var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t=>t.Name == name);
+        var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t => t.Name == name);
 
         if (entType != null)
         {
@@ -212,7 +218,7 @@ public class DebugConsole
     [ConsoleCommand("ent_bind", "Attaches a new component to an entity")]
     public void SceneNewComponent(string entName, string classname, params object[] args)
     {
-        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t=>t.Name == classname);
+        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classname);
         var entity = GetEntity(entName) ?? throw new("Entity not found");
         if (compType != null)
         {

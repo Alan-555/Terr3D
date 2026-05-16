@@ -337,6 +337,8 @@ public class SceneDrawer
         {
             if (_skyBufferTexture != null)
                 shader.SetUniform("skyTexture", ref _skyBufferTexture, 30);
+            var half = SceneRegistry.Worldspawn.TerrainSize / 2f;
+            shader.SetUniform("worldHalfExtents", ref half);
         }
     }
 

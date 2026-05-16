@@ -32,7 +32,7 @@ public static class Profiler
 
     public static void Start(ProfilerPhase id)
     {
-        if(!Program.DEBUG_FLAG) return;
+        if(!Program.DEBUG_FLAG || true) return;
         if (!_hierarchy.TryGetValue(id, out ProfilerPhase requiredParent))
         {
             throw new ArgumentException($"ProfilerPhase {id} is not defined in the hierarchy.");
@@ -57,7 +57,7 @@ public static class Profiler
 
     private static void EndCurrent()
     {
-        if(!Program.DEBUG_FLAG) return;
+        if(!Program.DEBUG_FLAG || true) return;
         if (_stack.Count == 0) return;
 
         var block = _stack.Pop();
@@ -68,7 +68,7 @@ public static class Profiler
 
     public static void EndAll()
     {
-        if(!Program.DEBUG_FLAG) return;
+        if(!Program.DEBUG_FLAG || true) return;
         while (_stack.Count > 0)
         {
             EndCurrent();

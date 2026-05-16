@@ -112,6 +112,8 @@ src/
    CollisionData.cs
    FlatColorMaterial.cs
    IThinker.cs
+   Ray.cs
+   RaycastHit.cs
    Volume_AABB.cs
   World/
    FrustumCulling.cs

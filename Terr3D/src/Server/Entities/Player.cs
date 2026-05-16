@@ -90,6 +90,15 @@ public class Player : Entity
         {
             EngineWindow.Instance.CursorState =  CursorState.Grabbed;
         }
+        else if (Program.DEBUG_FLAG && EngineWindow.Instance.IsKeyPressed(Keys.R))
+        {
+            if(Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, playerCamera.Transform.Forward), out var hit))
+            {
+                Diagnostics.Debug($"Hit "+hit);
+            }
+        }
+
+
 
         if(physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f,0.01f,0.01f))))
             worldModelMesh.SetEnabled(false);

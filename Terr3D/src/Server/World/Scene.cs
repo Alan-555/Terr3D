@@ -15,7 +15,6 @@ public class Scene
     public SpacePartitioner Partitioner { get; private set; }
 
 
-
     /// <summary>
     /// Initialises the world
     /// </summary>
@@ -36,6 +35,8 @@ public class Scene
         //Spawn canvas
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
+
+        worldSpawn.AddComponent(new RainParticleSystem(5000));
 
         Diagnostics.Info("Scene init done");
     }

@@ -37,4 +37,9 @@ public abstract class Collider(bool isStatic = false) : Component
     /// Checks collision against an AABB and returns normal and depth for physics resolution.
     /// </summary>
     public abstract CollisionData Collide(Volume_AABB aabb);
+
+    /// <summary>
+    /// Checks if a ray intersects this collider.
+    /// </summary>
+    public abstract bool Raycast(Ray ray, out RaycastHit hit);
 }

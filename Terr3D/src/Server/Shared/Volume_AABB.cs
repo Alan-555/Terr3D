@@ -56,6 +56,28 @@ public struct Volume_AABB
                Math.Abs(Position.Z - other.Position.Z) <= (HalfExtents.Z + other.HalfExtents.Z);
     }
 
+    public bool Intersects(Ray ray, out float distance)
+    {
+        float t1 = (MinPoint.X - ray.Origin.X) * ray.InvDirection.X;
+        float t2 = (MaxPoint.X - ray.Origin.X) * ray.InvDirection.X;
+        float t3 = (MinPoint.Y - ray.Origin.Y) * ray.InvDirection.Y;
+        float t4 = (MaxPoint.Y - ray.Origin.Y) * ray.InvDirection.Y;
+        float t5 = (MinPoint.Z - ray.Origin.Z) * ray.InvDirection.Z;
+        float t6 = (MaxPoint.Z - ray.Origin.Z) * ray.InvDirection.Z;
+
+        float tmin = Math.Max(Math.Max(Math.Min(t1, t2), Math.Min(t3, t4)), Math.Min(t5, t6));
+        float tmax = Math.Min(Math.Min(Math.Max(t1, t2), Math.Max(t3, t4)), Math.Max(t5, t6));
+
+        if (tmax < 0 || tmin > tmax || float.IsNaN(tmax))
+        {
+            distance = 0;
+            return false;
+        }
+
+        distance = tmin < 0 ? tmax : tmin;
+        return true;
+    }
+
     public bool IntersectsInfHeight(Volume_AABB other)
     {
         return Math.Abs(Position.X - other.Position.X) <= (HalfExtents.X + other.HalfExtents.X) &&

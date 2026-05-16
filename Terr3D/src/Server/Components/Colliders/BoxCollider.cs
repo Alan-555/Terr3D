@@ -75,6 +75,49 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
         return PerformSATDetailed(aabb.Position, axesA, axesB, HalfExtents, aabb.HalfExtents);
     }
 
+    public override bool Raycast(Ray ray, out RaycastHit hit)
+    {
+        //transform the ray to the local space
+        Quaternion invRot = Transform.Rotation.Inverted();
+        Vector3 localOrigin = Vector3.Transform(ray.Origin - Center, invRot);
+        Vector3 localDir = Vector3.Transform(ray.Direction, invRot);
+
+        Ray localRay = new(localOrigin, localDir);
+        Volume_AABB localAABB = new(Vector3.Zero, HalfExtents);
+
+        //if the local ray intersects
+        if (localAABB.Intersects(localRay, out float distance))
+        {
+            Vector3 localHitPoint = localRay.Origin + localRay.Direction * distance;
+            Vector3 localNormal;
+
+            float dx = MathF.Abs(MathF.Abs(localHitPoint.X) - HalfExtents.X);
+            float dy = MathF.Abs(MathF.Abs(localHitPoint.Y) - HalfExtents.Y);
+            float dz = MathF.Abs(MathF.Abs(localHitPoint.Z) - HalfExtents.Z);
+
+            if (dx < dy && dx < dz) localNormal = new Vector3(MathF.Sign(localHitPoint.X), 0, 0);
+            else if (dy < dz) localNormal = new Vector3(0, MathF.Sign(localHitPoint.Y), 0);
+            else localNormal = new Vector3(0, 0, MathF.Sign(localHitPoint.Z));
+
+            hit = new RaycastHit
+            {
+                Hit = true,
+                Position = ray.Origin + ray.Direction * distance,
+                Normal = Vector3.Transform(localNormal, Transform.Rotation).Normalized(),
+                Distance = distance,
+                Collider = this
+            };
+
+            //assume uniform scale TODO: stop assuming >:( (especially since I know it may not have a uniform scale)
+            hit.Distance = (hit.Position - ray.Origin).Length;
+
+            return true;
+        }
+
+        hit = RaycastHit.NoHit;
+        return false;
+    }
+
     private CollisionData PerformSATDetailed(Vector3 otherCenter, Vector3[] axesA, Vector3[] axesB, Vector3 halfA, Vector3 halfB)
     {
         Vector3 distance = otherCenter - Center;

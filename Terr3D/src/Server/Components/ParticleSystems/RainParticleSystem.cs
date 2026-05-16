@@ -9,10 +9,13 @@ namespace Terr3D.Server.Components;
 public class RainParticleSystem : ParticleSystem
 {
     readonly Vector3 _extents = new(15, 10, 15);
+    float[] _obstacles;
     const float rainSpawnHeightExtension = 1;
+
 
     public RainParticleSystem(int numParticles) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
     {
+        _obstacles = new float[numParticles];
     }
 
     float RandomValNegToPos()
@@ -28,7 +31,8 @@ public class RainParticleSystem : ParticleSystem
     {
         var cam = Entity.Onstage.SceneRegistry.PlayerCam;
         Vector3 camPos = cam.Transform.Position;
-        _instances[i].Position = new Vector3(
+        ref var pos = ref _instances[i].Position;
+        pos = new Vector3(
             RandomValNegToPos(),
             1 + RandomValNormalised() * rainSpawnHeightExtension,
             RandomValNegToPos()
@@ -36,6 +40,12 @@ public class RainParticleSystem : ParticleSystem
 
         _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f;
         _instances[i].Alpha = RandomValNormalised() * 0.3f + 0.1f;
+
+        if(Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))
+            _obstacles[i] = hit.Position.Y;
+        else
+            _obstacles[i] = -100;
+        
     }
 
     public override void OnUpdate(float dt)
@@ -48,12 +58,14 @@ public class RainParticleSystem : ParticleSystem
             ref var instance = ref _instances[i];
             instance.Position.Y -= 50 * dt;
             if (
-                instance.Position.Y < min.Y/2 ||
+                instance.Position.Y < min.Y / 2 ||
 
                 instance.Position.X < min.X ||
                 instance.Position.Z < min.Z ||
                 instance.Position.X > max.X ||
-                instance.Position.Z > max.Z
+                instance.Position.Z > max.Z ||
+
+                instance.Position.Y < _obstacles[i]
             )
             {
                 ResetParticle(i);

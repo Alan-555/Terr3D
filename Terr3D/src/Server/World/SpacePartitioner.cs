@@ -32,6 +32,83 @@ public class SpacePartitioner
         return [..colliders];
     }
 
+    /// <summary>
+    /// Casts the passed ray
+    /// </summary>
+    /// <param name="ray">The ray to raycast with</param>
+    /// <param name="hit">The hit info</param>
+    /// <returns> true if it hit something, false otherwise</returns>
+    public bool Raycast(Ray ray, out RaycastHit hit)
+    {
+        hit = RaycastHit.NoHit;
+        return Raycast(ray, ref hit, _rootNode);
+    }
+
+    private bool Raycast(Ray ray, ref RaycastHit closestHit, QuadTreeNode node)
+    {
+        //if the ray does not intersect with the node at all, exit early
+        if (!node.volume.Intersects(ray, out float distance))
+            return false;
+
+        //if the distance is further than the closest hit, return
+        if (distance >= closestHit.Distance)
+            return false;
+
+        bool hitAnything = false;
+
+        //if it is a leaf we iterate the leaf colliders and raycast them
+        if (node.isLeaf)
+        {
+            foreach (var collider in node.colliders!)
+            {
+                if (collider.Raycast(ray, out var hit))
+                {
+                    if (hit.Distance < closestHit.Distance)
+                    {
+                        closestHit = hit;
+                        hitAnything = true;
+                    }
+                }
+            }
+        }
+        else
+        {
+            //sort the intersecting children based on distance
+            (QuadTreeNode node, float dist)[] childDistances = new (QuadTreeNode, float)[4];
+            for (int i = 0; i < 4; i++)
+            {
+                if (node.children[i].volume.Intersects(ray, out float d))
+                    childDistances[i] = (node.children[i], d);
+                else
+                    childDistances[i] = (node.children[i], float.MaxValue);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = i + 1; j < 4; j++)
+                {
+                    if (childDistances[i].dist > childDistances[j].dist)
+                    {
+                        (childDistances[i], childDistances[j]) = (childDistances[j], childDistances[i]);
+                    }
+                }
+            }
+
+            foreach (var child in childDistances)
+            {
+                //the child is behind our closest hit - break
+                if (child.dist >= closestHit.Distance) break;
+
+                //test child
+                if (Raycast(ray, ref closestHit, child.node))
+                {
+                    hitAnything = true;
+                }
+            }
+        }
+
+        return hitAnything;
+    }
+
     void QueryFrustum(Matrix4 viewProjMatrix, List<Renderer> renderers, QuadTreeNode node)
     {
         var classification = Volume_AABB.ClassifyVisibilityForFrustum(viewProjMatrix, node.volume);

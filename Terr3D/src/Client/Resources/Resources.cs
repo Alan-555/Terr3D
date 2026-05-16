@@ -31,5 +31,6 @@ public static class ResRegistry
         public const string FontAtlas = "fontAtlas.png";
         public const string EmptyWhite = "emptyWhite.png";
         public const string Tree = "tree.png";
+        public const string Particle = "particle.png";
     }
 }

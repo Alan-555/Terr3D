@@ -86,7 +86,9 @@ src/
   Component.cs
   DebugRotate.cs
   FontRenderer.cs
-  ParticleSystem.cs
+  ParticleSystems/
+   ParticleSystem.cs
+   RainParticleSystem.cs
   Physics.cs
   Renderer.cs
   Transform.cs

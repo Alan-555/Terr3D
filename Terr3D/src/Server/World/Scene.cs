@@ -21,6 +21,11 @@ public class Scene
     /// </summary>
     public void InitWorld()
     {
+        //Spawn player
+        Player player = new Player(this, "Player");
+
+        SceneRegistry.CurrentCamera = player.playerCamera;
+
         Diagnostics.Info("Initialising world...");
         WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
 
@@ -31,11 +36,6 @@ public class Scene
         //Spawn canvas
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
-
-        //Spawn player
-        Player player = new Player(this, "Player");
-
-        SceneRegistry.CurrentCamera = player.playerCamera;
 
         Diagnostics.Info("Scene init done");
     }
@@ -79,7 +79,7 @@ public class Scene
         }
     }
 
-    
+
 
     public void DestroyScene()
     {

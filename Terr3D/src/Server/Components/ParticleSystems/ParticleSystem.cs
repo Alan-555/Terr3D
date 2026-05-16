@@ -7,16 +7,18 @@ using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
 
-public class ParticleSystem : Component, IUpdates
+public abstract class ParticleSystem : Component, IUpdates
 {
-    private ParticleInstanceData[] _instances;
+    protected ParticleInstanceData[] _instances;
     private int _instanceVBO;
     private int _vao;
     private Mesh _baseMesh;
     private ShaderProgram _shader;
     private Texture _texture;
 
-    private int _count;
+    protected int _count;
+
+    
 
     public ParticleSystem(int numParticles, Texture texture)
     {
@@ -27,8 +29,9 @@ public class ParticleSystem : Component, IUpdates
         _texture = texture;
 
         InitGPU();
-        InitParticles();
     }
+
+    public abstract override void OnInitialise();
 
     private void InitGPU()
     {
@@ -77,50 +80,8 @@ public class ParticleSystem : Component, IUpdates
         GL.BindVertexArray(0);
     }
 
-    private void InitParticles()
-    {
-        for (int i = 0; i < _count; i++)
-        {
-            ResetParticle(i, true);
-        }
-    }
 
-    private void ResetParticle(int i, bool randomY = false)
-    {
-        float range = 100f;
-        var cam = Entity.Onstage.SceneRegistry.CurrentCamera;
-        if (cam == null) return;
-
-        Vector3 camPos = cam.Transform.Position;
-
-        _instances[i].Position = new Vector3(
-            (float)Random.Shared.NextDouble() * range - range / 2f,
-            randomY ? (float)Random.Shared.NextDouble() * 50f : 50f,
-            (float)Random.Shared.NextDouble() * range - range / 2f
-        ) + camPos;
-
-        _instances[i].Scale = (float)Random.Shared.NextDouble() * 0.5f + 0.5f;
-        _instances[i].Alpha = (float)Random.Shared.NextDouble() * 0.3f + 0.1f;
-    }
-
-    public void OnUpdate(float dt)
-    {
-        var cam = Entity.Onstage.SceneRegistry.CurrentCamera;
-        Vector3 camPos = cam.Transform.Position;
-        float range = 100f;
-
-        for (int i = 0; i < _count; i++)
-        {
-            _instances[i].Position.Y -= 50f * dt;
-
-            if (_instances[i].Position.Y < camPos.Y - 10f ||
-                MathF.Abs(_instances[i].Position.X - camPos.X) > range / 2f ||
-                MathF.Abs(_instances[i].Position.Z - camPos.Z) > range / 2f)
-            {
-                ResetParticle(i);
-            }
-        }
-    }
+    
 
     public void Render(ref Matrix4 view, ref Matrix4 projection)
     {
@@ -156,6 +117,8 @@ public class ParticleSystem : Component, IUpdates
         GL.DeleteBuffer(_instanceVBO);
         GL.DeleteVertexArray(_vao);
     }
+
+    public abstract void OnUpdate(float dt);
 }
 
 

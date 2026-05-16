@@ -70,7 +70,7 @@ public class WorldSpawn : Entity
         //boidManager.SpawnBoids(32, 5);
 
         //add rain
-        AddComponent(new ParticleSystem(5000, ResourceManager.Textures[ResRegistry.Textures.EmptyWhite]));
+        AddComponent(new RainParticleSystem(5000));
     }
     void GenerateChunks()
     {

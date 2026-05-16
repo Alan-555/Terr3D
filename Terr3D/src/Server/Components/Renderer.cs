@@ -34,6 +34,14 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
     /// </summary>
     public uint renderedOn = 1;
 
+    public override void OnInitialise()
+    {
+        if (Entity.IsStatic && rendererClass == RendererClass.RENDERER_DYNAMIC)
+            Diagnostics.Warn("Creating a dynamic renderer on a static object!");
+        if (!Entity.IsStatic && rendererClass == RendererClass.RENDERER_STATIC)
+            Diagnostics.Error("Creating a static renderer on a dynamic object!");
+    }
+
     /// <summary>
     /// Computes and caches the axis aligned bounding box. Supports all transformations
     /// </summary>

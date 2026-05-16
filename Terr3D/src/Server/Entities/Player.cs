@@ -47,7 +47,7 @@ public class Player : Entity
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
-        worldModelMesh = playerMesh.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]);
+        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]));
         worldModelMesh.material = new ShadedMaterial()
         {
           diffuse = (1,1,1),
@@ -61,7 +61,7 @@ public class Player : Entity
         //So player can move
         physics = AddComponent<Physics>();
         physics.Friction = 30;
-        physics.Collider = AddAABB_Collider(new(0.25f, 1.8f/2f, 0.25f), new(0,1.8f/2f,0));
+        physics.Collider = AddComponent(new AABB_Collider(new Vector3(0.25f, 1.8f/2f, 0.25f), new Vector3(0,1.8f/2f,0)));
         _ = new DebugDrawWireframe(scene, "PlrCollider", physics.Collider, false);
 
         //Free cam feature

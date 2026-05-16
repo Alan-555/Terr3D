@@ -14,7 +14,7 @@ public class ModelEntity : Entity
     public Renderer Renderer {get; private set;}
     public ModelEntity(Scene scene, string name, ShaderProgram shader, Mesh mesh, bool isStatic = false) : base(scene, name, isStatic)
     {
-        Renderer = AddRenderer(shader, mesh, isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC);
+        Renderer = AddComponent(new Renderer(shader, mesh, isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC));
     }
 
     public ModelEntity(Scene scene, ModelDefinition definition) : base(scene, $"{definition.Name}", definition.Properties.IsStatic)
@@ -28,7 +28,7 @@ public class ModelEntity : Entity
             mesh = ResourceManager.Meshes[ResRegistry.Meshes.Cube];
         }
         
-        Renderer = AddRenderer(ResourceManager.Shaders[definition.Material.Shader], mesh, definition.Properties.IsStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC);
+        Renderer = AddComponent(new Renderer(ResourceManager.Shaders[definition.Material.Shader], mesh, definition.Properties.IsStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC));
 
         var mat = definition.Material.Properties;
 
@@ -52,7 +52,7 @@ public class ModelEntity : Entity
                 {
                     Vector3 center = new(col.Center[0], col.Center[1], col.Center[2]);
                     Vector3 halfExtents = new(col.HalfExtents[0], col.HalfExtents[1], col.HalfExtents[2]);
-                    var c = AddBoxCollider(halfExtents * 2, center, definition.Properties.IsStatic);
+                    var c = AddComponent(new BoxCollider(halfExtents * 2, center, definition.Properties.IsStatic));
                     new DebugDrawWireframe(scene, "t", c, false);
                 }
             }

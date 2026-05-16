@@ -60,7 +60,7 @@ public class WorldSpawn : Entity
 
         
         //Add a sky quad
-        AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDERER_PERSISTENT);
+        AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDERER_PERSISTENT));
         Sun = new EmptyEntity(scene, "Sun", false);
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
@@ -87,7 +87,7 @@ public class WorldSpawn : Entity
         {
             var ent = new TerrainEntity(Onstage, $"TerrainChunk{pos}", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            var r = ent.AddRenderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], mesh, RendererClass.RENDERER_STATIC);
+            var r = ent.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], mesh, RendererClass.RENDERER_STATIC));
             r.material = mat;
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);

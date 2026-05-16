@@ -1,7 +1,9 @@
 using System.Data;
 using System.Globalization;
 using System.Reflection;
+using OpenTK.Mathematics;
 using Terr3D.Client;
+using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
 using Terr3D.Server.World;
 using Terr3D.Utils;
@@ -116,7 +118,7 @@ public class DebugConsole
         var box = new Entities.DebugEntity(scene, "box"+(int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0,10,0);
         var p = box.AddComponent<Components.Physics>();
-        p.Collider = box.AddAABB_Collider(new(1,1,1), default);
+        p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1,1,1), default));
         (new Entities.DebugDrawWireframe(scene, "box wire", p.Collider, false)).Transform.SetParent(box.Transform);
     }
 

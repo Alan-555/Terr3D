@@ -68,52 +68,16 @@ public abstract class Entity : IThinker, IUpdates
     /// <returns>The instantiated and attached entity</returns>
     public T AddComponent<T>() where T : Component, new()
     {
-        var component = new T();
-        AddComponent(component);
-        return component;
+        return AddComponent(new T());
     }
 
-    public void AddComponent(Component component)
+    public T AddComponent<T>(T component) where T : Component
     {
         component.Bind(this);
         components.Add(component);
         Onstage.SceneRegistry.RegisterComponent(component);
-    }
-
-    /// <summary>
-    /// Adds a new renderer with the specified params
-    /// </summary>
-    /// <param name="shader">The shader program to use</param>
-    /// <param name="mesh">The mesh to render</param>
-    /// <param name="isStatic">Whether it is a static renderer subject to culling</param>
-    /// <returns>Returns the instantiated and attached renderer</returns>
-    public Renderer AddRenderer(ShaderProgram shader, Mesh mesh, RendererClass rendererClass = RendererClass.RENDERER_DYNAMIC)
-    {
-        if(IsStatic && rendererClass == RendererClass.RENDERER_DYNAMIC)
-            Diagnostics.Warn("Creating a dynamic renderer on a static object!");
-        if(!IsStatic && rendererClass == RendererClass.RENDERER_STATIC)
-            Diagnostics.Error("Creating a static renderer on a dynamic object!");            
-        var renderer = new Renderer(shader, mesh, rendererClass);
-        AddComponent(renderer);
-        return renderer;
-    }
-
-    /// <summary>
-    /// Adds a new BoxCollider with the specified params
-    /// </summary>
-    /// <returns>Returns the instantiated and attached BoxCollider</returns>
-    public BoxCollider AddBoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false)
-    {
-        var collider = new BoxCollider(halfExtents, centerOffset, isStatic);
-        AddComponent(collider);
-        return collider;
-    }
-
-    public AABB_Collider AddAABB_Collider(Vector3 halfExtents, Vector3 centerOffset, bool isStatic = false)
-    {
-        var collider = new AABB_Collider(halfExtents, centerOffset, isStatic);
-        AddComponent(collider);
-        return collider;
+        component.OnInitialise();
+        return component;
     }
 
     void IThinker.OnTransformUpdate()

@@ -211,4 +211,6 @@ public enum CommonBehaviourFlags
     USE_MODEL_MATRIX = 1024,
 
     USE_SHADOW_MAP = 2048,
+
+    USE_SKY_FOG = 4096,
 }

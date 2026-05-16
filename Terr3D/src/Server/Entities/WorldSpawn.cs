@@ -30,6 +30,8 @@ public class WorldSpawn : Entity
 
     public Entity Sun;
 
+    public readonly Renderer Sky;
+
     public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
 
     List<TerrainEntity> terrainEntities = [];
@@ -60,7 +62,9 @@ public class WorldSpawn : Entity
 
         
         //Add a sky quad
-        AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDERER_PERSISTENT));
+        Sky = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
+
+
         Sun = new EmptyEntity(scene, "Sun", false);
         Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 

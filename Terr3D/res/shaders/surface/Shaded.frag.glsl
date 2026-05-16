@@ -29,9 +29,13 @@ uniform Light plrLight;
 uniform sampler2D shadowMap;
 uniform mat4 lightMatrix;
 
+uniform sampler2D skyTexture;
+
 const vec3 sunColour = vec3(0.89, 0.81, 0.66);
 const vec3 dayAmbientColour = vec3(0.15, 0.2, 0.22);
 const vec3 nightAmbientColour = vec3(0.03, 0.05, 0.13);
+
+const float fogDensity = 0.0125;
 
 //computes a colour for a dir or point light
 vec3 ComputeColour(vec3 camDir, vec3 _lightColour, vec4 _lightPos, float _lightIntensity) {
@@ -106,6 +110,7 @@ float InShadow() {
 void main() {
     float dayValue = (sunDir.y + 1) / 2.0;
     vec3 camDir = normalize(camPos - worldPos);
+    vec3 viewDir = -camDir;
 
     //dir lighting
     vec3 sunColour = ComputeColour(camDir, sunColour, vec4(sunDir, 0), 0.75) * dayValue;
@@ -123,6 +128,12 @@ void main() {
         shadow = max(0.25, 1 - InShadow());
     vec3 finalColour = (ambientColour + dynamicLights + sunColour * shadow + moonColour) * texture2D(material.albedo, uv).xyz;
 
-    FragColor = vec4(finalColour, 0);
+    //exponential fog
+    float fogDistance = length(camPos - worldPos);
+    float fogFactor = exp(-fogDensity * fogDistance);
+    vec2 screenUV = gl_FragCoord.xy / textureSize(skyTexture, 0);
+    vec3 skyFogColour = texture(skyTexture, screenUV).rgb;
+    finalColour = mix(skyFogColour, finalColour, fogFactor);
 
+    FragColor = vec4(finalColour, 1.0);
 }

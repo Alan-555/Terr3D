@@ -56,6 +56,8 @@ public class SceneRegistry
     /// </summary>
     public Camera PlayerCam { get; set; }
 
+    public Renderer Sky => Worldspawn.Sky;
+
     public void SetWorldSpawn(WorldSpawn worldspawn)
     {
         Worldspawn = worldspawn;

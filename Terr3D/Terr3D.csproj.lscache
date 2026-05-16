@@ -63,6 +63,7 @@ src/Client/
   Material.cs
   ModelDefinition.cs
  Resources/GPU/
+  ColorFrameBuffer.cs
   DepthFrameBuffer.cs
   GPU_Resource.cs
   Mesh.cs

@@ -23,6 +23,8 @@ const float starDensity = 0.03;
 
 const float starSpawnThreshold = 0.6;
 
+const float horizonThreshold = -0.25;
+
 mat3 getRotationMatrix(vec3 inDir) {//TODO: port this horrible mess to the CPU
     vec3 up = vec3(0.0, 1.0, 0.0);
     vec3 v = cross(up, inDir);
@@ -56,6 +58,10 @@ void main() {
     //normalise to [0,1]
     rotatedDir = (rotatedDir + 1) / 2.0;
 
+    /*if(viewDirNormalised.y < horizonThreshold){
+        FragColor = vec4(0);
+        return;
+    }*/
     //normalise to [0,1]
     float dayValue = (sunDir.y + 1) / 2.0;
 
@@ -99,5 +105,9 @@ void main() {
             resColour += star * starIntensity;
         }
     }
+    /*if(viewDirNormalised.y <= 0){
+        resColour = mix(resColour, vec3(0), 1.0 / horizonThreshold * max(viewDirNormalised.y, horizonThreshold));
+    }*/
+
     FragColor = vec4(resColour, 1.0);
 }

@@ -28,6 +28,9 @@ public class SceneDrawer
 
     Texture _depthBufferTexture;
 
+    ColourFrameBuffer? _skyBuffer;
+    Texture? _skyBufferTexture;
+
     ShaderProgram _depthShader;
 
     ShaderProgram _fontShader;
@@ -70,6 +73,9 @@ public class SceneDrawer
         //package the matrices
         MatrixPackage mat = new(ref viewMatrix, ref projectionMatrix, ref viewProjMatrixForCulling, ref orthoMatrix, ref lightMatrix);
 
+        //draw the sky to a buffer
+        DrawSky(ref mat);
+
         //render the geometry using default shaders
         RenderGeometry(ref mat);
 
@@ -87,6 +93,39 @@ public class SceneDrawer
         }
 
         _frame++;
+    }
+
+    void DrawSky(ref MatrixPackage mat)
+    {
+        var size = EngineWindow.Instance.ClientSize;
+        //update size
+        if (_skyBuffer == null || _skyBuffer.Width != size.X || _skyBuffer.Height != size.Y)
+        {
+            _skyBuffer?.Dispose();
+            _skyBuffer = new ColourFrameBuffer(size.X, size.Y);
+            _skyBufferTexture = new Texture(_skyBuffer.colourTexture);
+        }
+
+        var skyRenderer = SceneRegistry.Sky;
+
+        //bind the sky colour buffer
+        GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)_skyBuffer);
+        GL.Viewport(0, 0, _skyBuffer.Width, _skyBuffer.Height);
+        GL.Clear(ClearBufferMask.ColorBufferBit);
+
+        skyRenderer.ShaderProgram.Use();
+        
+        //dispatch the sky shader
+        RenderShader(skyRenderer, skyRenderer.ShaderProgram, ref mat, true);
+
+        //use blit to render it as the background
+        GL.BindFramebuffer(FramebufferTarget.ReadFramebuffer, (int)_skyBuffer);
+        GL.BindFramebuffer(FramebufferTarget.DrawFramebuffer, 0);
+        GL.BlitFramebuffer(0, 0, _skyBuffer.Width, _skyBuffer.Height, 0, 0, size.X, size.Y, ClearBufferMask.ColorBufferBit, BlitFramebufferFilter.Nearest);
+
+        //cleanup
+        GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+        GL.Viewport(0, 0, size.X, size.Y);
     }
 
     //Renders the scene into a depth texture used for shadow mapping
@@ -293,6 +332,11 @@ public class SceneDrawer
         {
             shader.SetUniform("shadowMap", ref _depthBufferTexture, 31);
             shader.SetUniform("lightMatrix", ref mat.lightMatrix);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SKY_FOG))
+        {
+            if (_skyBufferTexture != null)
+                shader.SetUniform("skyTexture", ref _skyBufferTexture, 30);
         }
     }
 

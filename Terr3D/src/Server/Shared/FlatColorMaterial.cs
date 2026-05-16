@@ -3,12 +3,12 @@ using Terr3D.Client.Resources;
 
 namespace Terr3D.Server.Shared;
 
-public class FlatColorMaterial : Material
+public class FlatColourMaterial : Material
 {
-    public Vector3 color = Vector3.One;
+    public Vector3 colour = Vector3.One;
 
     public override void SetUniforms(ShaderProgram shader)
     {
-        shader.SetUniform("color", ref color);
+        shader.SetUniform("colour", ref colour);
     }
 }

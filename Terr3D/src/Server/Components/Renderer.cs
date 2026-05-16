@@ -140,8 +140,28 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
 
 public enum RendererClass
 {
+    /// <summary>
+    /// Dynamic renderers that may change transformation each frame
+    /// </summary>
     RENDERER_DYNAMIC,
+
+    /// <summary>
+    /// Static renderers that are static and are baked in the quadtree
+    /// </summary>
     RENDERER_STATIC,
+
+    /// <summary>
+    /// Renderers that render to the UI
+    /// </summary>
     RENDERER_UI,
-    RENDERER_PERSISTENT
+
+    /// <summary>
+    /// A dynamic renderer that skips any culling
+    /// </summary>
+    RENDERER_PERSISTENT,
+
+    /// <summary>
+    /// Handled specially, never renderer by the sceneDrawer directly
+    /// </summary>
+    RENDER_IGNORE,
 }

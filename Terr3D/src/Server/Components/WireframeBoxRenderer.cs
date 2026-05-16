@@ -15,7 +15,7 @@ public class WireframeBoxRenderer : Renderer, IUpdates
 
     public WireframeBoxRenderer() : base(ResourceManager.Shaders[ResRegistry.Shaders.FlatColor], ResourceManager.Meshes[ResRegistry.Meshes.Cube])
     {
-        material = new FlatColorMaterial();
+        material = new FlatColourMaterial();
     }
 
     public void SetTarget(ISupportsWireframe target)
@@ -29,10 +29,10 @@ public class WireframeBoxRenderer : Renderer, IUpdates
 
     public void OnUpdate(float dt)
     {
-        // Set color
-        if (material is FlatColorMaterial flatColor)
+        // Set colour
+        if (material is FlatColourMaterial flatColor)
         {
-            flatColor.color = Color;
+            flatColor.colour = Color;
         }
 
         if (Entity.IsStatic) return;

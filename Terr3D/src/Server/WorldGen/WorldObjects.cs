@@ -14,7 +14,7 @@ public static class WorldObjects
     public static readonly Dictionary<int, string> Models = new()
     {
         {Tree, "tree"},
-        {Rock, "rock"},
+        {Rock, "cave"},
         {Dragon, "dragon"}
     };
 }

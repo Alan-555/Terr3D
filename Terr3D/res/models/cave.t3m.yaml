@@ -1,0 +1,18 @@
+name: "Stone"
+mesh: "cave.obj"
+properties:
+  is_static: true
+
+material:
+  shader: "Shaded"
+  properties:
+    albedo: "emptyWhite.png"
+    diffuse: [0.6, 0.6, 0.6]
+    specular: [0.2, 0.2, 0.2]
+    shininess: 0.3
+
+
+colliders:
+  - type: "box"
+    center: [0,0,0]
+    half_extents: [0.4,1.7,0.4]

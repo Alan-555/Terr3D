@@ -93,6 +93,8 @@ public class Player : Entity
 
     }
 
+    BoidBait? _heldBait;
+
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
@@ -106,6 +108,10 @@ public class Player : Entity
         if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F1))
         {
             ToggleFreeCam();
+        }
+        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.H))
+        {
+            ToggleAttraction();
         }
         if (EngineWindow.Instance.IsKeyPressed(Keys.Escape))
         {
@@ -164,6 +170,23 @@ public class Player : Entity
         float t = damage / criticalDamage;
 
         ((ScreenTextureMaterial)damageOverlayer.material!).colour.W = t;
+    }
+
+    void ToggleAttraction()
+    {
+        if (_heldBait == null)
+        {
+            _heldBait = new BoidBait(Onstage, "HeldBait", true);
+            _heldBait.Transform.SetParent(Transform);
+            _heldBait.Transform.LocalPosition = new Vector3(0, 0f, 0);
+            _heldBait.StartAttracting(false);
+        }
+        else
+        {
+            _heldBait.Cleanup();
+            _heldBait.Destroy();
+            _heldBait = null;
+        }
     }
 
     void ToggleFreeCam()

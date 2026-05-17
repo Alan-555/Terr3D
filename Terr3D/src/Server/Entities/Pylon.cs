@@ -12,7 +12,7 @@ public class Pylon : Entity
 {
     private Renderer _renderer;
     private AttractionPoint _attractionPoint;
-    private const float RescueRadius = 3.0f;
+    private const float RescueRadius = 5f;
     private const float AttractionStrength = 3f;
 
     BoidManager manager;

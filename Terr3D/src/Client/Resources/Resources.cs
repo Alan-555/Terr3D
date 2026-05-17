@@ -16,7 +16,6 @@ public static class ResRegistry
 
     public static class Meshes
     {
-        public const string Dragon = "dragon.obj";
         public const string Tea = "tea.obj";
         public const string Bambang = "bambang.obj";
         public const string Quad = "quad.obj";
@@ -24,6 +23,7 @@ public static class ResRegistry
         public const string SkyQuad = "skyQuad.obj";
         public const string Tree = "tree.obj";
         public const string Rock = "stone.obj";
+        public const string Dragon = "dragon.obj";
     }
 
     public static class Textures

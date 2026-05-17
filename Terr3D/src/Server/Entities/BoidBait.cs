@@ -17,54 +17,64 @@ public class BoidBait : Entity
 
     EmptyEntity smoke;
 
-    public BoidBait(Scene scene, string name) : base(scene, name, false)
+    bool _isBeingHeld = false;
+
+    public BoidBait(Scene scene, string name, bool held = false) : base(scene, name, false)
     {
-        _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
-        _renderer.material = new ShadedMaterial()
+        _isBeingHeld = held;
+        if (!held)
         {
-            diffuse = (1.0f, 0.5f, 0.0f), // Orange bait
-            specular = (1, 1, 1),
-            shininess = 32
-        };
+            _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
+            _renderer.material = new ShadedMaterial()
+            {
+                diffuse = (1.0f, 0.5f, 0.0f), // Orange bait
+                specular = (1, 1, 1),
+                shininess = 32
+            };
+            _physics = AddComponent<Physics>();
+            _physics.Friction = 5.0f;
+            _physics.Drag = 0.5f;
+
+            _physics.Collider = AddComponent(new AABB_Collider(Transform.Scale, Vector3.Zero, false));
+        }
         Transform.Scale = new Vector3(0.2f, 0.2f, 0.2f);
 
-        _physics = AddComponent<Physics>();
-        _physics.Friction = 5.0f;
-        _physics.Drag = 0.5f;
 
-        _physics.Collider = AddComponent(new AABB_Collider(Transform.Scale, Vector3.Zero, false));
+    }
+
+    public void StartAttracting(bool isStrong = false)
+    {
+        if (_hasLanded) return;
+        _hasLanded = true;
+
+        //register as attractor
+        var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+        float attraction = isStrong ? 20f : 1.5f;
+        _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
+        manager.AttractionPoints.Add(_attractionPoint);
+        smoke = new EmptyEntity(Onstage, "", false);
+        var s = smoke.AddComponent(new SmokeParticleSystem(isStrong ? new Vector4(127, 180, 184, 127) / 255f : new Vector4(255, 218, 184, 127) / 255f));
+        smoke.Transform.Position = Transform.Position;
+        smoke.Transform.SetParent(Transform);
+        s.StartScale = 0.1f;
+        s.EndScale = 0.5f;
+        s.Lifetime = 1f;
     }
 
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
 
-        if (!_hasLanded && _physics.IsGrounded)
+        if (!_isBeingHeld && !_hasLanded && _physics.IsGrounded)
         {
-            
-            _hasLanded = true;
-            //register as attractor
-            var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
-            float attraction = 1.5f;
             bool isSafe = Onstage.Partitioner.Raycast(new(Transform.Position, Vector3.UnitY), out _);
-            if(isSafe)
-            {
-                //safe space //TODO: landing does not mean not moving anymore
-                attraction = 20f;
-            }
-            _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
-            manager.AttractionPoints.Add(_attractionPoint);
-
-            smoke = new EmptyEntity(Onstage, "", false);
-            smoke.AddComponent(new SmokeParticleSystem(isSafe ? new Vector4(127, 180, 184, 127) / 255f : new Vector4(255, 218, 184, 127) / 255f));
-            smoke.Transform.Position = Transform.Position;
-            smoke.Transform.SetParent(Transform);
+            StartAttracting(isSafe);
         }
 
         //check if player picks it up
-        var player = Onstage.SceneRegistry.LocalPlayer;
-        if (_hasLanded)
+        if (!_isBeingHeld && _hasLanded)
         {
+            var player = Onstage.SceneRegistry.LocalPlayer;
             float dist = Vector3.Distance(Transform.Position, player.Transform.Position);
             if (dist < 0.1f)
             {
@@ -80,13 +90,13 @@ public class BoidBait : Entity
 
     public void Cleanup()
     {
-        if(smoke != null)
+        if (smoke != null)
         {
             smoke.GetComponent<SmokeParticleSystem>()!.doEmit = false;
             smoke.Transform.RemoveParent();
         }
-        
-        
+
+
         if (_attractionPoint != null)
         {
             var manager = Onstage.SceneRegistry.Worldspawn.boidManager;

@@ -42,7 +42,14 @@ public class Boid : Entity
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
-        renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
+        renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Dragon]));
+        renderer.material = new ShadedMaterial()
+        {
+            albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
+            diffuse = new(Random.Shared.NextSingle() * 0.3f + 0.7f, Random.Shared.NextSingle() * 0.3f + 0.7f, Random.Shared.NextSingle() * 0.3f + 0.7f),
+            specular = new(0.1f),
+            shininess = 10
+        };
     }
     public void UpdateBoid(float dt, (Vector3 Position, float Strength)[] attractions)
     {

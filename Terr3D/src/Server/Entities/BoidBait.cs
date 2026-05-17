@@ -42,6 +42,13 @@ public class BoidBait : Entity
 
     }
 
+    public void ChangeStrength(bool isNowStrong)
+    {
+        Cleanup();
+        _hasLanded = false;
+        StartAttracting(isNowStrong);
+    }
+
     public void StartAttracting(bool isStrong = false)
     {
         if (_hasLanded) return;

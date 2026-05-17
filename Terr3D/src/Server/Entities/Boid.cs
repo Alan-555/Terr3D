@@ -46,7 +46,7 @@ public class Boid : Entity
         renderer.material = new ShadedMaterial()
         {
             albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
-            diffuse = new(Random.Shared.NextSingle() * 0.3f + 0.7f, Random.Shared.NextSingle() * 0.3f + 0.7f, Random.Shared.NextSingle() * 0.3f + 0.7f),
+            diffuse = GetVibrant(),
             specular = new(0.1f),
             shininess = 10
         };
@@ -278,5 +278,22 @@ public class Boid : Entity
         }
 
         return default;
+    }
+
+    public static Vector3 GetVibrant()
+    {
+        float high = 1.0f;
+        float low = (float)(Random.Shared.NextDouble() * 0.2);
+        float mid = (float)Random.Shared.NextDouble();
+
+        return Random.Shared.Next(6) switch
+        {
+            0 => new (high, mid,  low),
+            1 => new (high, low,  mid),
+            2 => new (mid,  high, low),
+            3 => new (low,  high, mid),
+            4 => new (mid,  low,  high),
+            _ => new (low,  mid,  high)
+        };
     }
 }

@@ -13,10 +13,23 @@ public class BoidManager : Entity
 
     public List<Boid> Boids => _boids;
 
+    public List<(Func<Vector3> GetPos, float Strength)> AttractionPoints { get; } = [];
+
 
     public BoidManager(Scene scene, string name) : base(scene, name, true)
     {
 
+    }
+    public override void OnUpdate(float dt)
+    {
+        //cache the attraction points
+        var evaluatedAttractions = AttractionPoints.Select(p => (p.GetPos(), p.Strength)).ToArray();
+
+        //ensure some instruction caching
+        foreach(var boid in _boids)
+        {
+            boid.UpdateBoid(dt, evaluatedAttractions);
+        }
     }
 
     public void SpawnBoids(int num, int radius)

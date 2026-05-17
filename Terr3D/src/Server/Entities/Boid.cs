@@ -35,7 +35,7 @@ public class Boid : Entity
         this.manager = boidManager;
         renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
     }
-    public override void OnUpdate(float dt)
+    public void UpdateBoid(float dt, (Vector3 Position, float Strength)[] attractions)
     {
         var (proximityBoids, closeByBoids) = GetOtherBoids();
         Vector3 separationForce = Separation(proximityBoids) * separationStrength;
@@ -45,8 +45,9 @@ public class Boid : Entity
 
         Vector3 avoidanceForce = AvoidObstacles() * avoidanceStrength;
         Vector3 boundsForce = GetBoundsSteeringForce();
+        Vector3 attractionForce = CalculateAttractionForce(attractions);
 
-        Vector3 totalSteering = separationForce + alignmentForce + cohesionForce + avoidanceForce + boundsForce;
+        Vector3 totalSteering = separationForce + alignmentForce + cohesionForce + avoidanceForce + boundsForce + attractionForce;
 
         velocity += totalSteering * dt * 20f;
 
@@ -103,8 +104,8 @@ public class Boid : Entity
             force.Z -= turnFactor;
 
         float groundHeight = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
-        if (Transform.Position.Y < groundHeight + 2f)
-            force.Y += turnFactor * 5;
+        if (Transform.Position.Y < groundHeight + 3f)
+            force.Y += turnFactor * 2;
         if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1.5f)
             force.Y -= turnFactor;
 
@@ -182,6 +183,27 @@ public class Boid : Entity
 
         return avgPos - Transform.Position;
 
+    }
+
+    Vector3 CalculateAttractionForce((Vector3 Position, float Strength)[] attractions)
+    {
+        Vector3 force = default;
+        foreach (var att in attractions)
+        {
+            Vector3 toTarget = att.Position - Transform.Position;
+            float dist = toTarget.Length;
+            if (dist > 0.001f)
+            {
+                float weight = 1.0f;
+                if (dist > 10f)
+                {
+                    weight = MathF.Exp(-(dist - 10f) * 0.05f);
+                }
+                
+                force += (toTarget / dist) * att.Strength * weight;
+            }
+        }
+        return force;
     }
 
     Vector3 AvoidObstacles()

@@ -34,9 +34,9 @@ public class Boid : Entity
     public bool IsRescued { get; set; } = false;
     public Vector3 RescueCenter { get; set; }
     private float _rescueTimer = 0f;
-    private const float RescueMaxHeight = 100f;
+    private const float RescueMaxHeight = 200f;
     private const float RescueSpiralRadius = 5f;
-    private const float RescueAscentSpeed = 15f;
+    private const float RescueAscentSpeed = 20f;
     private const float RescueSpiralSpeed = 3f;
 
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
@@ -115,7 +115,7 @@ public class Boid : Entity
         
         Vector3 targetPos = new Vector3(
             RescueCenter.X + MathF.Cos(angle) * radius,
-            Transform.Position.Y + RescueAscentSpeed * dt,
+            Transform.Position.Y + Math.Max(1,Transform.Position.Y * Transform.Position.Y) * RescueAscentSpeed * dt,
             RescueCenter.Z + MathF.Sin(angle) * radius
         );
 

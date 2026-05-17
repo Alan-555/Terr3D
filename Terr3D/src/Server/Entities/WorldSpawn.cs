@@ -76,8 +76,8 @@ public class WorldSpawn : Entity
 
         envWeather = new(Onstage, "env_weather", false);
 
-        // Spawn rescue pylon
-        Vector3 pylonPos = new Vector3(10, 0, 10);
+        //spawn rescue pylon
+        Vector3 pylonPos = new Vector3(100, 0, 10);
         pylonPos.Y = SampleHeight(pylonPos);
         Pylon pylon = new Pylon(Onstage, "RescuePylon");
         pylon.Transform.Position = pylonPos;

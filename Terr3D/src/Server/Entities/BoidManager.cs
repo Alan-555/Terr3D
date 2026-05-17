@@ -9,7 +9,7 @@ namespace Terr3D.Server.Entities;
 public class AttractionPoint(Func<Vector3> getPos, float strength)
 {
     public Func<Vector3> GetPos { get; } = getPos;
-    public float Strength { get; } = strength;
+    public float Strength { get; set; } = strength;
 }
 
 public class BoidManager : Entity

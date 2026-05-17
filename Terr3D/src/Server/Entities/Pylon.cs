@@ -13,22 +13,23 @@ public class Pylon : Entity
     private Renderer _renderer;
     private AttractionPoint _attractionPoint;
     private const float RescueRadius = 3.0f;
-    private const float AttractionStrength = 15.0f;
+    private const float AttractionStrength = 3f;
+
+    BoidManager manager;
 
     public Pylon(Scene scene, string name) : base(scene, name, true)
     {
-        return;
         _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
         _renderer.material = new ShadedMaterial()
         {
-            diffuse = (0.2f, 0.8f, 1.0f), // Cyan energy pylon
+            diffuse = (0.2f, 0.8f, 1.0f),
             specular = (1, 1, 1),
             shininess = 64
         };
         Transform.Scale = new Vector3(1.0f, 10.0f, 1.0f);
         
-        var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
-        _attractionPoint = new AttractionPoint(() => Transform.Position, AttractionStrength);
+        manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+        _attractionPoint = new AttractionPoint(() => Transform.Position, 0);
         manager.AttractionPoints.Add(_attractionPoint);
     }
 
@@ -36,7 +37,16 @@ public class Pylon : Entity
     {
         base.OnUpdate(dt);
 
-        var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+        if(Vector3.Distance(Transform.Position, Onstage.SceneRegistry.LocalPlayer.Transform.Position) > 10)
+        {
+            _attractionPoint.Strength = 0;
+            return;
+        }
+        else
+        {
+            _attractionPoint.Strength = AttractionStrength;
+        }
+
         foreach (var boid in manager.Boids)
         {
             if (boid.IsRescued || boid.IsDestroyed) continue;
@@ -44,7 +54,6 @@ public class Pylon : Entity
             float dist = Vector3.Distance(Transform.Position, boid.Transform.Position);
             if (dist < RescueRadius)
             {
-                // Rescue!
                 boid.IsRescued = true;
                 boid.RescueCenter = Transform.Position;
             }
@@ -53,7 +62,6 @@ public class Pylon : Entity
 
     public override void OnDestroyed()
     {
-        var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
         manager.AttractionPoints.Remove(_attractionPoint);
     }
 }

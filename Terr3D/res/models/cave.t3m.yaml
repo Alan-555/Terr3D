@@ -25,4 +25,4 @@ colliders:
 
   - type: "box"
     center: [0,5,0]
-    half_extents: [2,0.5,2]
+    half_extents: [2,1,2]

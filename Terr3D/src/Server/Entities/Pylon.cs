@@ -17,7 +17,7 @@ public class Pylon : Entity
 
     public Pylon(Scene scene, string name) : base(scene, name, true)
     {
-        // Tall pylon visual
+        return;
         _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
         _renderer.material = new ShadedMaterial()
         {
@@ -27,7 +27,6 @@ public class Pylon : Entity
         };
         Transform.Scale = new Vector3(1.0f, 10.0f, 1.0f);
         
-        // Register as attractor
         var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
         _attractionPoint = new AttractionPoint(() => Transform.Position, AttractionStrength);
         manager.AttractionPoints.Add(_attractionPoint);
@@ -37,7 +36,6 @@ public class Pylon : Entity
     {
         base.OnUpdate(dt);
 
-        // Check for boids to rescue
         var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
         foreach (var boid in manager.Boids)
         {

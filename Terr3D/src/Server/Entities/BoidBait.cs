@@ -41,15 +41,24 @@ public class BoidBait : Entity
 
         if (!_hasLanded && _physics.IsGrounded)
         {
-            smoke = new EmptyEntity(Onstage, "", false);
-            smoke.AddComponent(new SmokeParticleSystem(new Vector4(255, 218, 184, 127) / 255f));
-            smoke.Transform.Position = Transform.Position;
-            smoke.Transform.SetParent(Transform);
+            
             _hasLanded = true;
             //register as attractor
             var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
-            _attractionPoint = new AttractionPoint(() => Transform.Position, 1.5f);
+            float attraction = 1.5f;
+            bool isSafe = Onstage.Partitioner.Raycast(new(Transform.Position, Vector3.UnitY), out _);
+            if(isSafe)
+            {
+                //safe space //TODO: landing does not mean not moving anymore
+                attraction = 20f;
+            }
+            _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
             manager.AttractionPoints.Add(_attractionPoint);
+
+            smoke = new EmptyEntity(Onstage, "", false);
+            smoke.AddComponent(new SmokeParticleSystem(isSafe ? new Vector4(127, 180, 184, 127) / 255f : new Vector4(255, 218, 184, 127) / 255f));
+            smoke.Transform.Position = Transform.Position;
+            smoke.Transform.SetParent(Transform);
         }
 
         //check if player picks it up

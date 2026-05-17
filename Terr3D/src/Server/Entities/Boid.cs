@@ -27,7 +27,7 @@ public class Boid : Entity
 
     float turnFactor = 3f;
 
-    float avoidanceStrength = 10f;
+    float avoidanceStrength = 25f;
     float avoidanceLookahead = 10f;
 
     // Rescue state
@@ -109,7 +109,7 @@ public class Boid : Entity
     {
         _rescueTimer += dt * RescueSpiralSpeed;
         
-        // Calculate point on spiral
+        //calculate spiral pos
         float angle = _rescueTimer;
         float radius = RescueSpiralRadius;
         
@@ -124,18 +124,16 @@ public class Boid : Entity
         {
             desiredDir.Normalize();
             
-            // Majestic rotation towards spiral path
             Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, desiredDir, Vector3.UnitY);
             Quaternion targetRotation = lookAt.Inverted().ExtractRotation();
             Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, dt * 5f);
         }
 
-        // Move along forward (which is now steered towards spiral)
+        //move forward
         float speed = RescueAscentSpeed;
         Transform.Position += Transform.Forward * speed * dt;
         velocity = Transform.Forward * speed;
 
-        // Promptly delete once high up
         if (Transform.Position.Y > RescueMaxHeight)
         {
             Destroy();

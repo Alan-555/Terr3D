@@ -8,6 +8,8 @@ namespace Terr3D.Server.Components;
 public class SmokeParticleSystem : ParticleSystem
 {
     private Vector3[] _velocities;
+
+    private bool _persistent = false;
     
     public float StartScale = 0.5f;
     public float EndScale = 3.0f;
@@ -18,10 +20,11 @@ public class SmokeParticleSystem : ParticleSystem
 
     int _deadParticles = 0;
 
-    public SmokeParticleSystem(Vector4 colour, int numParticles = 100) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Mist])
+    public SmokeParticleSystem(Vector4 colour, int numParticles = 100, bool persistent = false) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Mist])
     {
         _velocities = new Vector3[numParticles];
         base.colour = colour;
+        _persistent = persistent;
     }
 
     private float RandomValNegToPos()
@@ -88,7 +91,7 @@ public class SmokeParticleSystem : ParticleSystem
                     ResetParticle(i);
                     instance.Alpha = 1.0f;
                 }
-                else
+                else if(!_persistent)
                 {
                     _velocities[i] = Vector3.NegativeInfinity; //sentinel value
                     _deadParticles ++;

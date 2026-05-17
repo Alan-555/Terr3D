@@ -36,6 +36,8 @@ public class Player : Entity
 
     Renderer damageOverlayer;
 
+    SmokeParticleSystem damageParticles;
+
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         scene.SceneRegistry.LocalPlayer = this;
@@ -79,11 +81,14 @@ public class Player : Entity
         {
             material = new ScreenTextureMaterial()
             {
-                text = ResourceManager.Textures[ResRegistry.Textures.FontAtlas],
+                text = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
                 pos = new(),
-                colour = new(1,0,0,0)
+                colour = new(0.1f,0,0,0)
             }
         });
+
+        damageParticles = AddComponent(new SmokeParticleSystem(new Vector4(141, 148, 95, 127) / 255f, 100, true));
+        damageParticles.doEmit = false;
 
 
     }
@@ -147,10 +152,14 @@ public class Player : Entity
         Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
         if (Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position))
         {
+            damageParticles.doEmit = true;
             damage += dt * 0.7f;
         }
         else if (damage > 0)
+        {
+            damageParticles.doEmit = false;
             damage = MathF.Max(0, damage - dt);
+        }
 
         float t = damage / criticalDamage;
 

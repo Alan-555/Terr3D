@@ -160,7 +160,7 @@ public class SceneDrawer
         MatrixPackage mat = new(ref lightMatrix);
 
         //and render to the buffer
-        RenderGeometry(ref mat, _depthShader);
+        RenderGeometry(ref mat, _depthShader, false);
 
         //clean up
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);

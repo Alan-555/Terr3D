@@ -25,6 +25,27 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
     /// </summary>
     public readonly List<IUpdates> UpdatableObjects = [];
 
+    private readonly List<IUpdates> _pendingRegistrations = [];
+    private readonly List<IUpdates> _pendingUnregistrations = [];
+    private bool _isUpdating = false;
+
+    public void BeginUpdate() => _isUpdating = true;
+    public void EndUpdate()
+    {
+        _isUpdating = false;
+        foreach (var item in _pendingRegistrations)
+        {
+            if (!UpdatableObjects.Contains(item))
+                UpdatableObjects.Add(item);
+        }
+        foreach (var item in _pendingUnregistrations)
+        {
+            UpdatableObjects.Remove(item);
+        }
+        _pendingRegistrations.Clear();
+        _pendingUnregistrations.Clear();
+    }
+
     /// <summary>
     /// All registered components indexed by their type for fast querying
     /// </summary>
@@ -85,7 +106,8 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
 
         if (entity is IUpdates updatable)
         {
-            UpdatableObjects.Add(updatable);
+            if (_isUpdating) _pendingRegistrations.Add(updatable);
+            else UpdatableObjects.Add(updatable);
         }
 
         // Components added before registration need to be registered too
@@ -100,7 +122,8 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
         Entities.Remove(entity);
         if (entity is IUpdates updatable)
         {
-            UpdatableObjects.Remove(updatable);
+            if (_isUpdating) _pendingUnregistrations.Add(updatable);
+            else UpdatableObjects.Remove(updatable);
         }
 
         foreach (var component in entity.components)
@@ -124,7 +147,8 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
         // Add to updatable list if it implements IUpdates
         if (component is IUpdates updatable)
         {
-            UpdatableObjects.Add(updatable);
+            if (_isUpdating) _pendingRegistrations.Add(updatable);
+            else UpdatableObjects.Add(updatable);
         }
 
         if (component is ParticleSystem particleSystem)
@@ -163,7 +187,8 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
 
         if (component is IUpdates updatable)
         {
-            UpdatableObjects.Remove(updatable);
+            if (_isUpdating) _pendingUnregistrations.Add(updatable);
+            else UpdatableObjects.Remove(updatable);
         }
 
         if (component is ParticleSystem particleSystem)

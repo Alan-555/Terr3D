@@ -80,6 +80,23 @@ public abstract class Entity : IThinker, IUpdates
         return component;
     }
 
+    /// <summary>
+    /// Returns the first component of type T attached to this entity
+    /// </summary>
+    public T? GetComponent<T>() where T : Component
+    {
+        return components.OfType<T>().FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Tries to get the component of type T
+    /// </summary>
+    public bool TryGetComponent<T>(out T component) where T : Component
+    {
+        component = GetComponent<T>()!;
+        return component != null;
+    }
+
     void IThinker.OnTransformUpdate()
     {
         if(IsStatic) return;

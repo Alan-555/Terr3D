@@ -116,6 +116,10 @@ public class Player : Entity
         if (!isPlayerFrozen)
         {
             Move(dt);
+            if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.G))
+            {
+                ThrowBait();
+            }
         }
         if (!isPlayerFrozen || debugCull)
             Turn(dt);
@@ -205,6 +209,20 @@ public class Player : Entity
     {
         if (physics.IsGrounded)
             physics.Push(new Vector3(0, 5f, 0));
+    }
+    BoidBait[] _baits = new BoidBait[3];
+    int _boidPtr = 0;
+    void ThrowBait()
+    {
+        BoidBait bait = new(Onstage, "BoidBait");
+        _baits[_boidPtr]?.Cleanup();
+        _baits[_boidPtr]?.Destroy();
+        _baits[_boidPtr] = bait;
+        _boidPtr = (_boidPtr + 1) % _baits.Length;
+        bait.Transform.Position = playerCamera.Transform.Position;
+        
+        // Push in camera forward direction
+        bait.GetComponent<Physics>().Push(playerCamera.Transform.Forward * 15f + physics.Velocity);
     }
 
     void Accelerate(Vector3 wishDir, float wishSpeed, float dt)

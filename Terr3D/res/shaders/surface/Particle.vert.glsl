@@ -4,7 +4,7 @@ layout(location = 1) in vec3 Normal;
 layout(location = 2) in vec2 TextUV;
 
 layout(location = 3) in vec3 iOffset;
-layout(location = 4) in float iScale;
+layout(location = 4) in vec3 iScale;
 layout(location = 5) in float iAlpha;
 
 out vec2 uv;
@@ -15,7 +15,7 @@ uniform mat4 projection;
 uniform vec3 camPos;
 
 void main() {
-    vec3 localPos = Position * vec3(iScale * 0.1, iScale, iScale * 0.1);
+    vec3 localPos = Position * iScale;
 
     vec3 forward = camPos - iOffset;
     forward.y = 0.0;

@@ -215,6 +215,13 @@ public class Transform() : Component
         parent.Entity.children.Add(this);
     }
 
+    public void RemoveParent()
+    {
+        if(Parent == null) return;
+        Parent.Entity.children.Remove(this);
+        Parent = null;
+    }
+
 
     public override string ToString() => $"{Position.X:n3}|{Position.Y:n3}|{Position.Z:n3}";
 }

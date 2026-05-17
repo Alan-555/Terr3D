@@ -69,15 +69,19 @@ public class Scene
     /// <param name="dt">The deltatime</param>
     public void UpdateScene(float dt)
     {
+        SceneRegistry.BeginUpdate();
+
         //iterate all updatable objects
         foreach (var updatable in SceneRegistry.UpdatableObjects)
         {
             //check if the subject is enabled
-            if (updatable is Entity { IsEnabled: false }) continue;
-            if (updatable is Component { IsEnabled: false }) continue;
+            if (updatable is Entity { IsEnabled: false } or Entity { IsDestroyed: true }) continue;
+            if (updatable is Component { IsEnabled: false } or Component { IsDestroyed: true }) continue;
 
             updatable.OnUpdate(dt);
         }
+
+        SceneRegistry.EndUpdate();
     }
 
 

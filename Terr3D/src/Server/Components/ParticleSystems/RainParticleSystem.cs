@@ -19,7 +19,7 @@ public class RainParticleSystem : ParticleSystem
     public RainParticleSystem(int numParticles = 5000, float radius = 0) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
     {
         _obstacles = new float[numParticles];
-        colour = new Vector3(221, 232, 197) / 255f;
+        colour = new Vector4(221, 232, 197, 255) / 255f;
         _radius = radius;
     }
 
@@ -37,7 +37,7 @@ public class RainParticleSystem : ParticleSystem
         ref var pos = ref _instances[i].Position;
         pos = PickPos() + Entity.Transform.Position;
 
-        _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f + 0.2f;
+        _instances[i].Scale = new Vector3(RandomValNormalised() * 0.5f + 0.5f + 0.2f) * new Vector3(0.1f, 1f, 0.1f);
         _instances[i].Alpha = (RandomValNormalised() * 0.3f + 0.1f) * intensity;
 
         if (Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))

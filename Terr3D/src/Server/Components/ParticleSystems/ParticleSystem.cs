@@ -18,7 +18,7 @@ public abstract class ParticleSystem : Component, IUpdates
 
     protected int _count;
 
-    protected Vector3 colour = Vector3.One;
+    protected Vector4 colour = Vector4.One;
     
 
     public ParticleSystem(int numParticles, Texture texture)
@@ -70,7 +70,7 @@ public abstract class ParticleSystem : Component, IUpdates
 
         //iScale
         GL.EnableVertexAttribArray(4);
-        GL.VertexAttribPointer(4, 1, VertexAttribPointerType.Float, false, Marshal.SizeOf<ParticleInstanceData>(), (IntPtr)Marshal.OffsetOf<ParticleInstanceData>("Scale"));
+        GL.VertexAttribPointer(4, 3, VertexAttribPointerType.Float, false, Marshal.SizeOf<ParticleInstanceData>(), (IntPtr)Marshal.OffsetOf<ParticleInstanceData>("Scale"));
         GL.VertexAttribDivisor(4, 1);
 
         //iAlpha
@@ -129,7 +129,7 @@ public abstract class ParticleSystem : Component, IUpdates
 public struct ParticleInstanceData
 {
     public Vector3 Position;
-    public float Scale;
+    public Vector3 Scale;
     public float Alpha;
     public Vector3 Colour;
 }

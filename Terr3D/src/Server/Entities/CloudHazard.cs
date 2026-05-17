@@ -28,7 +28,8 @@ public class CloudHazard : Entity
         _rain = AddComponent(new RainParticleSystem(5000, radius));
         _rain.intensity = 1;
         worldExtents = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
-        AddComponent(new Renderer(ResourceManager.Shaders["Shaded"], ResourceManager.Meshes["cube.obj"], RendererClass.RENDERER_DYNAMIC));
+        scene.SceneRegistry.Worldspawn.boidManager.AttractionPoints.Add(new(()=>Transform.Position, -1f));
+
     }
 
     public override void OnUpdate(float dt)

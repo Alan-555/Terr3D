@@ -32,5 +32,6 @@ public static class ResRegistry
         public const string EmptyWhite = "emptyWhite.png";
         public const string Tree = "tree.png";
         public const string Particle = "particle.png";
+        public const string Mist = "mist.png";
     }
 }

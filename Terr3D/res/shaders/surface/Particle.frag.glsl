@@ -6,9 +6,9 @@ out vec4 FragColor;
 
 uniform sampler2D albedo;
 
-uniform vec3 colour;
+uniform vec4 colour;
 
 void main() {
     vec4 texColor = texture(albedo, uv);
-    FragColor = vec4(texColor.rgb * colour, texColor.a * alpha);
+    FragColor = vec4(texColor.rgb, texColor.a * alpha) * colour;
 }

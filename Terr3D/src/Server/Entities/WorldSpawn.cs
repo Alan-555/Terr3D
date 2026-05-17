@@ -75,7 +75,6 @@ public class WorldSpawn : Entity
         boidManager = new(scene, "BoidManagerSingleton");
 
         envWeather = new(Onstage, "env_weather", false);
-        //boidManager.SpawnBoids(32, 5);
     }
     void GenerateChunks()
     {
@@ -224,4 +223,5 @@ public class WorldSpawn : Entity
 
         return normal.Normalized();
     }
+
 }

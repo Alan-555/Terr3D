@@ -35,6 +35,9 @@ public class Scene
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
 
+        Gameplay gameplay = new(this);
+        SceneRegistry.Gameplay = gameplay;
+
         Diagnostics.Info("Scene init done");
     }
 

@@ -14,11 +14,13 @@ public class RainParticleSystem : ParticleSystem
 
     public float intensity = 0;
 
+    private float _radius = 0;
 
-    public RainParticleSystem(int numParticles = 5000) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
+    public RainParticleSystem(int numParticles = 5000, float radius = 0) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
     {
         _obstacles = new float[numParticles];
         colour = new Vector3(221, 232, 197) / 255f;
+        _radius = radius;
     }
 
     float RandomValNegToPos()
@@ -33,20 +35,40 @@ public class RainParticleSystem : ParticleSystem
     private void ResetParticle(int i)
     {
         ref var pos = ref _instances[i].Position;
-        pos = new Vector3(
-            RandomValNegToPos(),
-            1 + RandomValNormalised() * rainSpawnHeightExtension,
-            RandomValNegToPos()
-        ) * _extents + Entity.Transform.Position;
+        pos = PickPos() + Entity.Transform.Position;
 
-        _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f;
+        _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f + 0.2f;
         _instances[i].Alpha = (RandomValNormalised() * 0.3f + 0.1f) * intensity;
 
-        if(Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))
+        if (Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))
             _obstacles[i] = hit.Position.Y;
         else
             _obstacles[i] = -100;
+
+    }
+
+    private Vector3 PickPos()
+    {
         
+        if (_radius != 0)
+        {
+            float angle = RandomValNormalised() * MathF.PI * 2;
+            float dirX = MathF.Cos(angle);
+            float dirZ = MathF.Sin(angle);
+
+            float uniformRadius = MathF.Sqrt(RandomValNormalised()) * _radius;
+
+            float spawnY = RandomValNegToPos() * rainSpawnHeightExtension * 2 - rainSpawnHeightExtension;
+            return new Vector3(dirX * uniformRadius, spawnY, dirZ * uniformRadius);
+        }
+        else
+        {
+            return new Vector3(
+                RandomValNegToPos(),
+                1 + RandomValNormalised() * rainSpawnHeightExtension,
+                RandomValNegToPos()
+            ) * _extents;
+        }
     }
 
     public override void OnUpdate(float dt)
@@ -57,19 +79,32 @@ public class RainParticleSystem : ParticleSystem
         {
             ref var instance = ref _instances[i];
             instance.Position.Y -= 50 * dt;
-            if (
-                instance.Position.Y < min.Y / 2 ||
-
-                instance.Position.X < min.X ||
-                instance.Position.Z < min.Z ||
-                instance.Position.X > max.X ||
-                instance.Position.Z > max.Z ||
-
-                instance.Position.Y < _obstacles[i]
-            )
+            if (_radius == 0)
             {
-                ResetParticle(i);
+                if (
+                    instance.Position.Y < min.Y / 2 ||
+
+                    instance.Position.X < min.X ||
+                    instance.Position.Z < min.Z ||
+                    instance.Position.X > max.X ||
+                    instance.Position.Z > max.Z ||
+
+                    instance.Position.Y < _obstacles[i]
+                )
+                {
+                    ResetParticle(i);
+                }
             }
+            else
+            {
+                if (instance.Position.Y < 0 ||
+                    instance.Position.Y < _obstacles[i]
+                )
+                {
+                    ResetParticle(i);
+                }
+            }
+
         }
     }
 

@@ -34,6 +34,7 @@ struct LightingInfo {
 
 struct EnvInfo {
     LightingInfo lighting;
+    float stormIntensity;
 };
 
 uniform EnvInfo env;
@@ -178,7 +179,7 @@ void main() {
     vec3 ambientColour = mix(nightAmbientColour, dayAmbientColour, dayValue) * (1 - dot(normal, vec3(1, 0, 0)) * 0.1);
 
     //dynamic lighting
-    vec3 dynamicLights = ComputeColour(camDir, plrLight) * 0.0001;
+    vec3 dynamicLights = ComputeColour(camDir, plrLight) * 0.0001 + env.stormIntensity * 0.0001;
 
     float shadow = 1;
     if(dayValue >= 0.5)

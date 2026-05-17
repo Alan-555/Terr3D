@@ -9,10 +9,11 @@ namespace Terr3D.Server.World;
 /// Used to register entities and other scene-wide accessible things. 
 /// Acts as a central database for all components and renderable objects.
 /// </summary>
-public class SceneRegistry
+public class SceneRegistry //TODO: absolute mess what is private and what is not. Better system needed. Better coupling needed
 {
     public WorldSpawn Worldspawn { private set; get; }
     public Canvas Canvas { private set; get; }
+    public Gameplay Gameplay { set; get; }
 
     /// <summary>
     /// All registered entities
@@ -55,6 +56,8 @@ public class SceneRegistry
     /// Mostly for debuging features and accessing the player...
     /// </summary>
     public Camera PlayerCam { get; set; }
+    
+    public Player LocalPlayer {get; set;}
 
     public Renderer Sky => Worldspawn.Sky;
 

@@ -84,7 +84,7 @@ public abstract class ParticleSystem : Component, IUpdates
 
     
 
-    public void Render(ref Matrix4 view, ref Matrix4 projection)
+    public void Render(ref Matrix4 view, ref Matrix4 projection, Vector3 camPos)
     {
         if (!IsEnabled) return;
 
@@ -94,6 +94,7 @@ public abstract class ParticleSystem : Component, IUpdates
         Texture tex = _texture;
         _shader.SetUniform("albedo", ref tex, 0);
         _shader.SetUniform("colour", ref colour, 0);
+        _shader.SetUniform("camPos", ref camPos, 0);
 
         GL.BindVertexArray(_vao);
 

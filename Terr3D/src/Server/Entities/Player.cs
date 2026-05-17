@@ -34,6 +34,7 @@ public class Player : Entity
 
     public Player(Scene scene, string name) : base(scene, name, false)
     {
+        scene.SceneRegistry.LocalPlayer = this;
         //Spawn the camera pivot
         EmptyEntity cameraPivot = new(scene, "PlrNeck", false);
         cameraPivot.Transform.SetParent(Transform);
@@ -121,19 +122,16 @@ public class Player : Entity
 
     }
 
+    public bool DynamicCloudDamage = false;
+
     public void CheckDamage(float dt)
     {
         Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
-        if (Onstage.SceneRegistry.EnvWeather.IsStormDamaging)
+        if (Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position))
         {
-            if (!Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, Vector3.UnitY), out _))
-            {
-                //nothing is above the player, prepare for some pain
-                damage += dt * 0.7f;
-                return;
-            }
+            damage += dt * 0.7f;
         }
-        if (damage > 0)
+        else if (damage > 0)
             damage -= dt;
     }
 

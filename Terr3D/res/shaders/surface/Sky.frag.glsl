@@ -12,6 +12,7 @@ struct LightingInfo {
 
 struct EnvInfo {
     LightingInfo lighting;
+    float stormIntensity;
 };
 
 uniform EnvInfo env;
@@ -120,7 +121,7 @@ void main() {
     float blendOffset = (2.0 * dayValue - 1.0) * blendSunInfluence;
     float colourBlend = 1.0 / (1.0 + exp(-(rotatedDir.y - 0.5 + blendOffset) * blendSharpness));
 
-    vec3 resColour = mix(skyNight, skyDay, colourBlend);
+    vec3 resColour = mix(skyNight, skyDay, colourBlend) * max(0.5, 1 - env.stormIntensity);
 
     //debug day/night border
     /*if(abs(rotatedDir.y - 0.5) < 0.01) {
@@ -130,8 +131,8 @@ void main() {
     //sun
     if(sunSim > 0) {
 
-        float sunIntensity = pow(sunSim, sunSize);
-        float sunAuraIntensity = pow(sunSim, sunAuraSize);
+        float sunIntensity = pow(sunSim, sunSize) * max(0.1, 1 - env.stormIntensity);
+        float sunAuraIntensity = pow(sunSim, sunAuraSize) * max(0.1, 1 - env.stormIntensity);
         vec3 prevColour = resColour;
         resColour = mix(resColour, sunAuraColour, sunAuraIntensity);
         resColour = mix(resColour, sunColour, sunIntensity);

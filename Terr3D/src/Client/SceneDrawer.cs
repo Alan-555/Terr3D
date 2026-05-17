@@ -82,7 +82,7 @@ public class SceneDrawer
         //render particles
         foreach (var ps in SceneRegistry.ParticleSystems)
         {
-            ps.Render(ref mat.viewMatrix, ref mat.projectionMatrix);
+            ps.Render(ref mat.viewMatrix, ref mat.projectionMatrix, cam.Transform.Position);
         }
 
         //render UI pass

@@ -91,12 +91,14 @@ public class EnvWeather : Entity, IUpdates
         shader.SetUniform("env.lighting.dir", ref _currentEnvironment.lighting_Dir);
         shader.SetUniform("env.lighting.colour", ref _currentEnvironment.lighting_Colour);
         shader.SetUniform("env.lighting.intensity", ref _currentEnvironment.lighting_Intensity);
+        float stormIntensity = _globalRain == null ? 0f :_globalRain.intensity;
+        shader.SetUniform("env.stormIntensity", ref stormIntensity);
     }
 
 
     //effects
 
-    public bool IsStormDamaging {get; private set;}
+    public bool IsStormDamaging { get; private set; }
     bool _isStrom = false;
     float _stormCoolDown = 0f;
 
@@ -143,7 +145,7 @@ public class EnvWeather : Entity, IUpdates
                 _currentEnvironment.fogDensity = MathF.Max(_currentEnvironment.fogDensity - dt * 0.007f, defaultFog);
             }
 
-            if(_stormDamagesFor > 0f)
+            if (_stormDamagesFor > 0f)
             {
                 _stormDamagesFor -= dt;
             }

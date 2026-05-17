@@ -18,6 +18,7 @@ public abstract class ParticleSystem : Component, IUpdates
 
     protected int _count;
 
+    protected Vector3 colour = Vector3.One;
     
 
     public ParticleSystem(int numParticles, Texture texture)
@@ -92,6 +93,7 @@ public abstract class ParticleSystem : Component, IUpdates
         _shader.SetUniform("projection", ref projection);
         Texture tex = _texture;
         _shader.SetUniform("albedo", ref tex, 0);
+        _shader.SetUniform("colour", ref colour, 0);
 
         GL.BindVertexArray(_vao);
 
@@ -128,4 +130,5 @@ public struct ParticleInstanceData
     public Vector3 Position;
     public float Scale;
     public float Alpha;
+    public Vector3 Colour;
 }

@@ -96,6 +96,7 @@ public class EnvWeather : Entity, IUpdates
 
     //effects
 
+    public bool IsStormDamaging {get; private set;}
     bool _isStrom = false;
     float _stormCoolDown = 0f;
 
@@ -105,6 +106,8 @@ public class EnvWeather : Entity, IUpdates
 
     float _stormFog = 0.1f;
 
+    float _stormDamagesFor = 0f;
+
     public void StartStorm(float coolDown)
     {
         _isStrom = true;
@@ -112,6 +115,8 @@ public class EnvWeather : Entity, IUpdates
         _stormNextStrike = EngineWindow.Time + 10f;
         _globalRain?.Destroy();
         _globalRain = Onstage.SceneRegistry.PlayerCam.Entity.AddComponent(new RainParticleSystem(5000));
+        IsStormDamaging = false;
+        _stormDamagesFor = 5f;
     }
 
     public void StopStorm()
@@ -138,6 +143,15 @@ public class EnvWeather : Entity, IUpdates
                 _currentEnvironment.fogDensity = MathF.Max(_currentEnvironment.fogDensity - dt * 0.007f, defaultFog);
             }
 
+            if(_stormDamagesFor > 0f)
+            {
+                _stormDamagesFor -= dt;
+            }
+            else
+            {
+                IsStormDamaging = false;
+            }
+
             return;
         }
 
@@ -152,6 +166,7 @@ public class EnvWeather : Entity, IUpdates
         float time = EngineWindow.Time;
 
         if (time < _stormNextStrike) return;
+        IsStormDamaging = true; //first flash marks the impending doom
         float age = Random.Shared.NextSingle() * 0.5f + 0.5f; //0.5 to 1
         TriggerLighting(age);
         _stormNextStrike = time + age + _stormCoolDown * (Random.Shared.NextSingle() * 0.4f + 0.8f);

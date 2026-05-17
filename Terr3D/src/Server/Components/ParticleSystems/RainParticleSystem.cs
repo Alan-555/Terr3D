@@ -18,6 +18,7 @@ public class RainParticleSystem : ParticleSystem
     public RainParticleSystem(int numParticles = 5000) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
     {
         _obstacles = new float[numParticles];
+        colour = new Vector3(221, 232, 197) / 255f;
     }
 
     float RandomValNegToPos()

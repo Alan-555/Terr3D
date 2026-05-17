@@ -30,6 +30,8 @@ public class Player : Entity
 
     public static bool debugCull = false;
 
+    private float damage = 0f;
+
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         //Spawn the camera pivot
@@ -50,9 +52,9 @@ public class Player : Entity
         worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]));
         worldModelMesh.material = new ShadedMaterial()
         {
-          diffuse = (1,1,1),
-          specular = (0.7f,0,0.8f),
-          shininess = 32
+            diffuse = (1, 1, 1),
+            specular = (0.7f, 0, 0.8f),
+            shininess = 32
 
 
         };
@@ -61,7 +63,7 @@ public class Player : Entity
         //So player can move
         physics = AddComponent<Physics>();
         physics.Friction = 30;
-        physics.Collider = AddComponent(new AABB_Collider(new Vector3(0.25f, 1.8f/2f, 0.25f), new Vector3(0,1.8f/2f,0)));
+        physics.Collider = AddComponent(new AABB_Collider(new Vector3(0.25f, 1.8f / 2f, 0.25f), new Vector3(0, 1.8f / 2f, 0)));
         _ = new DebugDrawWireframe(scene, "PlrCollider", physics.Collider, false);
 
         //Free cam feature
@@ -74,6 +76,9 @@ public class Player : Entity
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+
+        CheckDamage(dt);
+
         //Debug player pos
         Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
 
@@ -88,19 +93,19 @@ public class Player : Entity
         }
         else if (EngineWindow.Instance.IsMouseButtonPressed(MouseButton.Button1))
         {
-            EngineWindow.Instance.CursorState =  CursorState.Grabbed;
+            EngineWindow.Instance.CursorState = CursorState.Grabbed;
         }
         else if (Program.DEBUG_FLAG && EngineWindow.Instance.IsKeyPressed(Keys.R))
         {
-            if(Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, playerCamera.Transform.Forward), out var hit))
+            if (Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, playerCamera.Transform.Forward), out var hit))
             {
-                Diagnostics.Debug($"Hit "+hit);
+                Diagnostics.Debug($"Hit " + hit);
             }
         }
 
 
 
-        if(physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f,0.01f,0.01f))))
+        if (physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f, 0.01f, 0.01f))))
             worldModelMesh.SetEnabled(false);
         else
             worldModelMesh.SetEnabled(true);
@@ -111,9 +116,25 @@ public class Player : Entity
         {
             Move(dt);
         }
-        if(!isPlayerFrozen || debugCull)
+        if (!isPlayerFrozen || debugCull)
             Turn(dt);
 
+    }
+
+    public void CheckDamage(float dt)
+    {
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
+        if (Onstage.SceneRegistry.EnvWeather.IsStormDamaging)
+        {
+            if (!Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, Vector3.UnitY), out _))
+            {
+                //nothing is above the player, prepare for some pain
+                damage += dt * 0.7f;
+                return;
+            }
+        }
+        if (damage > 0)
+            damage -= dt;
     }
 
     void ToggleFreeCam()

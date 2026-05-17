@@ -68,7 +68,6 @@ public class WorldSpawn : Entity
 
 
         Sun = new EmptyEntity(scene, "Sun", false);
-        Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(-90f));
 
         scene.SceneRegistry.SetWorldSpawn(this);
 
@@ -115,18 +114,7 @@ public class WorldSpawn : Entity
     public override void OnUpdate(float dt)
     {
         //rotate the sun
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {SunDir.Y * 0.5f + 0.5f}", 1);
-        base.OnUpdate(dt);
-        float rot = 0.01f;
-        if (EngineWindow.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageDown))
-            rot = 1;
-        if (EngineWindow.Instance.KeyboardState.IsKeyDown(OpenTK.Windowing.GraphicsLibraryFramework.Keys.PageUp))
-        {
-            rot = -1;
-        }
-        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rot * dt);
-        Sun.Transform.Rotation *= rotationDelta;
-        Sun.Transform.Rotation.Normalize();
+        
 
     }
 

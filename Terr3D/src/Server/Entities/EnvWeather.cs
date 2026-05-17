@@ -1,5 +1,6 @@
 using OpenTK.Mathematics;
 using Terr3D.Client;
+using Terr3D.Client.Audio;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
@@ -48,6 +49,8 @@ public class EnvWeather : Entity, IUpdates
         }
         dir.Normalize();
         _currentEnvironment.lighting_Dir = dir;
+
+        AudioManager.PlayOneShot(ResourceManager.Audio["strike"]+Random.Shared.Next(3), 1f);
     }
 
     public override void OnUpdate(float dt)

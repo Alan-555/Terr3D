@@ -16,6 +16,7 @@ public static class ResourceManager
     public static ResourceRegistry<Mesh> Meshes { get; } = new();
     public static ResourceRegistry<Texture> Textures { get; } = new();
     public static ResourceRegistry<ModelDefinition> Models { get; } = new();
+    public static ResourceRegistry<int> Audio { get; } = new();
 
     /// <summary>
     /// Load all resources
@@ -33,6 +34,9 @@ public static class ResourceManager
 
         Diagnostics.Info("Discovering and parsing model definitions...");
         LoadModels();
+
+        Diagnostics.Info("Discovering and loading audio...");
+        LoadAudio();
     }
 
     static void InitShaders()
@@ -84,6 +88,18 @@ public static class ResourceManager
         {
             var name = Path.GetFileName(file).Replace(".t3m.yaml", "");
             Models.Register(name, ModelParser.ParseModelDefinition(name));
+        }
+    }
+
+    static void LoadAudio()
+    {
+        var audioDir = Path.Combine(rootPath, "audio");
+        if (!Directory.Exists(audioDir)) return;
+
+        foreach (var file in Directory.GetFiles(audioDir, "*.wav"))
+        {
+            var name = Path.GetFileName(file);
+            Audio.Register(name, AudioLoader.LoadWav(file));
         }
     }
 

@@ -34,4 +34,10 @@ public static class ResRegistry
         public const string Particle = "particle.png";
         public const string Mist = "mist.png";
     }
+
+    public static class Audio
+    {
+        public const string UI_Click = "ui_click.wav";
+        public const string Music_Main = "music_main.wav";
+    }
 }

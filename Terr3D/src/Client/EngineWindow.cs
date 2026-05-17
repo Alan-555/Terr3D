@@ -8,6 +8,8 @@ using Terr3D.Server.Entities;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
+using Terr3D.Client.Audio;
+
 namespace Terr3D.Client;
 
 /// <summary>
@@ -75,6 +77,9 @@ public class EngineWindow : GameWindow
     protected override void OnLoad()
     {
         base.OnLoad();
+
+        AudioManager.Initialize();
+
         //Initialises GL
         GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         GL.Enable(EnableCap.DepthTest);
@@ -82,6 +87,7 @@ public class EngineWindow : GameWindow
 
         //Now that GL is ready, we can load the GPU resources
         ResourceManager.InitialiseGPUResources();
+
         //Now with resources loaded, the GPU is ready on the application level
         OnGpuReady?.Invoke();
     }
@@ -167,6 +173,7 @@ public class EngineWindow : GameWindow
 
     protected override void OnUnload()
     {
+        AudioManager.Cleanup();
         base.OnUnload();
     }
 }

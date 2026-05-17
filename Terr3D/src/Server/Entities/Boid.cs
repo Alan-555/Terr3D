@@ -254,7 +254,7 @@ public class Boid : Entity
                 float weight = 1.0f;
                 if (dist > 10f)
                 {
-                    weight = MathF.Exp(-(dist - 10f) * 0.05f);
+                    weight = MathF.Exp(-(dist - 10f) * 0.5f);
                 }
                 
                 force += (toTarget / dist) * att.Strength * weight;

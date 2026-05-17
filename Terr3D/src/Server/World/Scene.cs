@@ -35,10 +35,6 @@ public class Scene
         Canvas canvas = new(this, "Canvas");
         SceneRegistry.SetCanvas(canvas);
 
-        
-
-        player.freeCamera.AddComponent(new RainParticleSystem(5000));
-
         Diagnostics.Info("Scene init done");
     }
 

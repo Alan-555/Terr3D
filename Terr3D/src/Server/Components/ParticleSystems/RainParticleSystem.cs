@@ -12,8 +12,10 @@ public class RainParticleSystem : ParticleSystem
     float[] _obstacles;
     const float rainSpawnHeightExtension = 1;
 
+    public float intensity = 0;
 
-    public RainParticleSystem(int numParticles) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
+
+    public RainParticleSystem(int numParticles = 5000) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
     {
         _obstacles = new float[numParticles];
     }
@@ -37,7 +39,7 @@ public class RainParticleSystem : ParticleSystem
         ) * _extents + Entity.Transform.Position;
 
         _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f;
-        _instances[i].Alpha = RandomValNormalised() * 0.3f + 0.1f;
+        _instances[i].Alpha = (RandomValNormalised() * 0.3f + 0.1f) * intensity;
 
         if(Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))
             _obstacles[i] = hit.Position.Y;

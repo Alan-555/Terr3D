@@ -1,5 +1,7 @@
 using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
+using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
 using Terr3D.Server.World;
 
@@ -8,11 +10,13 @@ namespace Terr3D.Server.Entities;
 public class EnvWeather : Entity, IUpdates
 {
 
+    const float defaultFog = 0.0125f;
+
     public EnvInfo CurrentEnvironment => _currentEnvironment;
 
     private EnvInfo _currentEnvironment = new()
     {
-        fogDensity = 0.0125f,
+        fogDensity = defaultFog,
         lighting_Colour = new(1, 1, 1),
         lighting_Dir = new(0, 0, 0),
         lighting_Intensity = 0
@@ -40,7 +44,7 @@ public class EnvWeather : Entity, IUpdates
         _currentEnvironment.lighting_Colour = colour;
         if (dir == default)
         {
-            dir = new(Random.Shared.NextSingle() * 2 - 1, Random.Shared.NextSingle(), Random.Shared.NextSingle() * 2 - 1);
+            dir = new(Random.Shared.NextSingle() * 2 - 1, Random.Shared.NextSingle() * 0.5f + 0.5f, Random.Shared.NextSingle() * 2 - 1);
         }
         dir.Normalize();
         _currentEnvironment.lighting_Dir = dir;
@@ -49,6 +53,7 @@ public class EnvWeather : Entity, IUpdates
     public override void OnUpdate(float dt)
     {
         base.OnUpdate(dt);
+        UpdateStorm(dt);
         if (_lighting_age < _maxAge)
         {
             UpdateLighting(dt);
@@ -86,6 +91,70 @@ public class EnvWeather : Entity, IUpdates
         shader.SetUniform("env.lighting.dir", ref _currentEnvironment.lighting_Dir);
         shader.SetUniform("env.lighting.colour", ref _currentEnvironment.lighting_Colour);
         shader.SetUniform("env.lighting.intensity", ref _currentEnvironment.lighting_Intensity);
+    }
+
+
+    //effects
+
+    bool _isStrom = false;
+    float _stormCoolDown = 0f;
+
+    float _stormNextStrike = 0;
+
+    private RainParticleSystem _globalRain;
+
+    float _stormFog = 0.1f;
+
+    public void StartStorm(float coolDown)
+    {
+        _isStrom = true;
+        _stormCoolDown = coolDown;
+        _stormNextStrike = EngineWindow.Time + 10f;
+        _globalRain?.Destroy();
+        _globalRain = Onstage.SceneRegistry.PlayerCam.Entity.AddComponent(new RainParticleSystem(5000));
+    }
+
+    public void StopStorm()
+    {
+        _isStrom = false;
+    }
+
+    public void UpdateStorm(float dt)
+    {
+        if (!_isStrom)
+        {
+            if (_globalRain != null)
+            {
+                _globalRain.intensity -= dt * 0.06f;
+                if (_globalRain.intensity <= 0)
+                {
+                    _globalRain.Destroy();
+                    _globalRain = null!;
+                }
+            }
+
+            if (_currentEnvironment.fogDensity > defaultFog)
+            {
+                _currentEnvironment.fogDensity = MathF.Max(_currentEnvironment.fogDensity - dt * 0.007f, defaultFog);
+            }
+
+            return;
+        }
+
+        if (_globalRain.intensity < 1)
+            _globalRain.intensity = MathF.Min(1, _globalRain.intensity + dt * 0.05f);
+
+        if (_currentEnvironment.fogDensity < _stormFog)
+        {
+            _currentEnvironment.fogDensity = MathF.Min(_currentEnvironment.fogDensity + dt * 0.005f, _stormFog);
+        }
+
+        float time = EngineWindow.Time;
+
+        if (time < _stormNextStrike) return;
+        float age = Random.Shared.NextSingle() * 0.5f + 0.5f; //0.5 to 1
+        TriggerLighting(age);
+        _stormNextStrike = time + age + _stormCoolDown * (Random.Shared.NextSingle() * 0.4f + 0.8f);
     }
 }
 

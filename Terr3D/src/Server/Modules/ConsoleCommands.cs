@@ -140,6 +140,19 @@ public class DebugConsole
         scene.SceneRegistry.EnvWeather.TriggerLighting(mag);
     }
 
+    [ConsoleCommand("env_storm_start", "Starts a storm")]
+    public void EnvStormStart(float coolDown)
+    {
+        scene.SceneRegistry.EnvWeather.StartStorm(coolDown);
+    }
+
+    
+    [ConsoleCommand("env_storm_end", "Ends a storm")]
+    public void EnvStromEnd()
+    {
+        scene.SceneRegistry.EnvWeather.StopStorm();
+    }
+
     [ConsoleCommand("ent_remove", "Kills the specified entity")]
     public void SceneKill(string name)
     {

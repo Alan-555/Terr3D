@@ -12,24 +12,22 @@ public class Boid : Entity
     Renderer renderer;
     BoidManager manager;
 
-    Boid[] otherVisibleBoids;
-
     Vector3 velocity;
 
 
-    float maxSpeed = 12;
+    float maxSpeed = 10;
     float minSpeed = 3;
 
-    float safeRadius = 5f;
+    float safeRadius = 10f;
     float sensoryRadius = 15f;
 
-    float separationStrength = 1f;
-    float alignmentStrength = 0.01f;
-    float cohesionStrength = 0.07f;
+    float separationStrength = 3.2f;
+    float alignmentStrength = 0.08f;
+    float cohesionStrength = 0.3f;
 
-    float turnFactor = 0.2f;
+    float turnFactor = 3f;
 
-    float avoidanceStrength = 5f;
+    float avoidanceStrength = 10f;
     float avoidanceLookahead = 10f;
 
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
@@ -39,53 +37,107 @@ public class Boid : Entity
     }
     public override void OnUpdate(float dt)
     {
-        otherVisibleBoids = [.. YieldOtherVisibleBoids(safeRadius)];
-        velocity += Separation() * separationStrength;
-        otherVisibleBoids = [.. YieldOtherVisibleBoids(sensoryRadius)];
-        velocity += Alignment() * alignmentStrength;
-        velocity += Cohesion() * cohesionStrength;
+        var (proximityBoids, closeByBoids) = GetOtherBoids();
+        Vector3 separationForce = Separation(proximityBoids) * separationStrength;
 
-        velocity += AvoidObstacles() * avoidanceStrength;
+        Vector3 alignmentForce = Alignment(closeByBoids) * alignmentStrength;
+        Vector3 cohesionForce = Cohesion(closeByBoids) * cohesionStrength;
 
-        StayWithinBounds();
+        Vector3 avoidanceForce = AvoidObstacles() * avoidanceStrength;
+        Vector3 boundsForce = GetBoundsSteeringForce();
 
-        float speed = velocity.Length;
+        Vector3 totalSteering = separationForce + alignmentForce + cohesionForce + avoidanceForce + boundsForce;
 
-        if (speed < 0.0001f)
+        velocity += totalSteering * dt * 20f;
+
+        if (velocity.LengthSquared > 0.001f)
         {
-            velocity = new Vector3(1, 0, 0) * minSpeed;
+            float targetSpeed = maxSpeed;
+            Vector3 wishDir = velocity.Normalized();
+            
+            //how well do we move towards the desired dir
+            float alignmentWithTarget = Vector3.Dot(Transform.Forward, wishDir);
+            
+            //slow down if we want to turn and we're way to quick
+            float speedMultiplier = MathHelper.Clamp(0.7f + 0.3f * alignmentWithTarget, 0.4f, 1.0f);
+            float adjustedTargetSpeed = targetSpeed * speedMultiplier;
+
+            //ensure the smooth acceleration
+            float newSpeed = MathHelper.Lerp(velocity.Length, adjustedTargetSpeed, dt * 2f);
+            newSpeed = MathHelper.Clamp(newSpeed, minSpeed, maxSpeed);
+            
+            velocity = wishDir * newSpeed;
         }
         else
         {
-            if (speed > maxSpeed)
-            {
-                velocity = velocity / speed * maxSpeed;
-            }
-            if (speed < minSpeed)
-            {
-                velocity = velocity / speed * minSpeed;
-            }
+            velocity = Transform.Forward * minSpeed;
         }
 
-        Transform.Position += velocity * dt;
+        float speed = velocity.Length;
+
+        //look towards the velocity
+        if (velocity.LengthSquared > 0.001f)
+        {
+            Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, velocity, Vector3.UnitY);
+            Quaternion targetRotation = lookAt.Inverted().ExtractRotation();
+            
+            Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, turnFactor * dt * 50f);
+        }
+
+        Transform.Position += Transform.Forward * speed * dt;
+
+        velocity = Transform.Forward * speed;
+    }
+
+    Vector3 GetBoundsSteeringForce()
+    {
+        Vector3 force = default;
+        var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
+        if (Transform.Position.X < -halfSize)
+            force.X += turnFactor;
+        if (Transform.Position.X > halfSize)
+            force.X -= turnFactor;
+        if (Transform.Position.Z < -halfSize)
+            force.Z += turnFactor;
+        if (Transform.Position.Z > halfSize)
+            force.Z -= turnFactor;
+
+        float groundHeight = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
+        if (Transform.Position.Y < groundHeight + 2f)
+            force.Y += turnFactor * 5;
+        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1.5f)
+            force.Y -= turnFactor;
+
+        return force;
     }
 
 
 
-    IEnumerable<Boid> YieldOtherVisibleBoids(float dst)
+    (List<Boid> proximity, List<Boid> close) GetOtherBoids()
     {
+        List<Boid> proximity = [], close = [];
         foreach (var other in manager.Boids)
         {
-            if (other == this || Vector3.Distance(Transform.Position, other.Transform.Position) > dst) continue;
-            yield return other;
+            if (other == this) continue;
+            float distance = Vector3.Distance(Transform.Position, other.Transform.Position);
+
+            //if the other boid is in the safe radius we add it to both lists immediately
+            if(distance <= safeRadius)
+            {
+                proximity.Add(other);
+                close.Add(other);
+            }
+            //perhaps its only in the sensory radius
+            else if(distance <= sensoryRadius)
+                close.Add(other);
         }
-        yield break;
+        return (proximity, close);
     }
 
-    Vector3 Separation()
+    Vector3 Separation(List<Boid> relevantBoids)
     {
         Vector3 sepVector = default;
-        foreach (var other in otherVisibleBoids)
+        foreach (var other in relevantBoids)
         {
             Vector3 away = Transform.Position - other.Transform.Position;
             if (away.LengthSquared > 0.0001f)
@@ -98,35 +150,35 @@ public class Boid : Entity
                 sepVector += new Vector3(0.01f, 0, 0.01f);
             }
         }
-        if (otherVisibleBoids.Length == 0) return default;
-        sepVector /= otherVisibleBoids.Length;
+        if (relevantBoids.Count == 0) return default;
+        sepVector /= relevantBoids.Count;
         return sepVector;
 
     }
 
-    Vector3 Alignment()
+    Vector3 Alignment(List<Boid> relevantBoids)
     {
         Vector3 neighbourhoodVelocity = default;
-        foreach (var other in otherVisibleBoids)
+        foreach (var other in relevantBoids)
         {
             neighbourhoodVelocity += other.velocity;
         }
 
-        if (otherVisibleBoids.Length == 0) return default;
-        neighbourhoodVelocity /= otherVisibleBoids.Length;
+        if (relevantBoids.Count == 0) return default;
+        neighbourhoodVelocity /= relevantBoids.Count;
 
         return neighbourhoodVelocity - velocity;
     }
 
-    Vector3 Cohesion()
+    Vector3 Cohesion(List<Boid> relevantBoids)
     {
         Vector3 avgPos = default;
-        foreach (var other in otherVisibleBoids)
+        foreach (var other in relevantBoids)
         {
             avgPos += other.Transform.Position;
         }
-        if (otherVisibleBoids.Length == 0) return default;
-        avgPos /= otherVisibleBoids.Length;
+        if (relevantBoids.Count == 0) return default;
+        avgPos /= relevantBoids.Count;
 
         return avgPos - Transform.Position;
 
@@ -147,23 +199,5 @@ public class Boid : Entity
         }
 
         return default;
-    }
-
-    void StayWithinBounds()
-    {
-        var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
-        if (Transform.Position.X < -halfSize)
-            velocity.X += turnFactor;
-        if (Transform.Position.X > halfSize)
-            velocity.X -= turnFactor;
-        if (Transform.Position.Z < -halfSize)
-            velocity.Z += turnFactor;
-        if (Transform.Position.Z > halfSize)
-            velocity.Z -= turnFactor;
-
-        if (Transform.Position.Y < Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position))
-            velocity.Y += turnFactor * 5;
-        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1)
-            velocity.Y -= turnFactor;
     }
 }

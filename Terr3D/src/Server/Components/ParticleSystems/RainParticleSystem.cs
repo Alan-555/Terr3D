@@ -29,14 +29,12 @@ public class RainParticleSystem : ParticleSystem
 
     private void ResetParticle(int i)
     {
-        var cam = Entity.Onstage.SceneRegistry.PlayerCam;
-        Vector3 camPos = cam.Transform.Position;
         ref var pos = ref _instances[i].Position;
         pos = new Vector3(
             RandomValNegToPos(),
             1 + RandomValNormalised() * rainSpawnHeightExtension,
             RandomValNegToPos()
-        ) * _extents + camPos;
+        ) * _extents + Entity.Transform.Position;
 
         _instances[i].Scale = RandomValNormalised() * 0.5f + 0.5f;
         _instances[i].Alpha = RandomValNormalised() * 0.3f + 0.1f;
@@ -50,9 +48,8 @@ public class RainParticleSystem : ParticleSystem
 
     public override void OnUpdate(float dt)
     {
-        var camPos = Entity.Onstage.SceneRegistry.PlayerCam.Transform.Position;
-        var max = camPos + _extents;
-        var min = camPos - _extents;
+        var max = Entity.Transform.Position + _extents;
+        var min = Entity.Transform.Position - _extents;
         for (int i = 0; i < _count; i++)
         {
             ref var instance = ref _instances[i];

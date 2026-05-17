@@ -41,7 +41,9 @@ public class WorldSpawn : Entity
     public List<ModelEntity> ModelEntities => modelEntities;
 
     public BoidManager boidManager { get; private set; }
-    
+
+    public EnvWeather envWeather { get; private set; }
+
 
     public bool debugCulling = false;
 
@@ -60,7 +62,7 @@ public class WorldSpawn : Entity
         GenerateChunks();
         PopulateTerrain();
 
-        
+
         //Add a sky quad
         Sky = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
 
@@ -71,6 +73,8 @@ public class WorldSpawn : Entity
         scene.SceneRegistry.SetWorldSpawn(this);
 
         boidManager = new(scene, "BoidManagerSingleton");
+
+        envWeather = new(Onstage, "env_weather", false);
         //boidManager.SpawnBoids(32, 5);
     }
     void GenerateChunks()
@@ -101,7 +105,7 @@ public class WorldSpawn : Entity
     }
 
 
-    
+
 
     public override void OnUpdate(float dt)
     {

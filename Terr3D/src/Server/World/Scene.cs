@@ -14,7 +14,6 @@ public class Scene
 
     public SpacePartitioner Partitioner { get; private set; }
 
-
     /// <summary>
     /// Initialises the world
     /// </summary>

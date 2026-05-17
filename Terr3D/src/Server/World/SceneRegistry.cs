@@ -58,6 +58,8 @@ public class SceneRegistry
 
     public Renderer Sky => Worldspawn.Sky;
 
+    public EnvWeather EnvWeather => Worldspawn.envWeather;
+
     public void SetWorldSpawn(WorldSpawn worldspawn)
     {
         Worldspawn = worldspawn;

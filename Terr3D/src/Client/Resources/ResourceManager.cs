@@ -37,8 +37,8 @@ public static class ResourceManager
 
     static void InitShaders()
     {
-        Shaders.Register(ResRegistry.Shaders.Shaded, ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_DYNAMIC_LIGHTS | CommonBehaviourFlags.USE_SHADOW_MAP | CommonBehaviourFlags.USE_SKY_FOG));
-        Shaders.Register(ResRegistry.Shaders.Sky, ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW));
+        Shaders.Register(ResRegistry.Shaders.Shaded, ShaderLoader.LoadSurfaceShader("Shaded", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_DYNAMIC_LIGHTS | CommonBehaviourFlags.USE_SHADOW_MAP | CommonBehaviourFlags.USE_SKY_FOG | CommonBehaviourFlags.USE_WEATHER_EFFECTS));
+        Shaders.Register(ResRegistry.Shaders.Sky, ShaderLoader.LoadSurfaceShader("Sky", CommonBehaviourFlags.USE_SKY | CommonBehaviourFlags.USE_SUN_DIR | CommonBehaviourFlags.USE_INV_PROJ_VIEW | CommonBehaviourFlags.USE_WEATHER_EFFECTS));
         Shaders.Register(ResRegistry.Shaders.Font, ShaderLoader.LoadSurfaceShader("Font", CommonBehaviourFlags.USE_ORTHO_PROJ));
         Shaders.Register(ResRegistry.Shaders.Volume, ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND));
         Shaders.Register(ResRegistry.Shaders.FlatColor, ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME));

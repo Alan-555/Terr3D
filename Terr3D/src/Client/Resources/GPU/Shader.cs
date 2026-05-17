@@ -210,11 +210,28 @@ public enum CommonBehaviourFlags
     /// </summary>
     USE_WIREFRAME = 256,
 
+    /// <summary>
+    /// Renders on top of everything
+    /// </summary>
     USE_RENDER_PRIORITY = 512,
 
+    /// <summary>
+    /// Provides a model matrix uniform
+    /// </summary>
     USE_MODEL_MATRIX = 1024,
 
+    /// <summary>
+    /// Provides the shadow map
+    /// </summary>
     USE_SHADOW_MAP = 2048,
 
+    /// <summary>
+    /// Provides uniforms required for the fog
+    /// </summary>
     USE_SKY_FOG = 4096,
+
+    /// <summary>
+    /// Provides uniforms for various weather effects
+    /// </summary>
+    USE_WEATHER_EFFECTS = 8192,
 }

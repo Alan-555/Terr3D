@@ -1,0 +1,99 @@
+using OpenTK.Mathematics;
+using Terr3D.Client.Resources;
+using Terr3D.Server.Shared;
+using Terr3D.Server.World;
+
+namespace Terr3D.Server.Entities;
+
+public class EnvWeather : Entity, IUpdates
+{
+
+    public EnvInfo CurrentEnvironment => _currentEnvironment;
+
+    private EnvInfo _currentEnvironment = new()
+    {
+        fogDensity = 0.0125f,
+        lighting_Colour = new(1, 1, 1),
+        lighting_Dir = new(0, 0, 0),
+        lighting_Intensity = 0
+    };
+
+    private const float LightingMaxInt = 15f;
+
+    private float _maxAge = 0;
+    private float _lighting_age = 0;
+
+    public EnvWeather(Scene scene, string name, bool isStatic) : base(scene, name, isStatic) { }
+
+    public void SetFogDensity(float d)
+    {
+        _currentEnvironment.fogDensity = d;
+    }
+
+    public void TriggerLighting(float maxAge, Vector3 dir = default, Vector3 colour = default)
+    {
+        _lighting_age = 0;
+        _maxAge = maxAge;
+        _currentEnvironment.lighting_Intensity = 0;
+        if (colour == default)
+            colour = new(1f);
+        _currentEnvironment.lighting_Colour = colour;
+        if (dir == default)
+        {
+            dir = new(Random.Shared.NextSingle() * 2 - 1, Random.Shared.NextSingle(), Random.Shared.NextSingle() * 2 - 1);
+        }
+        dir.Normalize();
+        _currentEnvironment.lighting_Dir = dir;
+    }
+
+    public override void OnUpdate(float dt)
+    {
+        base.OnUpdate(dt);
+        if (_lighting_age < _maxAge)
+        {
+            UpdateLighting(dt);
+        }
+        else
+        {
+            _currentEnvironment.lighting_Intensity = 0f;
+        }
+
+    }
+
+    const float amplitudeDecay = 3.7f;
+    const float frequencyDecay = 1.3f;
+
+    const float initFrequency = 60f;
+    const float flashSharpness = 14f;
+
+    private void UpdateLighting(float dt)
+    {
+        _lighting_age += dt;
+        float t = _lighting_age / _maxAge;
+
+        float envelope = MathF.Exp(-amplitudeDecay * t) * (1 - t); //thank you FYA1
+        float cos = MathF.Cos(initFrequency * (1 - MathF.Pow(1 - t, frequencyDecay + 1) / (frequencyDecay + 1)));
+        float spikes = MathF.Pow((1 + cos) / 2f, flashSharpness);
+
+        float intensityNorm = envelope * spikes;
+
+        _currentEnvironment.lighting_Intensity = intensityNorm * LightingMaxInt;
+
+    }
+
+    public void SetUniforms(ShaderProgram shader)
+    {
+        shader.SetUniform("env.lighting.dir", ref _currentEnvironment.lighting_Dir);
+        shader.SetUniform("env.lighting.colour", ref _currentEnvironment.lighting_Colour);
+        shader.SetUniform("env.lighting.intensity", ref _currentEnvironment.lighting_Intensity);
+    }
+}
+
+public struct EnvInfo
+{
+    public float fogDensity;
+
+    public Vector3 lighting_Dir;
+    public Vector3 lighting_Colour;
+    public float lighting_Intensity;
+}

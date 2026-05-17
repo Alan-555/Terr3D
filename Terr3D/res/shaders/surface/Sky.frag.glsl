@@ -4,6 +4,17 @@ in vec3 viewDir;
 
 uniform vec3 sunDir;
 
+struct LightingInfo {
+    vec3 dir;
+    vec3 colour;
+    float intensity;
+};
+
+struct EnvInfo {
+    LightingInfo lighting;
+};
+
+uniform EnvInfo env;
 
 //sun settings
 const vec3 sunColour = vec3(1.0, 0.98, 0.9);
@@ -31,7 +42,6 @@ const float starSpawnThreshold = 0.6;
 
 const float horizonThreshold = -0.1;
 
-
 mat3 getRotationMatrix(vec3 inDir) {//TODO: port this horrible mess to the CPU
     vec3 up = vec3(0.0, 1.0, 0.0);
     vec3 v = cross(up, inDir);
@@ -57,6 +67,32 @@ float smooth_pulse(float x, float a, float b, float w, float k) {
     float inv_tk = pow(inv_t_safe, k);
 
     return tk / (tk + inv_tk);
+}
+
+float cloudNoise(vec3 p) {
+    float n = sin(p.x * 4.5) * sin(p.y * 4.5) * sin(p.z * 4.5);
+    n += 0.5 * sin(p.x * 6.0 + p.y * 6.0);
+    return n * 0.5 + 0.5;
+}
+
+vec3 Lighting(vec3 viewDirNormalised) {
+    float i = env.lighting.intensity;
+    if(i <= 0.0)
+        return vec3(0.0);
+
+    vec3 distortedDir = viewDirNormalised + cloudNoise(viewDirNormalised * 2.0) * 0.25;
+    distortedDir = normalize(distortedDir);
+
+    float sim = dot(distortedDir, env.lighting.dir);
+
+    float distFromCenter = 1.0 - sim;
+
+    float expFalloff = exp(-7 * distFromCenter);
+    
+    const float ambientFlash = 0.15;
+    float finalFlashIntensity = mix(ambientFlash, 1.0, expFalloff);
+
+    return max(vec3(0), vec3(finalFlashIntensity) * env.lighting.colour * i);
 }
 
 void main() {
@@ -120,6 +156,7 @@ void main() {
             resColour += star * starIntensity;
         }
     }
+    resColour = 1.0 - (1.0 - resColour) * (1.0 - Lighting(viewDirNormalised));
 
     FragColor = vec4(resColour, 1.0);
 }

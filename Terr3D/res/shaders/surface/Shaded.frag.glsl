@@ -26,6 +26,18 @@ struct Light {
 };
 uniform Light plrLight;
 
+struct LightingInfo {
+    vec3 dir;
+    vec3 colour;
+    float intensity;
+};
+
+struct EnvInfo {
+    LightingInfo lighting;
+};
+
+uniform EnvInfo env;
+
 uniform sampler2D shadowMap;
 uniform mat4 lightMatrix;
 
@@ -104,7 +116,7 @@ float InShadow() {
             shadow += fragDepth - bias > pcfDepth ? 1.0 : 0.0;
         }
     }
-    shadow /= 9.0; // Average of the 3x3 grid
+    shadow /= 9.0;
 
     return shadow;
 
@@ -116,7 +128,7 @@ vec3 Fog(vec3 finalColour) {
     float camera_dx = max(0.0, abs(camPos.x) - (worldHalfExtents - mapBorder));
     float camera_dz = max(0.0, abs(camPos.z) - (worldHalfExtents - mapBorder));
     float camera_fromInner = sqrt(camera_dx * camera_dx + camera_dz * camera_dz);
-    
+
     //how intense should the void effect be
     float voidIntensity = clamp(camera_fromInner / mapBorder, 0.0, 1.0);
     voidIntensity = 1 / pow(1.0 - voidIntensity, 0.5);
@@ -156,6 +168,9 @@ void main() {
 
     //dir lighting
     vec3 sunColour = ComputeColour(camDir, sunColour, vec4(sunDir, 0), 0.75) * dayValue;
+    vec3 flashColour = vec3(0.0);
+    if(env.lighting.intensity > 0)
+        flashColour = ComputeColour(camDir, env.lighting.colour, vec4(env.lighting.dir, 0), env.lighting.intensity);
 
     vec3 moonColour = ComputeColour(camDir, nightAmbientColour, vec4(-sunDir, 0), 0.75);
 
@@ -168,9 +183,8 @@ void main() {
     float shadow = 1;
     if(dayValue >= 0.5)
         shadow = max(0.25, 1 - InShadow());
-    vec3 finalColour = (ambientColour + dynamicLights + sunColour * shadow + moonColour) * texture2D(material.albedo, uv).xyz;
+    vec3 finalColour = (ambientColour + dynamicLights + sunColour * shadow + moonColour + flashColour) * texture2D(material.albedo, uv).xyz;
 
-    
     finalColour = Fog(finalColour);
 
     FragColor = vec4(finalColour, 1.0);

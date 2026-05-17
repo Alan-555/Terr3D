@@ -339,7 +339,11 @@ public class SceneDrawer
                 shader.SetUniform("skyTexture", ref _skyBufferTexture, 30);
             var half = SceneRegistry.Worldspawn.TerrainSize / 2f;
             shader.SetUniform("worldHalfExtents", ref half);
-            shader.SetUniformNoRef("fogDensity", WeatherController.FogDensity);
+            shader.SetUniformNoRef("fogDensity", SceneRegistry.EnvWeather.CurrentEnvironment.fogDensity);
+        }
+        if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WEATHER_EFFECTS))
+        {
+            SceneRegistry.EnvWeather.SetUniforms(shader);
         }
     }
 

@@ -128,10 +128,16 @@ public class DebugConsole
         scene.SceneRegistry.Worldspawn.boidManager.SpawnBoids(num, radius);
     }
 
-    [ConsoleCommand("fog", "Change the fog density")]
-    public void DebugSpawnBoids(float density)
+    [ConsoleCommand("env_fog", "Change the fog density")]
+    public void EnvFog(float density)
     {
-        WeatherController.FogDensity = density;
+        scene.SceneRegistry.EnvWeather.SetFogDensity(density);
+    }
+
+    [ConsoleCommand("env_strike", "Trigger a lighting")]
+    public void EnvLightning(float mag)
+    {
+        scene.SceneRegistry.EnvWeather.TriggerLighting(mag);
     }
 
     [ConsoleCommand("ent_remove", "Kills the specified entity")]

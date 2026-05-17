@@ -76,14 +76,17 @@ public class SceneDrawer
         //draw the sky to a buffer
         DrawSky(ref mat);
 
-        //render the geometry using default shaders
-        RenderGeometry(ref mat);
+        //render the geometry (excluding persistent overlays)
+        RenderGeometry(ref mat, includePersistent: false);
 
         //render particles
         foreach (var ps in SceneRegistry.ParticleSystems)
         {
             ps.Render(ref mat.viewMatrix, ref mat.projectionMatrix, cam.Transform.Position);
         }
+
+        //render persistent overlays
+        RenderGeometry(ref mat, onlyPersistent: true);
 
         //render UI pass
         _fontShader.Use();
@@ -172,24 +175,30 @@ public class SceneDrawer
     /// </summary>
     /// <param name="mat">The package of matrices to use</param>
     /// <param name="shaderOverride">Optionally the shader to be used</param>
-    void RenderGeometry(ref MatrixPackage mat, ShaderProgram? shaderOverride = null)
+    void RenderGeometry(ref MatrixPackage mat, ShaderProgram? shaderOverride = null, bool includePersistent = true, bool onlyPersistent = false)
     {
 
         //gather all potentially visible renderers
         List<Renderer> worldRenderers = [];
 
-        //static renderers
-        worldRenderers = scene.Partitioner.QueryFrustum(mat.viewProjMatrix);
+        //static renderers (never persistent)
+        if (!onlyPersistent)
+            worldRenderers = scene.Partitioner.QueryFrustum(mat.viewProjMatrix);
 
 
         //dynamic renderers
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
+            bool isPersistent = r.rendererClass == RendererClass.RENDERER_PERSISTENT;
+            
+            if (onlyPersistent && !isPersistent) continue;
+            if (!includePersistent && isPersistent) continue;
+
             if (
                 r.IsEnabled &&  //has to be enabled
                 !r.IsDestroyed && //mustn't be destroyed
                 (
-                    r.rendererClass == RendererClass.RENDERER_PERSISTENT || //is either persistent or...
+                    isPersistent || //is either persistent or...
                     Volume_AABB.ClassifyVisibilityForFrustum(mat.viewProjMatrix, r.DynamicAABB) != Visibility.NONE //... is potentially visible
                 )
             )
@@ -327,6 +336,7 @@ public class SceneDrawer
         {
             GL.Disable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Always);
+            GL.DepthMask(false);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SHADOW_MAP))
         {
@@ -375,6 +385,7 @@ public class SceneDrawer
         {
             GL.Enable(EnableCap.CullFace);
             GL.DepthFunc(DepthFunction.Less);
+            GL.DepthMask(true);
         }
     }
 

@@ -30,6 +30,15 @@ public class Boid : Entity
     float avoidanceStrength = 10f;
     float avoidanceLookahead = 10f;
 
+    // Rescue state
+    public bool IsRescued { get; set; } = false;
+    public Vector3 RescueCenter { get; set; }
+    private float _rescueTimer = 0f;
+    private const float RescueMaxHeight = 100f;
+    private const float RescueSpiralRadius = 5f;
+    private const float RescueAscentSpeed = 15f;
+    private const float RescueSpiralSpeed = 3f;
+
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
@@ -37,6 +46,12 @@ public class Boid : Entity
     }
     public void UpdateBoid(float dt, (Vector3 Position, float Strength)[] attractions)
     {
+        if (IsRescued)
+        {
+            UpdateRescueSpiral(dt);
+            return;
+        }
+
         var (proximityBoids, closeByBoids) = GetOtherBoids();
         Vector3 separationForce = Separation(proximityBoids) * separationStrength;
 
@@ -88,6 +103,43 @@ public class Boid : Entity
         Transform.Position += Transform.Forward * speed * dt;
 
         velocity = Transform.Forward * speed;
+    }
+
+    private void UpdateRescueSpiral(float dt)
+    {
+        _rescueTimer += dt * RescueSpiralSpeed;
+        
+        // Calculate point on spiral
+        float angle = _rescueTimer;
+        float radius = RescueSpiralRadius;
+        
+        Vector3 targetPos = new Vector3(
+            RescueCenter.X + MathF.Cos(angle) * radius,
+            Transform.Position.Y + RescueAscentSpeed * dt,
+            RescueCenter.Z + MathF.Sin(angle) * radius
+        );
+
+        Vector3 desiredDir = (targetPos - Transform.Position);
+        if (desiredDir.LengthSquared > 0.001f)
+        {
+            desiredDir.Normalize();
+            
+            // Majestic rotation towards spiral path
+            Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, desiredDir, Vector3.UnitY);
+            Quaternion targetRotation = lookAt.Inverted().ExtractRotation();
+            Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, dt * 5f);
+        }
+
+        // Move along forward (which is now steered towards spiral)
+        float speed = RescueAscentSpeed;
+        Transform.Position += Transform.Forward * speed * dt;
+        velocity = Transform.Forward * speed;
+
+        // Promptly delete once high up
+        if (Transform.Position.Y > RescueMaxHeight)
+        {
+            Destroy();
+        }
     }
 
     Vector3 GetBoundsSteeringForce()

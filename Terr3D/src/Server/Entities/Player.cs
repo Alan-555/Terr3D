@@ -32,6 +32,10 @@ public class Player : Entity
 
     private float damage = 0f;
 
+    const float criticalDamage = 5f;
+
+    Renderer damageOverlayer;
+
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         scene.SceneRegistry.LocalPlayer = this;
@@ -70,6 +74,16 @@ public class Player : Entity
         //Free cam feature
         freeCamera = new FreeCamera(scene, "FreeCam");
         freeCamera.SetEnabled(false);
+
+        damageOverlayer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_PERSISTENT)
+        {
+            material = new ScreenTextureMaterial()
+            {
+                text = ResourceManager.Textures[ResRegistry.Textures.FontAtlas],
+                pos = new(),
+                colour = new(1,0,0,0)
+            }
+        });
 
 
     }
@@ -136,7 +150,11 @@ public class Player : Entity
             damage += dt * 0.7f;
         }
         else if (damage > 0)
-            damage -= dt;
+            damage = MathF.Max(0, damage - dt);
+
+        float t = damage / criticalDamage;
+
+        ((ScreenTextureMaterial)damageOverlayer.material!).colour.W = t;
     }
 
     void ToggleFreeCam()

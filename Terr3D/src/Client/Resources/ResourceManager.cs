@@ -43,7 +43,7 @@ public static class ResourceManager
         Shaders.Register(ResRegistry.Shaders.Volume, ShaderLoader.LoadSurfaceShader("Volume", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_CAMERA_POS | CommonBehaviourFlags.USE_ALPHA_BLEND));
         Shaders.Register(ResRegistry.Shaders.FlatColor, ShaderLoader.LoadSurfaceShader("FlatColor", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_WIREFRAME));
         Shaders.Register(ResRegistry.Shaders.Depth, ShaderLoader.LoadSurfaceShader("Depth", CommonBehaviourFlags.USE_MODEL_MATRIX));
-        Shaders.Register(ResRegistry.Shaders.ScreenTexture, ShaderLoader.LoadSurfaceShader("ScreenText", CommonBehaviourFlags.USE_RENDER_PRIORITY));
+        Shaders.Register(ResRegistry.Shaders.ScreenTexture, ShaderLoader.LoadSurfaceShader("ScreenText", CommonBehaviourFlags.USE_RENDER_PRIORITY | CommonBehaviourFlags.USE_ALPHA_BLEND));
         Shaders.Register(ResRegistry.Shaders.Particle, ShaderLoader.LoadSurfaceShader("Particle", CommonBehaviourFlags.TRANSFORM_TO_NDC | CommonBehaviourFlags.USE_ALPHA_BLEND | CommonBehaviourFlags.USE_CAMERA_POS));
     }
 

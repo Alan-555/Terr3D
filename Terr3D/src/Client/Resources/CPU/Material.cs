@@ -60,9 +60,13 @@ public class ShadedMaterial : Material
 public class ScreenTextureMaterial : Material
 {
     public Texture text;
+    public Vector2 pos;
+    public Vector4 colour;
 
     public override void SetUniforms(ShaderProgram shader)
     {
         shader.SetUniform("text", ref text, 0);
+        shader.SetUniform("pos", ref pos);
+        shader.SetUniform("colour", ref colour);
     }
 }

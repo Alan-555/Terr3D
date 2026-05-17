@@ -83,7 +83,7 @@ public class Player : Entity
             {
                 text = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
                 pos = new(),
-                colour = new(0.1f,0,0,0)
+                colour = new(0.1f, 0, 0, 0)
             }
         });
 
@@ -100,6 +100,8 @@ public class Player : Entity
         base.OnUpdate(dt);
 
         CheckDamage(dt);
+
+        UpdateSafety();
 
         //Debug player pos
         Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
@@ -148,6 +150,27 @@ public class Player : Entity
         }
         if (!isPlayerFrozen || debugCull)
             Turn(dt);
+
+    }
+
+
+    float _nextSafetyUpdate = 5f;
+
+    public void UpdateSafety()
+    {
+        if (_heldBait == null) return;
+        if (_nextSafetyUpdate <= EngineWindow.Time)
+        {
+            _nextSafetyUpdate = EngineWindow.Time + 5f;
+        }
+        else
+        {
+            return;
+        }
+        bool isSafe = Onstage.Partitioner.Raycast(new(Transform.Position, Vector3.UnitY), out _);
+
+        _heldBait.ChangeStrength(isSafe);
+
 
     }
 
@@ -270,7 +293,7 @@ public class Player : Entity
         _baits[_boidPtr] = bait;
         _boidPtr = (_boidPtr + 1) % _baits.Length;
         bait.Transform.Position = playerCamera.Transform.Position;
-        
+
         // Push in camera forward direction
         bait.GetComponent<Physics>().Push(playerCamera.Transform.Forward * 15f + physics.Velocity);
     }

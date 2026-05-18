@@ -54,11 +54,12 @@ public class Gameplay : Entity
     }
 
 
-    public bool ShouldBeDamaged(Vector3 position)
+    public bool ShouldBeDamaged(Vector3 position, bool noRaycast = false)
     {
         if(env.IsEndgameStrom) return true;
         if (Onstage.SceneRegistry.EnvWeather.IsStormDamaging || Vector3d.Distance(position with { Y = 0 }, hazardCloud.Transform.Position with { Y = 0 }) <= hazardCloud._radius)
         {
+            if(noRaycast) return true;
             //are we in cover?
             return !Onstage.Partitioner.Raycast(new(position, Vector3.UnitY), out _);
         }

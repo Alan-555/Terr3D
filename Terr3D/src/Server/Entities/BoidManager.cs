@@ -16,9 +16,16 @@ public class BoidManager : Entity
 {
     List<Boid> _boids = [];
 
+    List<Boid> _toRemove = [];
+
     public List<Boid> Boids => _boids;
 
     public List<AttractionPoint> AttractionPoints { get; } = [];
+
+    public int TotalBoids {get; private set;}
+    public int RescuedBoids {get; private set;}
+
+    public int PerishedBoids {get; private set;}
 
 
     public BoidManager(Scene scene, string name) : base(scene, name, true)
@@ -28,6 +35,7 @@ public class BoidManager : Entity
 
     public override void OnUpdate(float dt)
     {
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Boids: {RescuedBoids}/{TotalBoids}| -{PerishedBoids}",11);
         // Evaluate all attraction points once per frame
         var evaluatedAttractions = AttractionPoints.Select(p => (p.GetPos(), p.Strength)).ToArray();
 
@@ -36,8 +44,27 @@ public class BoidManager : Entity
         {
             boid.UpdateBoid(dt, evaluatedAttractions);
         }
+
+        foreach(var boid in _toRemove)
+        {
+            _boids.Remove(boid);
+        }
     }
 
+    public void RescueBoid()
+    {
+        RescuedBoids++;
+    }
+
+    public void BoidDeath()
+    {
+        PerishedBoids++;
+    }
+
+    public void RemoveBoid(Boid boid)
+    {
+        _toRemove.Add(boid);
+    }
 
     public void SpawnBoids(int num, int radius)
     {
@@ -47,6 +74,7 @@ public class BoidManager : Entity
             Boid b = new(Onstage, "Boid "+i, this);
             b.Transform.Position = pos;
             _boids.Add(b);
+            TotalBoids++;
         }
     }
 
@@ -89,6 +117,7 @@ public class BoidManager : Entity
                 Boid b = new(Onstage, $"Boid_G{g}_{i}", this);
                 b.Transform.Position = pos;
                 _boids.Add(b);
+                TotalBoids++;
             }
         }
     }

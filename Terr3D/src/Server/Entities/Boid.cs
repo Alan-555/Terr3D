@@ -3,6 +3,7 @@ using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
 using Terr3D.Server.World;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Entities;
 
@@ -61,6 +62,8 @@ public class Boid : Entity
             return;
         }
 
+        Hurt(dt);
+
         var (proximityBoids, closeByBoids) = GetOtherBoids();
         Vector3 separationForce = Separation(proximityBoids) * separationStrength;
 
@@ -114,6 +117,30 @@ public class Boid : Entity
         velocity = Transform.Forward * speed;
     }
 
+    float damage;
+    const float criticalDamage = 5f;
+
+    private void Hurt(float dt)
+    {
+        if(IsSafe || !Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position, true)) return;
+
+        damage += dt;
+
+        if(damage >= criticalDamage)
+        {
+            Diagnostics.Debug($"Boid {this} died :("); //TODO: make them fall to the ground, tho that's gonna be very sad :(
+            manager.BoidDeath();
+            Destroy();
+        }
+    }
+
+    public override void OnDestroyed()
+    {
+        base.OnDestroyed();
+        manager.RemoveBoid(this);
+
+    }
+
     private void UpdateRescueSpiral(float dt)
     {
         _rescueTimer += dt * RescueSpiralSpeed;
@@ -145,6 +172,7 @@ public class Boid : Entity
 
         if (Transform.Position.Y > RescueMaxHeight)
         {
+            manager.RescueBoid();
             Destroy();
         }
     }

@@ -193,6 +193,17 @@ public class Player : Entity
         float t = damage / criticalDamage;
 
         ((ScreenTextureMaterial)damageOverlayer.material!).colour.W = t;
+
+        if (t > 1f)
+        {
+            _ = PlrDead();
+        }
+    }
+
+    async Task PlrDead()
+    {
+        await NativeDialogue.ShowMessageAsync("You are dead");
+        EngineWindow.Instance.Close();
     }
 
     void ToggleAttraction()

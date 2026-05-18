@@ -59,6 +59,7 @@ public abstract class Component : IThinker
     public void Destroy()
     {
         IsDestroyed = true;
+        Entity.Onstage.SceneRegistry.UnregisterComponent(this);
         OnDestroyed();
     }
 

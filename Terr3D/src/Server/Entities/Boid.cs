@@ -287,7 +287,7 @@ public class Boid : Entity
                 {
                     weight = MathF.Exp(-(dist - 10f) * 0.5f);
                 }
-                else if(att.Strength > 15f)
+                else if(att.Strength >= 9.5f)
                 {
                     isSafe = true;
                 }

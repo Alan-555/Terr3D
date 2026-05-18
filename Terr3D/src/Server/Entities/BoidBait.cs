@@ -56,7 +56,7 @@ public class BoidBait : Entity
 
         //register as attractor
         var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
-        float attraction = isStrong ? 20f : 1.5f;
+        float attraction = isStrong ? 10f : 1.5f;
         _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
         manager.AttractionPoints.Add(_attractionPoint);
         smoke = new EmptyEntity(Onstage, "", false);

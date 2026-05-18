@@ -13,7 +13,7 @@ Nights also seem to be harsh on this planet, but they are shorter. The orbital t
 
 # Controls
 
-WSAD - move
+WASD - move
 mouse - look around
 RMB - throw bait
 F - toggle held bait (dragons will fly towards you and follow you around)
@@ -25,3 +25,9 @@ F - toggle held bait (dragons will fly towards you and follow you around)
 - You can have up to 3 baits at once. The oldest one is returned to your inventory when you throw a 4th one. We cracked teleportation, you see!
 - You need to be close to the pylon for it to activate! We're still working on a feedback mechanism...
 - Watch out for any kind of rain! It's corrosive and it hurts. And also causes temporary eye damage, that's how you know you're being corroded away.
+
+# Other controls
+
+F1 - free cam
+F2 - console
+Pause - pause game

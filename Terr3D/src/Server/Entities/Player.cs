@@ -24,7 +24,7 @@ public class Player : Entity
 
     float acceleration = 5;
     float moveSpeed = 9.1f; //assuming 1 doom map unit is one meter
-    float sprintSpeedModifier = 3;
+    float sprintSpeedModifier = Program.DEBUG_FLAG ? 3 : 1.5f;
 
     bool isPlayerFrozen = false;
 

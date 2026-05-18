@@ -44,7 +44,7 @@ public class FontRenderer : Component
     /// <summary>
     /// Should the debug menu be drawn and tank the framerate?
     /// </summary>
-    public bool DrawDebug { get; set; } = true;
+    public bool DrawDebug { get; set; } = Program.DEBUG_FLAG;
 
     /// <summary>
     /// The colour the text is drawn with

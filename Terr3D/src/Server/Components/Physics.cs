@@ -60,7 +60,8 @@ public class Physics : Component, IUpdates
 
     public void OnUpdate(float dt)
     {
-        DebugControls(dt);
+        if(Program.DEBUG_FLAG)
+            DebugControls(dt);
 
         //Apply gravity
         if (entityFalls)
@@ -176,11 +177,6 @@ public class Physics : Component, IUpdates
             if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.Right)) move.X = 1;
             if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.Up)) move.Z = -1;
             if (EngineWindow.Instance.KeyboardState.IsKeyDown(Keys.Down)) move.Z = 1;
-        }
-        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F))
-        {
-            check = !check;
-            Diagnostics.Debug("Steepness check now " + check);
         }
 
         _velocity += move * dt * 10;

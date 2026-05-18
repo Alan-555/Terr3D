@@ -5,3 +5,5 @@ sfx_thunder blast.wav by bajko -- https://freesound.org/s/399656/ -- License: Cr
 Huge Thunder Crack [XY] by -CASK- -- https://freesound.org/s/732993/ -- License: Attribution 4.0
 
 Lightning Strike by Turrus -- https://freesound.org/s/242048/ -- License: Creative Commons 0
+
+rain_loop.wav by Krokulator -- https://freesound.org/s/679176/ -- License: Creative Commons 0

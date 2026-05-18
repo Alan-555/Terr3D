@@ -23,12 +23,22 @@ public class EnvWeather : Entity, IUpdates
         lighting_Intensity = 0
     };
 
+    AudioSource rainSound;
+
     private const float LightingMaxInt = 15f;
 
     private float _maxAge = 0;
     private float _lighting_age = 0;
 
-    public EnvWeather(Scene scene, string name, bool isStatic) : base(scene, name, isStatic) { }
+    public EnvWeather(Scene scene, string name, bool isStatic) : base(scene, name, isStatic)
+    {
+        rainSound = new()
+        {
+            Buffer = ResourceManager.Audio["rain.wav"],
+            Looping = true,
+            Volume = 0f
+        };
+    }
 
     public void SetFogDensity(float d)
     {
@@ -50,7 +60,7 @@ public class EnvWeather : Entity, IUpdates
         dir.Normalize();
         _currentEnvironment.lighting_Dir = dir;
 
-        AudioManager.PlayOneShot(ResourceManager.Audio["strike"]+Random.Shared.Next(3), 1f);
+        AudioManager.PlayOneShot(ResourceManager.Audio["strike"] + Random.Shared.Next(2), 1f);
     }
 
     public override void OnUpdate(float dt)
@@ -94,7 +104,7 @@ public class EnvWeather : Entity, IUpdates
         shader.SetUniform("env.lighting.dir", ref _currentEnvironment.lighting_Dir);
         shader.SetUniform("env.lighting.colour", ref _currentEnvironment.lighting_Colour);
         shader.SetUniform("env.lighting.intensity", ref _currentEnvironment.lighting_Intensity);
-        float stormIntensity = _globalRain == null ? 0f :_globalRain.intensity;
+        float stormIntensity = _globalRain == null ? 0f : _globalRain.intensity;
         shader.SetUniform("env.stormIntensity", ref stormIntensity);
     }
 
@@ -102,6 +112,8 @@ public class EnvWeather : Entity, IUpdates
     //effects
 
     public bool IsStormDamaging { get; private set; }
+    public bool IsEndgameStrom { get; private set; }
+    bool endGameStormStarting = false;
     bool _isStrom = false;
     float _stormCoolDown = 0f;
 
@@ -113,8 +125,15 @@ public class EnvWeather : Entity, IUpdates
 
     float _stormDamagesFor = 0f;
 
+    public void StartEndgameStorm()
+    {
+        StartStorm(4f);
+        endGameStormStarting = true;
+    }
+
     public void StartStorm(float coolDown)
     {
+        rainSound.Play();
         _isStrom = true;
         _stormCoolDown = coolDown;
         _stormNextStrike = EngineWindow.Time + 10f;
@@ -136,8 +155,10 @@ public class EnvWeather : Entity, IUpdates
             if (_globalRain != null)
             {
                 _globalRain.intensity -= dt * 0.06f;
+                rainSound.Volume = _globalRain.intensity;
                 if (_globalRain.intensity <= 0)
                 {
+                    rainSound.Stop();
                     _globalRain.Destroy();
                     _globalRain = null!;
                 }
@@ -161,7 +182,10 @@ public class EnvWeather : Entity, IUpdates
         }
 
         if (_globalRain.intensity < 1)
+        {
             _globalRain.intensity = MathF.Min(1, _globalRain.intensity + dt * 0.05f);
+            rainSound.Volume = _globalRain.intensity;
+        }
 
         if (_currentEnvironment.fogDensity < _stormFog)
         {
@@ -172,6 +196,10 @@ public class EnvWeather : Entity, IUpdates
 
         if (time < _stormNextStrike) return;
         IsStormDamaging = true; //first flash marks the impending doom
+        if (endGameStormStarting)
+        {
+            IsEndgameStrom = true; //gg
+        }
         float age = Random.Shared.NextSingle() * 0.5f + 0.5f; //0.5 to 1
         TriggerLighting(age);
         _stormNextStrike = time + age + _stormCoolDown * (Random.Shared.NextSingle() * 0.4f + 0.8f);

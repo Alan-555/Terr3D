@@ -1,4 +1,5 @@
 using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
@@ -9,21 +10,107 @@ namespace Terr3D.Server.Entities;
 
 public class Gameplay : Entity
 {
-    public CloudHazard hazardCloud {get; private set;}
+
+    List<Event> events;
+    public CloudHazard hazardCloud { get; private set; }
+    Entity sun;
+
+    Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, sun.Transform.Rotation);
+
+    float DayValue => SunDir.Y * 0.5f + 0.5f;
+
+    EnvWeather env;
+
+
+    public const float DayDurationSeconds = 1f * 60;
+    public const float NightAccelerationThreshold = 0.5f;
+    public const float NightMinSpeedFactor = 0.1f;
+    public const float InitialSunRotationDegrees = 200f;
+
+    private float _inWorldDays;
+
+    public float TotalInWorldDays => _inWorldDays;
+
+
     public Gameplay(Scene scene) : base(scene, "Gameplay", false)
     {
-        hazardCloud = new (Onstage, "t", 20);
-        hazardCloud.Transform.Position = new(100,0,100);
+        hazardCloud = new(Onstage, "t", 20);
+        hazardCloud.Transform.Position = new(100, 0, 100);
+        sun = Onstage.SceneRegistry.Worldspawn.Sun;
+
+        sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(InitialSunRotationDegrees));
+        
+        // Match in-world time to the sun's starting position
+        _inWorldDays = InitialSunRotationDegrees / 360f;
+
+        env = Onstage.SceneRegistry.EnvWeather;
+
+        events = new()
+        {
+            new(0.9f, ()=>env.StartStorm(10)),
+            new(1.2f, ()=>env.StopStorm()),
+            new(2.05f, ()=>env.StartEndgameStorm()),
+        };
     }
 
 
     public bool ShouldBeDamaged(Vector3 position)
     {
-        if(Onstage.SceneRegistry.EnvWeather.IsStormDamaging || Vector3d.Distance(position with {Y = 0}, hazardCloud.Transform.Position with {Y = 0}) <= hazardCloud._radius)
+        if(env.IsEndgameStrom) return true;
+        if (Onstage.SceneRegistry.EnvWeather.IsStormDamaging || Vector3d.Distance(position with { Y = 0 }, hazardCloud.Transform.Position with { Y = 0 }) <= hazardCloud._radius)
         {
             //are we in cover?
             return !Onstage.Partitioner.Raycast(new(position, Vector3.UnitY), out _);
         }
         return false;
     }
+
+    public override void OnUpdate(float dt)
+    {
+        Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {DayValue:n2}", 1);
+        Onstage.SceneRegistry.Canvas.RenderLabel($"In-World Days {TotalInWorldDays:n3}", 2);
+
+        base.OnUpdate(dt);
+        
+        float speedUp = 1.0f;
+        if (DayValue < NightAccelerationThreshold)
+        {
+            speedUp = Math.Max(DayValue, NightMinSpeedFactor) / NightAccelerationThreshold;
+        }
+
+        float angularVelocity = MathF.Tau / (DayDurationSeconds * speedUp);
+        
+        float rotationAmount = angularVelocity * dt;
+        Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rotationAmount);
+        
+        sun.Transform.Rotation *= rotationDelta;
+        sun.Transform.Rotation.Normalize();
+
+        _inWorldDays += rotationAmount / MathF.Tau;
+
+        RunEvents();
+    }
+
+    void RunEvents()
+    {
+        List<Event> toRemove = [];
+        foreach(var ev in events){
+            if(ev.Time <= _inWorldDays)
+            {
+                ev.Action();
+                toRemove.Add(ev);
+            }
+        }
+
+        foreach(var ev in toRemove)
+        {
+            events.Remove(ev);
+        }
+    }
+}
+
+struct Event(float time, Action action)
+{
+    public float Time = time;
+    public Action Action = action;
 }

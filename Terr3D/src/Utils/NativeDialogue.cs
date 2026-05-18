@@ -1,4 +1,4 @@
-using NativeMessageBox;
+using TinyDialogsNet;
 
 namespace Terr3D.Utils;
 
@@ -14,14 +14,7 @@ public static class NativeDialogue
     /// <param name="title">The title of the message box.</param>
     public static void ShowMessage(string message, string title = "Terr3D")
     {
-        var buttons = new List<MessageBoxButton>
-        {
-            new MessageBoxButton(1, "OK", MessageBoxButtonKind.Primary, true, false)
-        };
-
-        var options = new MessageBoxOptions(message, buttons, title, MessageBoxIcon.Information);
-
-        NativeMessageBoxClient.ShowAsync(options).GetAwaiter().GetResult();
+        TinyDialogs.MessageBox(title, message, MessageBoxDialogType.Ok, MessageBoxIconType.Information, MessageBoxButton.Ok);
     }
 
     /// <summary>
@@ -29,14 +22,7 @@ public static class NativeDialogue
     /// </summary>
     public static void ShowError(string message, string title = "Error")
     {
-        var buttons = new List<MessageBoxButton>
-        {
-            new MessageBoxButton(1, "OK", MessageBoxButtonKind.Primary, true, false)
-        };
-
-        var options = new MessageBoxOptions(message, buttons, title, MessageBoxIcon.Error);
-
-        NativeMessageBoxClient.ShowAsync(options).GetAwaiter().GetResult();
+        TinyDialogs.MessageBox(title, message, MessageBoxDialogType.Ok, MessageBoxIconType.Error, MessageBoxButton.Ok);
     }
 
     /// <summary>
@@ -44,13 +30,6 @@ public static class NativeDialogue
     /// </summary>
     public static async Task ShowMessageAsync(string message, string title = "Terr3D")
     {
-        var buttons = new List<MessageBoxButton>
-        {
-            new MessageBoxButton(1, "OK", MessageBoxButtonKind.Primary, true, false)
-        };
-
-        var options = new MessageBoxOptions(message, buttons, title, MessageBoxIcon.Information);
-
-        await NativeMessageBoxClient.ShowAsync(options);
+        await Task.Run(() => ShowMessage(message, title));
     }
 }

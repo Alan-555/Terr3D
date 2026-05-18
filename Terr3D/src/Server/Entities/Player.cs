@@ -111,7 +111,7 @@ public class Player : Entity
         {
             ToggleFreeCam();
         }
-        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.H))
+        if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F))
         {
             ToggleAttraction();
         }
@@ -143,7 +143,7 @@ public class Player : Entity
         if (!isPlayerFrozen)
         {
             Move(dt);
-            if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.G))
+            if (EngineWindow.Instance.MouseState.IsButtonPressed(MouseButton.Button2))
             {
                 ThrowBait();
             }
@@ -176,7 +176,12 @@ public class Player : Entity
 
     public bool DynamicCloudDamage = false;
 
-    public void CheckDamage(float dt)
+    public void DamagePlr(float dmg)
+    {
+        damage += dmg;
+    }
+
+     void CheckDamage(float dt)
     {
         Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
         if (Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position))
@@ -199,10 +204,13 @@ public class Player : Entity
             _ = PlrDead();
         }
     }
-
+    bool shown = false;
     async Task PlrDead()
     {
-        await NativeDialogue.ShowMessageAsync("You are dead");
+        if(shown) return;
+        EngineWindow.Instance.IsPaused = true;
+        shown = true;
+        await NativeDialogue.ShowMessageAsync($"You have decayed into nothing.\nYou saved {Onstage.SceneRegistry.Worldspawn.boidManager.RescuedBoids}/{Onstage.SceneRegistry.Worldspawn.boidManager.TotalBoids} dragons.");
         EngineWindow.Instance.Close();
     }
 

@@ -114,8 +114,7 @@ public class EngineWindow : GameWindow
 
         Profiler.EndAll();
     }
-
-    bool _isPaused = false;
+    public bool IsPaused {get; set;}
 
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
@@ -151,7 +150,7 @@ public class EngineWindow : GameWindow
         Controls();
 
         //update scene
-        BoundScene?.UpdateScene(_isPaused ? 0 : dt);
+        BoundScene?.UpdateScene(IsPaused ? 0 : dt);
 
     }
 
@@ -159,7 +158,7 @@ public class EngineWindow : GameWindow
     {
         if (KeyboardState.IsKeyPressed(Keys.Pause))
         {
-            _isPaused = !_isPaused;
+            IsPaused = !IsPaused;
         }
     }
 

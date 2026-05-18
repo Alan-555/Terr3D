@@ -105,6 +105,12 @@ public class DebugConsole
         scene.SceneRegistry.PlayerCam.Transform.Parent!.Transform.Position = new(x, y, z);
     }
 
+    [ConsoleCommand("dmg", "Damage to player")]
+    public void PlrHurt(float d)
+    {
+        scene.SceneRegistry.LocalPlayer.DamagePlr(d);
+    }
+
     [ConsoleCommand("plrCull")]
     public void DebugPlayerCull()
     {

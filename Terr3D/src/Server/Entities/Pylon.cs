@@ -31,6 +31,8 @@ public class Pylon : Entity
         manager = Onstage.SceneRegistry.Worldspawn.boidManager;
         _attractionPoint = new AttractionPoint(() => Transform.Position, 0);
         manager.AttractionPoints.Add(_attractionPoint);
+
+        //AddComponent(new BoxCollider(Transform.Scale, new(), false));
     }
 
     public override void OnUpdate(float dt)

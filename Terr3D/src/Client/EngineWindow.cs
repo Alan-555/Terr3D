@@ -150,7 +150,7 @@ public class EngineWindow : GameWindow
         Controls();
 
         //update scene
-        BoundScene?.UpdateScene(IsPaused ? 0 : dt * 10);
+        BoundScene?.UpdateScene(IsPaused ? 0 : dt);
 
     }
 

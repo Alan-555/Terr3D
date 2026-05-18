@@ -56,7 +56,7 @@ public class Player : Entity
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
-        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]));
+        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
         worldModelMesh.material = new ShadedMaterial()
         {
             diffuse = (1, 1, 1),

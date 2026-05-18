@@ -37,7 +37,8 @@ public static class ResRegistry
 
     public static class Audio
     {
-        public const string UI_Click = "ui_click.wav";
-        public const string Music_Main = "music_main.wav";
+        public const string Rain = "rain.wav";
+        public const string Strike0 = "strike0.wav";
+        public const string Strike1 = "strike1.wav";
     }
 }

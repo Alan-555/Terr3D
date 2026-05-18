@@ -34,7 +34,7 @@ public class EnvWeather : Entity, IUpdates
     {
         rainSound = new()
         {
-            Buffer = ResourceManager.Audio["rain.wav"],
+            Buffer = ResourceManager.Audio[ResRegistry.Audio.Rain],
             Looping = true,
             Volume = 0f
         };
@@ -60,7 +60,8 @@ public class EnvWeather : Entity, IUpdates
         dir.Normalize();
         _currentEnvironment.lighting_Dir = dir;
 
-        AudioManager.PlayOneShot(ResourceManager.Audio["strike"] + Random.Shared.Next(2), 1f);
+        string strikeKey = Random.Shared.Next(2) == 0 ? ResRegistry.Audio.Strike0 : ResRegistry.Audio.Strike1;
+        AudioManager.PlayOneShot(ResourceManager.Audio[strikeKey], 1f);
     }
 
     public override void OnUpdate(float dt)

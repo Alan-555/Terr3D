@@ -8,6 +8,9 @@ public static class AudioManager
     private static ALDevice _device;
     private static ALContext _context;
 
+    private static int[] _oneShotPool = new int[16];
+    private static int _poolIndex = 0;
+
     public static void Initialize()
     {
         _device = ALC.OpenDevice(null);
@@ -23,39 +26,53 @@ public static class AudioManager
         {
             Diagnostics.Info("OpenAL Initialized successfully.");
         }
+
+        // Initialize source pool for one-shots
+        for (int i = 0; i < _oneShotPool.Length; i++)
+        {
+            _oneShotPool[i] = AL.GenSource();
+        }
     }
 
     public static void Cleanup()
     {
+        // Cleanup one-shot pool
+        for (int i = 0; i < _oneShotPool.Length; i++)
+        {
+            if (_oneShotPool[i] != 0)
+            {
+                AL.SourceStop(_oneShotPool[i]);
+                AL.DeleteSource(_oneShotPool[i]);
+                _oneShotPool[i] = 0;
+            }
+        }
+
         ALC.MakeContextCurrent(ALContext.Null);
         ALC.DestroyContext(_context);
         ALC.CloseDevice(_device);
     }
 
-    private static List<int> _oneShotSources = [];
-
     public static void PlayOneShot(int buffer, float volume = 1.0f)
     {
         if (buffer == 0) return;
 
-        // Cleanup finished sources first
-        for (int i = _oneShotSources.Count - 1; i >= 0; i--)
-        {
-            int s = _oneShotSources[i];
-            AL.GetSource(s, ALGetSourcei.SourceState, out int state);
-            if ((ALSourceState)state == ALSourceState.Stopped)
-            {
-                AL.DeleteSource(s);
-                _oneShotSources.RemoveAt(i);
-            }
-        }
+        // Use next source in pool
+        int source = _oneShotPool[_poolIndex];
+        _poolIndex = (_poolIndex + 1) % _oneShotPool.Length;
 
-        int source = AL.GenSource();
+        // Ensure source is stopped before re-using
+        AL.SourceStop(source);
+        
         AL.Source(source, ALSourcei.Buffer, buffer);
         AL.Source(source, ALSourcef.Gain, volume);
         AL.Source(source, ALSourceb.Looping, false);
+        
         AL.SourcePlay(source);
 
-        _oneShotSources.Add(source);
+        var err = AL.GetError();
+        if (err != ALError.NoError)
+        {
+            Diagnostics.Error($"PlayOneShot error for buffer {buffer}: {err}");
+        }
     }
 }

@@ -22,7 +22,7 @@ public class Gameplay : Entity
     EnvWeather env;
 
 
-    public const float DayDurationSeconds = 1f * 60;
+    public const float DayDurationSeconds = 10f * 60;
     public const float NightAccelerationThreshold = 0.5f;
     public const float NightMinSpeedFactor = 0.1f;
     public const float InitialSunRotationDegrees = 200f;

@@ -30,6 +30,8 @@ public class Boid : Entity
     float avoidanceStrength = 25f;
     float avoidanceLookahead = 10f;
 
+    public bool IsSafe {get; private set;}
+
     // Rescue state
     public bool IsRescued { get; set; } = false;
     public Vector3 RescueCenter { get; set; }
@@ -245,6 +247,7 @@ public class Boid : Entity
     Vector3 CalculateAttractionForce((Vector3 Position, float Strength)[] attractions)
     {
         Vector3 force = default;
+        bool isSafe = false;
         foreach (var att in attractions)
         {
             Vector3 toTarget = att.Position - Transform.Position;
@@ -256,10 +259,16 @@ public class Boid : Entity
                 {
                     weight = MathF.Exp(-(dist - 10f) * 0.5f);
                 }
+                else if(att.Strength > 15f)
+                {
+                    isSafe = true;
+                }
                 
                 force += (toTarget / dist) * att.Strength * weight;
+
             }
         }
+        IsSafe = isSafe;
         return force;
     }
 

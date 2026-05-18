@@ -63,29 +63,24 @@ public class BoidManager : Entity
 
         for (int g = 0; g < numGroups; g++)
         {
-            // Random center point within terrain bounds
             float centerX = (Random.Shared.NextSingle() - 0.5f) * terrainSize;
             float centerZ = (Random.Shared.NextSingle() - 0.5f) * terrainSize;
             float baseY = Onstage.SceneRegistry.Worldspawn.SampleHeight(new Vector3(centerX, 0, centerZ));
             
-            // Position groups at various heights
             float centerY = baseY + 10f + Random.Shared.NextSingle() * 20f; 
             Vector3 groupCenter = new Vector3(centerX, centerY, centerZ);
 
-            // Determine actual boid count for this group with variation
             int count = (int)(boidsPerGroup * (1.0f + (Random.Shared.NextSingle() * 2f - 1f) * variation));
             count = Math.Max(1, count);
 
             for (int i = 0; i < count; i++)
             {
-                // Random position in sphere around group center
                 Vector3 offset = new Vector3(
                     Random.Shared.NextSingle() * 2f - 1f,
                     Random.Shared.NextSingle() * 2f - 1f,
                     Random.Shared.NextSingle() * 2f - 1f
                 );
                 
-                // Normalise and scale to stay inside sphere
                 if (offset.LengthSquared > 1f) offset.Normalize();
                 offset *= (Random.Shared.NextSingle() * spawnRadius);
                 

@@ -38,6 +38,8 @@ public class Scene
         Gameplay gameplay = new(this);
         SceneRegistry.Gameplay = gameplay;
 
+        worldSpawn.boidManager.SpawnBoidGroups(5, 20);
+
         Diagnostics.Info("Scene init done");
     }
 

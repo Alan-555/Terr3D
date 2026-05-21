@@ -6,10 +6,11 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-public class AttractionPoint(Func<Vector3> getPos, float strength)
+public class AttractionPoint(Func<Vector3> getPos, float strength, float radius = 0f)
 {
     public Func<Vector3> GetPos { get; } = getPos;
     public float Strength { get; set; } = strength;
+    public float Radius {get; set;} = radius;
 }
 
 public class BoidManager : Entity
@@ -37,7 +38,7 @@ public class BoidManager : Entity
     {
         Onstage.SceneRegistry.Canvas.RenderLabel($"Boids: {RescuedBoids}/{TotalBoids}| -{PerishedBoids}",11);
         // Evaluate all attraction points once per frame
-        var evaluatedAttractions = AttractionPoints.Select(p => (p.GetPos(), p.Strength)).ToArray();
+        var evaluatedAttractions = AttractionPoints.Select(p => (p.GetPos(), p.Strength, p.Radius)).ToArray();
 
         //ensure some instruction caching
         foreach(var boid in _boids)

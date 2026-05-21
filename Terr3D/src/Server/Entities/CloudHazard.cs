@@ -7,7 +7,7 @@ using Terr3D.Server.World;
 namespace Terr3D.Server.Entities;
 
 
-public class CloudHazard : Entity
+public class CloudHazard : Entity, ISupportsWireframe
 {
     public readonly float _radius = 0;
     RainParticleSystem _rain;
@@ -28,7 +28,9 @@ public class CloudHazard : Entity
         _rain = AddComponent(new RainParticleSystem(5000, radius));
         _rain.intensity = 1;
         worldExtents = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
-        scene.SceneRegistry.Worldspawn.boidManager.AttractionPoints.Add(new(()=>Transform.Position, -5f));
+        scene.SceneRegistry.Worldspawn.boidManager.AttractionPoints.Add(new(() => Transform.Position, -50f, _radius));
+
+        new DebugDrawWireframe(scene, "", this, false);
 
     }
 
@@ -84,5 +86,20 @@ public class CloudHazard : Entity
     {
         float angle = Random.Shared.NextSingle() * MathF.Tau;
         wanderDir = new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
+    }
+
+    public Vector3 GetPos()
+    {
+        return Transform.Position;
+    }
+
+    public Quaternion GetRot()
+    {
+        return Quaternion.Identity;
+    }
+
+    public Vector3 GetScale()
+    {
+        return new Vector3(_radius);
     }
 }

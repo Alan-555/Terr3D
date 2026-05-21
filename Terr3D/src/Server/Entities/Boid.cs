@@ -54,7 +54,7 @@ public class Boid : Entity
             shininess = 10
         };
     }
-    public void UpdateBoid(float dt, (Vector3 Position, float Strength)[] attractions)
+    public void UpdateBoid(float dt, (Vector3 Position, float Strength, float radius)[] attractions)
     {
         if (IsRescued)
         {
@@ -272,14 +272,14 @@ public class Boid : Entity
 
     }
 
-    Vector3 CalculateAttractionForce((Vector3 Position, float Strength)[] attractions)
+    Vector3 CalculateAttractionForce((Vector3 Position, float Strength, float radius)[] attractions)
     {
         Vector3 force = default;
         bool isSafe = false;
         foreach (var att in attractions)
         {
             Vector3 toTarget = att.Position - Transform.Position;
-            float dist = toTarget.Length;
+            float dist = MathF.Max(toTarget.Length - att.radius, 0);
             if (dist > 0.001f)
             {
                 float weight = 1.0f;

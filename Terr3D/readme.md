@@ -4,7 +4,7 @@ You are sent to rescue a bunch of anomalous origami dragons that have managed to
 
 You are equipped with a bait that seems to attract them.
 
-A tall time-bending pylon has already been moved to position. Draw the dragons to it to rescue them.
+A tall time-bending pylon has already been moved into position. Draw the dragons to it to rescue them.
 
 Be aware, this planet (albeit Earth-like) is dangerous. Localised acid rain and violent acid thunderstorms are quite often. In fact, we're detecting one in about 2 days, so hurry up!
 

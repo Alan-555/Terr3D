@@ -38,6 +38,8 @@ public class Player : Entity
 
     SmokeParticleSystem damageParticles;
 
+    public bool RequestPickUp {get; private set;}
+
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         scene.SceneRegistry.LocalPlayer = this;
@@ -106,6 +108,8 @@ public class Player : Entity
         //Debug player pos
         Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
 
+        RequestPickUp = false;
+
         //General controls
         if (EngineWindow.Instance.KeyboardState.IsKeyPressed(Keys.F1))
         {
@@ -119,8 +123,9 @@ public class Player : Entity
         {
             EngineWindow.Instance.CursorState = CursorState.Normal;
         }
-        else if (EngineWindow.Instance.IsMouseButtonPressed(MouseButton.Button1))
+        else if (EngineWindow.Instance.IsMouseButtonDown(MouseButton.Button1))
         {
+            RequestPickUp = true;
             EngineWindow.Instance.CursorState = CursorState.Grabbed;
         }
         else if (Program.DEBUG_FLAG && EngineWindow.Instance.IsKeyPressed(Keys.R))
@@ -136,7 +141,7 @@ public class Player : Entity
         if (physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f, 0.01f, 0.01f))))
             worldModelMesh.SetEnabled(false);
         else
-            worldModelMesh.SetEnabled(true);
+            ;//worldModelMesh.SetEnabled(true);
 
 
         //Other controls
@@ -189,10 +194,11 @@ public class Player : Entity
             damageParticles.doEmit = true;
             damage += dt * 0.7f;
         }
-        else if (damage > 0)
+        else
         {
             damageParticles.doEmit = false;
-            damage = MathF.Max(0, damage - dt);
+            if (damage > 0)
+                damage = MathF.Max(0, damage - dt);
         }
 
         float t = damage / criticalDamage;

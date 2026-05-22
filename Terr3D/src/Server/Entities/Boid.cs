@@ -15,32 +15,29 @@ public class Boid : Entity
 
     Vector3 velocity;
 
+    public bool IsSafe { get; private set; }
 
-    float maxSpeed = 10;
-    float minSpeed = 3;
+    Vector3 _docileTarget;
+    Vector3? _docileRestingPlace;
 
-    float safeRadius = 10f;
-    float sensoryRadius = 15f;
+    const float SafetyThreshold = 2f;
 
-    float separationStrength = 3.2f;
-    float alignmentStrength = 0.08f;
-    float cohesionStrength = 0.3f;
+    public BoidState State => _state;
 
-    float turnFactor = 3f;
+    BoidState _state = BoidState.Normal_AI;
 
-    float avoidanceStrength = 25f;
-    float avoidanceLookahead = 10f;
+    BoidConfig cfg = new();
 
-    public bool IsSafe {get; private set;}
+    float damage;
+    float criticalDamage;
 
-    // Rescue state
-    public bool IsRescued { get; set; } = false;
+    //Rescue
     public Vector3 RescueCenter { get; set; }
     private float _rescueTimer = 0f;
-    private const float RescueMaxHeight = 200f;
-    private const float RescueSpiralRadius = 5f;
-    private const float RescueAscentSpeed = 20f;
-    private const float RescueSpiralSpeed = 3f;
+    const float RescueMaxHeight = 200f;
+    const float RescueSpiralRadius = 5f;
+    const float RescueAscentSpeed = 20f;
+    const float RescueSpiralSpeed = 3f;
 
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
@@ -53,24 +50,52 @@ public class Boid : Entity
             specular = new(0.1f),
             shininess = 10
         };
+
+        criticalDamage = Random.Shared.NextSingle() * 10 + 10f; //TODO: engine random class
     }
     public void UpdateBoid(float dt, (Vector3 Position, float Strength, float radius)[] attractions)
     {
-        if (IsRescued)
+        if (_state == BoidState.Rescued)
         {
-            UpdateRescueSpiral(dt);
+            UpdateRescue(dt);
             return;
         }
+        else if (_state == BoidState.Docile)
+        {
+            CalculateAttractionForce(attractions);
+            UpdateDocile(dt);
+        }
+        else //normal AI
+        {
+            UpdateNormal(dt, attractions);
+        }
 
+        if (IsSafe)
+        {
+            if (Vector3.Distance(Transform.Position, _docileTarget) < SafetyThreshold)
+            {
+                _state = BoidState.Docile;
+            }
+        }
+        else
+        {
+            _docileRestingPlace = null;
+            _state = BoidState.Normal_AI;
+        }
+    }
+
+
+    private void UpdateNormal(float dt, (Vector3 Position, float Strength, float radius)[] attractions)
+    {
         Hurt(dt);
 
         var (proximityBoids, closeByBoids) = GetOtherBoids();
-        Vector3 separationForce = Separation(proximityBoids) * separationStrength;
+        Vector3 separationForce = Separation(proximityBoids) * cfg.separationStrength;
 
-        Vector3 alignmentForce = Alignment(closeByBoids) * alignmentStrength;
-        Vector3 cohesionForce = Cohesion(closeByBoids) * cohesionStrength;
+        Vector3 alignmentForce = Alignment(closeByBoids) * cfg.alignmentStrength;
+        Vector3 cohesionForce = Cohesion(closeByBoids) * cfg.cohesionStrength;
 
-        Vector3 avoidanceForce = AvoidObstacles() * avoidanceStrength;
+        Vector3 avoidanceForce = AvoidObstacles() * cfg.avoidanceStrength;
         Vector3 boundsForce = GetBoundsSteeringForce();
         Vector3 attractionForce = CalculateAttractionForce(attractions);
 
@@ -78,27 +103,32 @@ public class Boid : Entity
 
         velocity += totalSteering * dt * 20f;
 
+        Fly(dt);
+    }
+
+    private void Fly(float dt)
+    {
         if (velocity.LengthSquared > 0.001f)
         {
-            float targetSpeed = maxSpeed;
+            float targetSpeed = cfg.maxSpeed;
             Vector3 wishDir = velocity.Normalized();
-            
+
             //how well do we move towards the desired dir
             float alignmentWithTarget = Vector3.Dot(Transform.Forward, wishDir);
-            
+
             //slow down if we want to turn and we're way to quick
             float speedMultiplier = MathHelper.Clamp(0.7f + 0.3f * alignmentWithTarget, 0.4f, 1.0f);
             float adjustedTargetSpeed = targetSpeed * speedMultiplier;
 
             //ensure the smooth acceleration
             float newSpeed = MathHelper.Lerp(velocity.Length, adjustedTargetSpeed, dt * 2f);
-            newSpeed = MathHelper.Clamp(newSpeed, minSpeed, maxSpeed);
-            
+            newSpeed = MathHelper.Clamp(newSpeed, cfg.minSpeed, cfg.maxSpeed);
+
             velocity = wishDir * newSpeed;
         }
         else
         {
-            velocity = Transform.Forward * minSpeed;
+            velocity = Transform.Forward * cfg.minSpeed;
         }
 
         float speed = velocity.Length;
@@ -108,8 +138,8 @@ public class Boid : Entity
         {
             Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, velocity, Vector3.UnitY);
             Quaternion targetRotation = lookAt.Inverted().ExtractRotation();
-            
-            Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, turnFactor * dt * 50f);
+
+            Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, cfg.turnFactor * dt * 50f);
         }
 
         Transform.Position += Transform.Forward * speed * dt;
@@ -117,16 +147,13 @@ public class Boid : Entity
         velocity = Transform.Forward * speed;
     }
 
-    float damage;
-    const float criticalDamage = 5f;
-
     private void Hurt(float dt)
     {
-        if(IsSafe || !Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position, true)) return;
+        if (IsSafe || !Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position, true)) return;
 
         damage += dt;
 
-        if(damage >= criticalDamage)
+        if (damage >= criticalDamage)
         {
             Diagnostics.Debug($"Boid {this} died :("); //TODO: make them fall to the ground, tho that's gonna be very sad :(
             manager.BoidDeath();
@@ -134,24 +161,17 @@ public class Boid : Entity
         }
     }
 
-    public override void OnDestroyed()
-    {
-        base.OnDestroyed();
-        manager.RemoveBoid(this);
-
-    }
-
-    private void UpdateRescueSpiral(float dt)
+    private void UpdateRescue(float dt)
     {
         _rescueTimer += dt * RescueSpiralSpeed;
-        
+
         //calculate spiral pos
         float angle = _rescueTimer;
         float radius = RescueSpiralRadius;
-        
+
         Vector3 targetPos = new Vector3(
             RescueCenter.X + MathF.Cos(angle) * radius,
-            Transform.Position.Y + Math.Max(1,Transform.Position.Y * Transform.Position.Y) * RescueAscentSpeed * dt,
+            Transform.Position.Y + Math.Max(1, Transform.Position.Y * Transform.Position.Y) * RescueAscentSpeed * dt,
             RescueCenter.Z + MathF.Sin(angle) * radius
         );
 
@@ -159,7 +179,7 @@ public class Boid : Entity
         if (desiredDir.LengthSquared > 0.001f)
         {
             desiredDir.Normalize();
-            
+
             Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, desiredDir, Vector3.UnitY);
             Quaternion targetRotation = lookAt.Inverted().ExtractRotation();
             Transform.Rotation = Quaternion.Slerp(Transform.Rotation, targetRotation, dt * 5f);
@@ -177,24 +197,42 @@ public class Boid : Entity
         }
     }
 
+    private void UpdateDocile(float dt)
+    {
+        float ground = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
+        if(_docileRestingPlace == null)
+        {
+            _docileRestingPlace = RandHelper.RandomPointInUnitCircle3D(0.5f) + _docileTarget with {Y = Onstage.SceneRegistry.Worldspawn.SampleHeight(_docileTarget)};
+        }
+        if (Vector3.Distance(_docileRestingPlace.Value, Transform.Position) > 0.05f)
+        {
+            Transform.Position = Transform.Position.MoveTowards(_docileRestingPlace.Value, 2f, dt);
+        }
+        else
+        {
+            Transform.Position = Transform.Position with { Y = ground };
+            Transform.LocalEuler = Transform.LocalEuler with { X = 0, Z = 0 };
+        }
+    }
+
     Vector3 GetBoundsSteeringForce()
     {
         Vector3 force = default;
         var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
         if (Transform.Position.X < -halfSize)
-            force.X += turnFactor;
+            force.X += cfg.turnFactor;
         if (Transform.Position.X > halfSize)
-            force.X -= turnFactor;
+            force.X -= cfg.turnFactor;
         if (Transform.Position.Z < -halfSize)
-            force.Z += turnFactor;
+            force.Z += cfg.turnFactor;
         if (Transform.Position.Z > halfSize)
-            force.Z -= turnFactor;
+            force.Z -= cfg.turnFactor;
 
         float groundHeight = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
         if (Transform.Position.Y < groundHeight + 3f)
-            force.Y += turnFactor * 2;
+            force.Y += cfg.turnFactor * 2;
         if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1.5f)
-            force.Y -= turnFactor;
+            force.Y -= cfg.turnFactor;
 
         return force;
     }
@@ -210,13 +248,13 @@ public class Boid : Entity
             float distance = Vector3.Distance(Transform.Position, other.Transform.Position);
 
             //if the other boid is in the safe radius we add it to both lists immediately
-            if(distance <= safeRadius)
+            if (distance <= cfg.safeRadius)
             {
                 proximity.Add(other);
                 close.Add(other);
             }
             //perhaps its only in the sensory radius
-            else if(distance <= sensoryRadius)
+            else if (distance <= cfg.sensoryRadius)
                 close.Add(other);
         }
         return (proximity, close);
@@ -287,11 +325,12 @@ public class Boid : Entity
                 {
                     weight = MathF.Exp(-(dist - 10f) * 0.5f);
                 }
-                else if(att.Strength >= 9.5f)
+                else if (att.Strength >= 5f)
                 {
+                    _docileTarget = att.Position;
                     isSafe = true;
                 }
-                
+
                 force += (toTarget / dist) * att.Strength * weight;
 
             }
@@ -307,14 +346,27 @@ public class Boid : Entity
         Ray forwardRay = new Ray(Transform.Position, velocity);
         if (Onstage.Partitioner.Raycast(forwardRay, out var hit))
         {
-            if (hit.Distance < avoidanceLookahead)
+            if (hit.Distance < cfg.avoidanceLookahead)
             {
-                float forceFactor = 1.0f - (hit.Distance / avoidanceLookahead);
+                float forceFactor = 1.0f - (hit.Distance / cfg.avoidanceLookahead);
                 return hit.Normal * forceFactor;
             }
         }
 
         return default;
+    }
+
+    public void Rescue()
+    {
+        _state = BoidState.Rescued;
+    }
+
+
+    public override void OnDestroyed()
+    {
+        base.OnDestroyed();
+        manager.RemoveBoid(this);
+
     }
 
     public static Vector3 GetVibrant()
@@ -325,12 +377,39 @@ public class Boid : Entity
 
         return Random.Shared.Next(6) switch
         {
-            0 => new (high, mid,  low),
-            1 => new (high, low,  mid),
-            2 => new (mid,  high, low),
-            3 => new (low,  high, mid),
-            4 => new (mid,  low,  high),
-            _ => new (low,  mid,  high)
+            0 => new(high, mid, low),
+            1 => new(high, low, mid),
+            2 => new(mid, high, low),
+            3 => new(low, high, mid),
+            4 => new(mid, low, high),
+            _ => new(low, mid, high)
         };
     }
+}
+
+public enum BoidState
+{
+    Normal_AI,
+    Docile,
+    Rescued,
+
+}
+
+
+class BoidConfig
+{
+    public float maxSpeed = 10;
+    public float minSpeed = 3;
+
+    public float safeRadius = 10f;
+    public float sensoryRadius = 15f;
+
+    public float separationStrength = 3.2f;
+    public float alignmentStrength = 0.08f;
+    public float cohesionStrength = 0.3f;
+
+    public float turnFactor = 3f;
+
+    public float avoidanceStrength = 25f;
+    public float avoidanceLookahead = 10f;
 }

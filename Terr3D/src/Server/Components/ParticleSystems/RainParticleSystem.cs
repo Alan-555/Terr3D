@@ -23,22 +23,13 @@ public class RainParticleSystem : ParticleSystem
         _radius = radius;
     }
 
-    float RandomValNegToPos()
-    {
-        return Random.Shared.NextSingle() * 2 - 1;
-    }
-    float RandomValNormalised()
-    {
-        return Random.Shared.NextSingle();
-    }
-
     private void ResetParticle(int i)
     {
         ref var pos = ref _instances[i].Position;
         pos = PickPos() + Entity.Transform.Position;
 
-        _instances[i].Scale = new Vector3(RandomValNormalised() * 0.5f + 0.5f + 0.2f) * new Vector3(0.1f, 1f, 0.1f);
-        _instances[i].Alpha = (RandomValNormalised() * 0.3f + 0.1f) * intensity;
+        _instances[i].Scale = new Vector3(RandHelper.RandFloatNormalised() * 0.5f + 0.5f + 0.2f) * new Vector3(0.1f, 1f, 0.1f);
+        _instances[i].Alpha = (RandHelper.RandFloatNormalised() * 0.3f + 0.1f) * intensity;
 
         if (Entity.Onstage.Partitioner.Raycast(new(pos, -Vector3.UnitY), out var hit))
             _obstacles[i] = hit.Position.Y;
@@ -52,21 +43,17 @@ public class RainParticleSystem : ParticleSystem
         
         if (_radius != 0)
         {
-            float angle = RandomValNormalised() * MathF.PI * 2;
-            float dirX = MathF.Cos(angle);
-            float dirZ = MathF.Sin(angle);
+            Vector2 pointInCircle = RandHelper.RandomPointInUnitCircle(_radius);
 
-            float uniformRadius = MathF.Sqrt(RandomValNormalised()) * _radius;
-
-            float spawnY = RandomValNegToPos() * rainSpawnHeightExtension * 2 - rainSpawnHeightExtension;
-            return new Vector3(dirX * uniformRadius, spawnY, dirZ * uniformRadius);
+            float spawnY = RandHelper.RandFloat(-1f, 1f) * rainSpawnHeightExtension * 2 - rainSpawnHeightExtension;
+            return new Vector3(pointInCircle.X, spawnY, pointInCircle.Y);
         }
         else
         {
             return new Vector3(
-                RandomValNegToPos(),
-                1 + RandomValNormalised() * rainSpawnHeightExtension,
-                RandomValNegToPos()
+                RandHelper.RandFloat(-1f, 1f),
+                1 + RandHelper.RandFloatNormalised() * rainSpawnHeightExtension,
+                RandHelper.RandFloat(-1f, 1f)
             ) * _extents;
         }
     }

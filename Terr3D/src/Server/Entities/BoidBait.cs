@@ -56,7 +56,7 @@ public class BoidBait : Entity
 
         //register as attractor
         var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
-        float attraction = isStrong ? 10f : 1.5f;
+        float attraction = isStrong ? 7f : 1.5f;
         _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
         manager.AttractionPoints.Add(_attractionPoint);
         smoke = new EmptyEntity(Onstage, "", false);
@@ -78,19 +78,19 @@ public class BoidBait : Entity
             StartAttracting(isSafe);
         }
 
+        var player = Onstage.SceneRegistry.LocalPlayer;
         //check if player picks it up
-        if (!_isBeingHeld && _hasLanded)
+        if (!_isBeingHeld && _hasLanded && player.RequestPickUp)
         {
-            var player = Onstage.SceneRegistry.LocalPlayer;
             float dist = Vector3.Distance(Transform.Position, player.Transform.Position);
-            if (dist < 0.1f)
+            if (dist < 0.5f)
             {
                 Cleanup();
                 Destroy();
             }
             else if (dist < 2f)
             {
-                _physics.Push((player.Transform.Position - Transform.Position) * 50f * dt);
+                _physics.Push((player.Transform.Position - Transform.Position) * 10f * dt);
             }
         }
     }

@@ -35,7 +35,7 @@ public class Gameplay : Entity
     public Gameplay(Scene scene) : base(scene, "Gameplay", false)
     {
         hazardCloud = new(Onstage, "t", 20);
-        hazardCloud.Transform.Position = new(0, 0, 0);
+        hazardCloud.Transform.Position = new(100, 0, 0);
         sun = Onstage.SceneRegistry.Worldspawn.Sun;
 
         sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(InitialSunRotationDegrees));

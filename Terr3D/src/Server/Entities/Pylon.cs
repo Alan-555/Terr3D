@@ -51,12 +51,12 @@ public class Pylon : Entity
 
         foreach (var boid in manager.Boids)
         {
-            if (boid.IsRescued || boid.IsDestroyed) continue;
+            if (boid.State == BoidState.Rescued || boid.IsDestroyed) continue;
 
             float dist = Vector3.Distance(Transform.Position, boid.Transform.Position);
             if (dist < RescueRadius)
             {
-                boid.IsRescued = true;
+                boid.Rescue();
                 boid.RescueCenter = Transform.Position;
             }
         }

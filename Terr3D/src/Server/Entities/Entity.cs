@@ -92,6 +92,11 @@ public abstract class Entity : IThinker, IUpdates
         return component;
     }
 
+    public T AddComponent_<T>(T component) where T : Component
+    {
+        return AddComponent(component);
+    }
+
     /// <summary>
     /// Returns the first component of type T attached to this entity
     /// </summary>

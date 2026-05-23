@@ -333,7 +333,7 @@ public class Player : Entity, IPlayerProvider
         bait.Transform.Position = playerCamera.Transform.Position;
 
         // Push in camera forward direction
-        bait.GetComponent<Physics>().Push(playerCamera.Transform.Forward * 15f + physics.Velocity);
+        bait.GetComponent<Physics>()?.Push(playerCamera.Transform.Forward * 15f + physics.Velocity);
     }
 
     void Accelerate(Vector3 wishDir, float wishSpeed, float dt)

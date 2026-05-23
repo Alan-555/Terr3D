@@ -215,6 +215,21 @@ public class DebugConsole
         ent.Destroy();
     }
 
+    [ConsoleCommand(_Ent, "removec", "Removes a component from an entity")]
+    public void SceneKillC(string name, string classNameComponent)
+    {
+        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classNameComponent);
+        var entity = GetEntity(name) ?? throw new("Entity not found");
+        
+        foreach(var c in entity.components)
+        {
+            if(c.GetType() == compType)
+            {
+                c.Destroy();
+            }
+        }
+    }
+
     [ConsoleCommand(_Ent, "tp", "Teleports an entity to a specified location")]
     public void SceneTp(string entName, float x, float y, float z)
     {
@@ -272,15 +287,13 @@ public class DebugConsole
         {
             object? instance = Activator.CreateInstance(compType, args) ?? throw new Exception("Instance is null");
             var comp = (Components.Component)instance;
-            var addCmpMethod = typeof(Entities.Entity).GetMethod("AddComponent")!.MakeGenericMethod(compType);
+            var addCmpMethod = typeof(Entities.Entity).GetMethod("AddComponent_")!.MakeGenericMethod(compType);
 
-            addCmpMethod.Invoke(entity, null);
+            addCmpMethod.Invoke(entity, [comp]);
             return;
         }
 
         throw new Exception("No such component");
-
-
     }
 
     [ConsoleCommand(_Ent, "info", "Gets info about the entity")]

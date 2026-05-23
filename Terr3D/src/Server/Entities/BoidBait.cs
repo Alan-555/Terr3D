@@ -10,12 +10,12 @@ namespace Terr3D.Server.Entities;
 /// </summary>
 public class BoidBait : Entity
 {
-    private Physics _physics;
-    private Renderer _renderer;
+    private Physics? _physics;
+    private Renderer? _renderer;
     private AttractionPoint? _attractionPoint;
     private bool _hasLanded = false;
 
-    EmptyEntity smoke;
+    EmptyEntity? smoke;
 
     bool _isBeingHeld = false;
 
@@ -72,7 +72,7 @@ public class BoidBait : Entity
     {
         base.OnUpdate(dt);
 
-        if (!_isBeingHeld && !_hasLanded && _physics.IsGrounded)
+        if (!_isBeingHeld && !_hasLanded && _physics!.IsGrounded)
         {
             bool isSafe = Onstage.Partitioner.Raycast(new(Transform.Position, Vector3.UnitY), out _);
             StartAttracting(isSafe);
@@ -90,7 +90,7 @@ public class BoidBait : Entity
             }
             else if (dist < 2f)
             {
-                _physics.Push((player.Transform.Position - Transform.Position) * 10f * dt);
+                _physics!.Push((player.Transform.Position - Transform.Position) * 10f * dt);
             }
         }
     }

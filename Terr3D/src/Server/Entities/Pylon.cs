@@ -29,7 +29,7 @@ public class Pylon : Entity
         };
         Transform.Scale = new Vector3(1.0f, 10.0f, 1.0f);
         
-        manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+        manager = Onstage.Globals.Worldspawn.BoidManager;
         _attractionPoint = new AttractionPoint(() => Transform.Position, 0);
         manager.AttractionPoints.Add(_attractionPoint);
 
@@ -40,7 +40,7 @@ public class Pylon : Entity
     {
         base.OnUpdate(dt);
 
-        if(Vector3.Distance(Transform.Position, Onstage.SceneRegistry.LocalPlayer.Transform.Position) > 10)
+        if(Vector3.Distance(Transform.Position, Onstage.Globals.Player.LocalPlayer.Transform.Position) > 10)
         {
             _attractionPoint.Strength = 0;
             return;

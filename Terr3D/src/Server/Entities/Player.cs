@@ -13,7 +13,7 @@ namespace Terr3D.Server.Entities;
 /// <summary>
 /// Represent the player
 /// </summary>
-public class Player : Entity
+public class Player : Entity, IPlayerProvider
 {
     public Camera playerCamera;
     public FreeCamera freeCamera;
@@ -39,10 +39,12 @@ public class Player : Entity
     SmokeParticleSystem damageParticles;
 
     public bool RequestPickUp { get; private set; }
+    public Camera PlayerCam => playerCamera;
+    public Player LocalPlayer => this;
 
     public Player(Scene scene, string name) : base(scene, name, false)
     {
-        scene.SceneRegistry.LocalPlayer = this;
+        Register();
         //Spawn the camera pivot
         EmptyEntity cameraPivot = new(scene, "PlrNeck", false);
         cameraPivot.Transform.SetParent(Transform);
@@ -50,7 +52,6 @@ public class Player : Entity
 
         //Attach the camera component to the pivot
         playerCamera = cameraPivot.AddComponent<Camera>();
-        Onstage.SceneRegistry.PlayerCam = playerCamera;
 
         //Spawn the mesh representation of the player
         EmptyEntity playerMesh = new(scene, "PlrWorldModel", false);
@@ -92,7 +93,13 @@ public class Player : Entity
         damageParticles = AddComponent(new SmokeParticleSystem(new Vector4(141, 148, 95, 127) / 255f, 100, true));
         damageParticles.doEmit = false;
 
+    }
 
+    
+
+    public void Register()
+    {
+        Onstage.Globals.Register<IPlayerProvider>(this);
     }
 
     BoidBait? _heldBait;
@@ -106,7 +113,7 @@ public class Player : Entity
         UpdateSafety();
 
         //Debug player pos
-        Onstage.SceneRegistry.Canvas.RenderLabel($"x|y|z {Transform}", 0);
+        Onstage.Globals.Canvas.RenderLabel($"x|y|z {Transform}", 0);
 
         RequestPickUp = false;
 
@@ -135,10 +142,10 @@ public class Player : Entity
 
 
 
-        if (physics.Collider!.Intersects(new Volume_AABB(Onstage.SceneRegistry.CurrentCamera.Transform.Position, new(0.01f, 0.01f, 0.01f))))
+        if (physics.Collider!.Intersects(new Volume_AABB(Onstage.Globals.CurrentCamera.Transform.Position, new(0.01f, 0.01f, 0.01f))))
             worldModelMesh.SetEnabled(false);
         else
-            ;//worldModelMesh.SetEnabled(true);
+            worldModelMesh.SetEnabled(true);
 
 
         //Other controls
@@ -194,8 +201,8 @@ public class Player : Entity
 
     void CheckDamage(float dt)
     {
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
-        if (Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position))
+        Onstage.Globals.Canvas.RenderLabel($"Damage {damage}", 7);
+        if (Onstage.Globals.Gameplay.ShouldBeDamaged(Transform.Position))
         {
             damageParticles.doEmit = true;
             damage += dt * 0.7f;
@@ -222,7 +229,7 @@ public class Player : Entity
         if (shown) return;
         EngineWindow.Instance.IsPaused = true;
         shown = true;
-        await NativeDialogue.ShowMessageAsync($"You have decayed into nothing.\nYou saved {Onstage.SceneRegistry.Worldspawn.boidManager.RescuedBoids}/{Onstage.SceneRegistry.Worldspawn.boidManager.TotalBoids} dragons.");
+        await NativeDialogue.ShowMessageAsync($"You have decayed into nothing.\nYou saved {Onstage.Globals.Worldspawn.BoidManager.RescuedBoids}/{Onstage.Globals.Worldspawn.BoidManager.TotalBoids} dragons.");
         EngineWindow.Instance.Close();
     }
 
@@ -247,9 +254,9 @@ public class Player : Entity
     {
 
         //Which camera to enable?
-        bool toEnableFreeCam = Onstage.SceneRegistry.CurrentCamera == playerCamera;
+        bool toEnableFreeCam = Onstage.Globals.CurrentCamera == playerCamera;
         var newCam = toEnableFreeCam ? freeCamera.camera : playerCamera;
-        Onstage.SceneRegistry.CurrentCamera = newCam;
+        Onstage.Globals.CurrentCamera = newCam;
         if (toEnableFreeCam)
         {
             playerCamera.SetEnabled(false);

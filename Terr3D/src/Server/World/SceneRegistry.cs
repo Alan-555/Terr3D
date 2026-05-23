@@ -11,10 +11,6 @@ namespace Terr3D.Server.World;
 /// </summary>
 public class SceneRegistry //TODO: absolute mess what is private and what is not. Better system needed. Better coupling needed
 {
-    public WorldSpawn Worldspawn { private set; get; }
-    public Canvas Canvas { private set; get; }
-    public Gameplay Gameplay { set; get; }
-
     /// <summary>
     /// All registered entities
     /// </summary>
@@ -68,31 +64,6 @@ public class SceneRegistry //TODO: absolute mess what is private and what is not
 
     public readonly List<ParticleSystem> ParticleSystems = [];
 
-    /// <summary>
-    /// The current cam that renders
-    /// </summary>
-    public Camera CurrentCamera { get; set; }
-
-    /// <summary>
-    /// Mostly for debuging features and accessing the player...
-    /// </summary>
-    public Camera PlayerCam { get; set; }
-    
-    public Player LocalPlayer {get; set;}
-
-    public Renderer Sky => Worldspawn.Sky;
-
-    public EnvWeather EnvWeather => Worldspawn.envWeather;
-
-    public void SetWorldSpawn(WorldSpawn worldspawn)
-    {
-        Worldspawn = worldspawn;
-    }
-
-    public void SetCanvas(Canvas canvas)
-    {
-        Canvas = canvas;
-    }
 
     public void RegisterEntity(Entity entity)
     {

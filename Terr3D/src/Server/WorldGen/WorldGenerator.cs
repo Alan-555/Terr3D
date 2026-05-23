@@ -21,7 +21,7 @@ public class WorldGenerator
     /// Generates all terrain meshes and packs chunk heights + the world pos into one tuple FIXME: not ideal
     /// </summary>
     /// <param name="worldSpawn">The worldspawn to generate for</param>
-    public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(WorldSpawn worldSpawn)
+    public static List<(Mesh, Vector2, Vector2)> GenerateTerrainMesh(Worldspawn worldSpawn)
     {
         //calculate the number of total chunks (per axis)
         var NumChunks = (int)Math.Ceiling(worldSpawn.TerrainSize * QuadsPerMeter / QuadsPerChunk);
@@ -61,7 +61,7 @@ public class WorldGenerator
 
 
 
-    public static void PopulateWithModels(WorldSpawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
+    public static void PopulateWithModels(Worldspawn worldSpawn, List<ModelEntity> modelEntities, Image<Rgba32> image)
     {
 
         image.ProcessPixelRows(accessor =>

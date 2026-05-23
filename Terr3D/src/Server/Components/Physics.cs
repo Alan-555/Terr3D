@@ -42,7 +42,7 @@ public class Physics : Component, IUpdates
     /// <summary>
     /// Is the entity grounded now?
     /// </summary>
-    public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
+    public bool IsGrounded => MathF.Abs(Transform.Position.Y - Entity.Onstage.Globals.Worldspawn.SampleHeight(Transform.Position)) < 0.5f;
 
     public AABB_Collider? Collider { get; set; }
 
@@ -67,13 +67,13 @@ public class Physics : Component, IUpdates
         if (entityFalls)
             _velocity += Gravity * dt;
         else
-            Transform.Position = new(Transform.Position.X, Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position), Transform.Position.Z);
+            Transform.Position = new(Transform.Position.X, Entity.Onstage.Globals.Worldspawn.SampleHeight(Transform.Position), Transform.Position.Z);
 
         //Apply drag
         _velocity -= _velocity * Drag * dt;
 
         //cache the ground normal and terrain steepness
-        var normal = Entity.Onstage.SceneRegistry.Worldspawn.GetTerrainNormal(Transform.Position);
+        var normal = Entity.Onstage.Globals.Worldspawn.GetTerrainNormal(Transform.Position);
         float steepness = Vector3.Dot(Vector3.UnitY, normal);
 
         //If we are grounded, apply friction
@@ -96,7 +96,7 @@ public class Physics : Component, IUpdates
         MoveAndResolveCollisions(dt);
 
         //cache the ground height
-        float groundHeight = Entity.Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
+        float groundHeight = Entity.Onstage.Globals.Worldspawn.SampleHeight(Transform.Position);
 
 
         if (Transform.Position.Y < groundHeight)
@@ -106,7 +106,7 @@ public class Physics : Component, IUpdates
         }
 
         //disallow the body to leave the bounds
-        var worldExtents = Entity.Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
+        var worldExtents = Entity.Onstage.Globals.Worldspawn.TerrainSize / 2f - 0.1f;
         if (Math.Abs(Transform.Position.X) >= worldExtents || Math.Abs(Transform.Position.Z) >= worldExtents)
         {
             Transform.Position = new Vector3(
@@ -131,8 +131,8 @@ public class Physics : Component, IUpdates
 
             if (hit.Depth > 0)
             {
-                Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"Colliding with {col}", 5);
-                Entity.Onstage.SceneRegistry.Canvas.RenderLabel($"{hit.Normal} {hit.Depth}", 6);
+                Entity.Onstage.Globals.Canvas.RenderLabel($"Colliding with {col}", 5);
+                Entity.Onstage.Globals.Canvas.RenderLabel($"{hit.Normal} {hit.Depth}", 6);
 
                 const float epsilon = 0.001f;
                 Transform.Position += hit.Normal * (hit.Depth + epsilon);

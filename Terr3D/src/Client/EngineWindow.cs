@@ -172,7 +172,7 @@ public class EngineWindow : GameWindow
         base.OnResize(e);
         GL.Viewport(0, 0, e.Width, e.Height);
         //also update the current camera
-        BoundScene?.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X, ClientSize.Y);
+        BoundScene?.Globals.CurrentCamera.UpdateAspect(ClientSize.X, ClientSize.Y);
     }
 
     protected override void OnUnload()

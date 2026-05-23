@@ -14,7 +14,7 @@ namespace Terr3D.Server.Entities;
 /// This entity is crucial for the correct runtime. It manages common features of the engine, like the terrain, skybox and other very important things. 
 /// The engine will not function without this entity
 /// </summary>
-public class WorldSpawn : Entity
+public class Worldspawn : Entity, IWorldspawnProvider
 {
     //How is the terrain map transformed to world coordinates
     public const float HorizontalPixelUnits = 0.5f;
@@ -27,28 +27,25 @@ public class WorldSpawn : Entity
 
     Image<Rgba32> terrainMap;
 
-
-    public Entity Sun;
-
-    public readonly Renderer Sky;
-
-    public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
-
     List<TerrainEntity> terrainEntities = [];
     public List<TerrainEntity> TerrainEntities => terrainEntities;
 
     List<ModelEntity> modelEntities = [];
     public List<ModelEntity> ModelEntities => modelEntities;
 
-    public BoidManager boidManager { get; private set; }
+    public BoidManager BoidManager => _boidManager;
+    private readonly BoidManager _boidManager;
 
-    public EnvWeather envWeather { get; private set; }
+    Worldspawn IWorldspawnProvider.Worldspawn => this;
 
+    public Camera CurrentCamera { get => _currentCamera; set => _currentCamera = value; }
+    Camera _currentCamera;
 
     public bool debugCulling = false;
 
-    public WorldSpawn(Scene scene, string name, string terrainMapPath) : base(scene, name, true)
+    public Worldspawn(Scene scene, string name, string terrainMapPath) : base(scene, name, true)
     {
+        Register();
         terrainMap = Image.Load<Rgba32>(terrainMapPath);
 
         if (terrainMap.Width != terrainMap.Height)
@@ -63,17 +60,10 @@ public class WorldSpawn : Entity
         PopulateTerrain();
 
 
-        //Add a sky quad
-        Sky = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
 
+        _boidManager = new(scene, "BoidManagerSingleton");
 
-        Sun = new EmptyEntity(scene, "Sun", false);
-
-        scene.SceneRegistry.SetWorldSpawn(this);
-
-        boidManager = new(scene, "BoidManagerSingleton");
-
-        envWeather = new(Onstage, "env_weather", false);
+        _ = new EnvWeather(Onstage, "env_weather", false);
 
         //spawn rescue pylon
         Vector3 pylonPos = new Vector3(100, 0, 10);
@@ -81,6 +71,12 @@ public class WorldSpawn : Entity
         Pylon pylon = new Pylon(Onstage, "RescuePylon");
         pylon.Transform.Position = pylonPos;
     }
+
+    public void Register()
+    {
+        Onstage.Globals.Register<IWorldspawnProvider>(this);
+    }
+
     void GenerateChunks()
     {
         var chunks = WorldGenerator.GenerateTerrainMesh(this);
@@ -218,4 +214,13 @@ public class WorldSpawn : Entity
         return normal.Normalized();
     }
 
+    public float GetHeight(Vector3 worldPosition)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Vector3 GetNormal(Vector3 worldPosition)
+    {
+        throw new NotImplementedException();
+    }
 }

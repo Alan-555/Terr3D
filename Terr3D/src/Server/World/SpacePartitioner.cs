@@ -12,7 +12,7 @@ public class SpacePartitioner
 
     readonly QuadTreeNode _rootNode;
 
-    public SpacePartitioner(WorldSpawn worldSpawn)
+    public SpacePartitioner(Worldspawn worldSpawn)
     {
         _rootNode = FrustumCulling.ConstructForTerrain(worldSpawn);
     }

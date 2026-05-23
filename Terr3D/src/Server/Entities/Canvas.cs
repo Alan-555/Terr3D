@@ -13,7 +13,7 @@ namespace Terr3D.Server.Entities;
 /// <summary>
 /// The canvas entity provides logic to render text to the screen
 /// </summary>
-public class Canvas : Entity
+public class Canvas : Entity, ICanvasProvider
 {
     public FontRenderer FontRenderer { get; private set; }
 
@@ -32,6 +32,9 @@ public class Canvas : Entity
             FontRenderer.DoShowConsole = _consoleActive;
         }
     }
+
+    Canvas ICanvasProvider.Canvas => this;
+
     private bool _consoleActive = false;
 
     private readonly List<string> _history = new();
@@ -41,11 +44,17 @@ public class Canvas : Entity
 
     public Canvas(Scene scene, string name) : base(scene, name, true)
     {
+        Register();
         FontRenderer = AddComponent<FontRenderer>();
         _debugConsole = new DebugConsole(scene);
 
         EngineWindow.Instance.TextInput += OnTextInput;
         EngineWindow.Instance.KeyDown += OnKeyDown;
+    }
+    
+    public void Register()
+    {
+        Onstage.Globals.Register<ICanvasProvider>(this);
     }
 
     public override void OnDestroyed()

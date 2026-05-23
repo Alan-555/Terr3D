@@ -149,7 +149,7 @@ public class Boid : Entity
 
     private void Hurt(float dt)
     {
-        if (IsSafe || !Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position, true)) return;
+        if (IsSafe || !Onstage.Globals.Gameplay.ShouldBeDamaged(Transform.Position, true)) return;
 
         damage += dt;
 
@@ -199,10 +199,10 @@ public class Boid : Entity
 
     private void UpdateDocile(float dt)
     {
-        float ground = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
+        float ground = Onstage.Globals.Worldspawn.SampleHeight(Transform.Position);
         if(_docileRestingPlace == null)
         {
-            _docileRestingPlace = RandHelper.RandomPointInUnitCircle3D(0.5f) + _docileTarget with {Y = Onstage.SceneRegistry.Worldspawn.SampleHeight(_docileTarget)};
+            _docileRestingPlace = RandHelper.RandomPointInUnitCircle3D(0.5f) + _docileTarget with {Y = Onstage.Globals.Worldspawn.SampleHeight(_docileTarget)};
         }
         if (Vector3.Distance(_docileRestingPlace.Value, Transform.Position) > 0.05f)
         {
@@ -218,7 +218,7 @@ public class Boid : Entity
     Vector3 GetBoundsSteeringForce()
     {
         Vector3 force = default;
-        var halfSize = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f;
+        var halfSize = Onstage.Globals.Worldspawn.TerrainSize / 2f;
         if (Transform.Position.X < -halfSize)
             force.X += cfg.turnFactor;
         if (Transform.Position.X > halfSize)
@@ -228,10 +228,10 @@ public class Boid : Entity
         if (Transform.Position.Z > halfSize)
             force.Z -= cfg.turnFactor;
 
-        float groundHeight = Onstage.SceneRegistry.Worldspawn.SampleHeight(Transform.Position);
+        float groundHeight = Onstage.Globals.Worldspawn.SampleHeight(Transform.Position);
         if (Transform.Position.Y < groundHeight + 3f)
             force.Y += cfg.turnFactor * 2;
-        if (Transform.Position.Y > Onstage.SceneRegistry.Worldspawn.TerrainHeight * 1.5f)
+        if (Transform.Position.Y > Onstage.Globals.Worldspawn.TerrainHeight * 1.5f)
             force.Y -= cfg.turnFactor;
 
         return force;

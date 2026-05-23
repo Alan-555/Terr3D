@@ -27,8 +27,8 @@ public class CloudHazard : Entity, ISupportsWireframe
         _radius = radius;
         _rain = AddComponent(new RainParticleSystem(5000, radius));
         _rain.intensity = 1;
-        worldExtents = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
-        scene.SceneRegistry.Worldspawn.boidManager.AttractionPoints.Add(new(() => Transform.Position, -50f, _radius));
+        worldExtents = Onstage.Globals.Worldspawn.TerrainSize / 2f - 0.1f;
+        Onstage.Globals.Worldspawn.BoidManager.AttractionPoints.Add(new(() => Transform.Position, -50f, _radius));
 
         AddComponent(new WireframeBoxRenderer(this, WireframeBoxRenderer.ColourCloudPoison, false));
 

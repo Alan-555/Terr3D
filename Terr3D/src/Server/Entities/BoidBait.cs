@@ -55,7 +55,7 @@ public class BoidBait : Entity
         _hasLanded = true;
 
         //register as attractor
-        var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+        var manager = Onstage.Globals.Worldspawn.BoidManager;
         float attraction = isStrong ? 7f : 1.5f;
         _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
         manager.AttractionPoints.Add(_attractionPoint);
@@ -78,7 +78,7 @@ public class BoidBait : Entity
             StartAttracting(isSafe);
         }
 
-        var player = Onstage.SceneRegistry.LocalPlayer;
+        var player = Onstage.Globals.Player.LocalPlayer;
         //check if player picks it up
         if (!_isBeingHeld && _hasLanded && player.RequestPickUp)
         {
@@ -106,7 +106,7 @@ public class BoidBait : Entity
 
         if (_attractionPoint != null)
         {
-            var manager = Onstage.SceneRegistry.Worldspawn.boidManager;
+            var manager = Onstage.Globals.Worldspawn.BoidManager;
             manager.AttractionPoints.Remove(_attractionPoint);
             _attractionPoint = null;
         }

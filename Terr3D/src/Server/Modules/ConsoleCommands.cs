@@ -141,7 +141,7 @@ public class DebugConsole
     {
         if (name == "!picker")
         {
-            if (scene.SceneRegistry.LocalPlayer.Raycast(out var hit))
+            if (scene.Globals.Player.LocalPlayer.Raycast(out var hit))
             {
                 return hit.Collider!.Entity;
             }
@@ -158,13 +158,13 @@ public class DebugConsole
     [ConsoleCommand(_Player, "tp", "Teleports player to desired coordinates")]
     public void PlayerTP(float x, float y, float z)
     {
-        scene.SceneRegistry.PlayerCam.Transform.Parent!.Transform.Position = new(x, y, z);
+        scene.Globals.Player.PlayerCam.Transform.Parent!.Transform.Position = new(x, y, z);
     }
 
     [ConsoleCommand(_Player, "dmg", "Damage to player")]
     public void PlrHurt(float amount)
     {
-        scene.SceneRegistry.LocalPlayer.DamagePlr(amount);
+        scene.Globals.Player.LocalPlayer.DamagePlr(amount);
     }
 
     //Environment commands
@@ -172,38 +172,38 @@ public class DebugConsole
     [ConsoleCommand(_Env, "boids", "Spawns the desired amount of boids in the desired radius")]
     public void DebugSpawnBoids(int num, int radius)
     {
-        scene.SceneRegistry.Worldspawn.boidManager.SpawnBoids(num, radius);
+        scene.Globals.Worldspawn.BoidManager.SpawnBoids(num, radius);
     }
 
     [ConsoleCommand(_Env, "fog", "Change the fog density")]
     public void EnvFog(float density)
     {
-        scene.SceneRegistry.EnvWeather.SetFogDensity(density);
+        scene.Globals.Environment.Weather.SetFogDensity(density);
     }
 
     [ConsoleCommand(_Env, "strike", "Trigger a lighting")]
     public void EnvLightning(float runtime)
     {
-        scene.SceneRegistry.EnvWeather.TriggerLighting(runtime);
+        scene.Globals.Environment.Weather.TriggerLighting(runtime);
     }
 
     [ConsoleCommand(_Env, "storm_start", "Starts a storm")]
     public void EnvStormStart(float coolDown)
     {
-        scene.SceneRegistry.EnvWeather.StartStorm(coolDown);
+        scene.Globals.Environment.Weather.StartStorm(coolDown);
     }
 
 
     [ConsoleCommand(_Env, "storm_end", "Ends a storm")]
     public void EnvStromEnd()
     {
-        scene.SceneRegistry.EnvWeather.StopStorm();
+        scene.Globals.Environment.Weather.StopStorm();
     }
 
     [ConsoleCommand(_Env, "time", "Sets the time")]
     public void EnvTime(float time)
     {
-        scene.SceneRegistry.Worldspawn.Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, time * MathF.Tau + MathF.PI);
+        scene.Globals.Environment.Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, time * MathF.Tau + MathF.PI);
     }
 
     //Entity commands
@@ -342,7 +342,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     [ConsoleCommand(_Debug, "cull", "Uses the player camera for culling calculation, even if other camera is used.")]
     public void DebugPlayerCull()
     {
-        scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+        scene.Globals.Worldspawn.debugCulling = !scene.Globals.Worldspawn.debugCulling;
         Player.debugCull = !Player.debugCull;
     }
 
@@ -350,7 +350,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     public void DebugSpawnBox()
     {
         var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
-        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0, 10, 0);
+        box.Transform.Position = scene.Globals.Player.PlayerCam.Transform.Position + (0, 10, 0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
         box.AddComponent(new WireframeBoxRenderer(p.Collider, WireframeBoxRenderer.ColourCollider, false));

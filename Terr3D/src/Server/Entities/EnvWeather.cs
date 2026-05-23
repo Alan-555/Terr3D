@@ -8,12 +8,28 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-public class EnvWeather : Entity, IUpdates
+public class EnvWeather : Entity, IUpdates, IEnvironmentProvider
 {
 
     const float defaultFog = 0.0125f;
 
-    public EnvInfo CurrentEnvironment => _currentEnvironment;
+    AudioSource rainSound;
+
+    private const float LightingMaxInt = 15f;
+
+    private float _maxAge = 0;
+    private float _lighting_age = 0;
+
+    public Entity Sun => _sun;
+    EmptyEntity _sun;
+
+    public Renderer Sky => _sky;
+    Renderer _sky;
+
+    public EnvWeather Weather => this;
+
+    public EnvInfo CurrentEnv => _currentEnvironment;
+
 
     private EnvInfo _currentEnvironment = new()
     {
@@ -23,21 +39,28 @@ public class EnvWeather : Entity, IUpdates
         lighting_Intensity = 0
     };
 
-    AudioSource rainSound;
-
-    private const float LightingMaxInt = 15f;
-
-    private float _maxAge = 0;
-    private float _lighting_age = 0;
 
     public EnvWeather(Scene scene, string name, bool isStatic) : base(scene, name, isStatic)
     {
+        Register();
+        //Add a sky quad
+        _sky = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
+
+        //Add the sun
+        _sun = new EmptyEntity(scene, "Sun", false);
+
+
         rainSound = new()
         {
             Buffer = ResourceManager.Audio[ResRegistry.Audio.Rain],
             Looping = true,
             Volume = 0f
         };
+    }
+
+    public void Register()
+    {
+        Onstage.Globals.Register<IEnvironmentProvider>(this);
     }
 
     public void SetFogDensity(float d)
@@ -110,17 +133,18 @@ public class EnvWeather : Entity, IUpdates
     }
 
 
-    //effects
+    #region Effects
 
     public bool IsStormDamaging { get; private set; }
     public bool IsEndgameStrom { get; private set; }
+
     bool endGameStormStarting = false;
     bool _isStrom = false;
     float _stormCoolDown = 0f;
 
     float _stormNextStrike = 0;
 
-    private RainParticleSystem _globalRain;
+    private RainParticleSystem? _globalRain;
 
     float _stormFog = 0.1f;
 
@@ -139,7 +163,7 @@ public class EnvWeather : Entity, IUpdates
         _stormCoolDown = coolDown;
         _stormNextStrike = EngineWindow.Time + 10f;
         _globalRain?.Destroy();
-        _globalRain = Onstage.SceneRegistry.PlayerCam.Entity.AddComponent(new RainParticleSystem(5000));
+        _globalRain = Onstage.Globals.Player.PlayerCam.Entity.AddComponent(new RainParticleSystem(5000));
         IsStormDamaging = false;
         _stormDamagesFor = 5f;
     }
@@ -182,7 +206,7 @@ public class EnvWeather : Entity, IUpdates
             return;
         }
 
-        if (_globalRain.intensity < 1)
+        if (_globalRain != null && _globalRain.intensity < 1)
         {
             _globalRain.intensity = MathF.Min(1, _globalRain.intensity + dt * 0.05f);
             rainSound.Volume = _globalRain.intensity;
@@ -205,6 +229,7 @@ public class EnvWeather : Entity, IUpdates
         TriggerLighting(age);
         _stormNextStrike = time + age + _stormCoolDown * (Random.Shared.NextSingle() * 0.4f + 0.8f);
     }
+    #endregion
 }
 
 public struct EnvInfo

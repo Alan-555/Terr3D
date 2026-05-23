@@ -22,7 +22,8 @@ public class SceneDrawer
 
     public Scene scene;
 
-    public SceneRegistry SceneRegistry { get; private set; }
+    SceneGlobals Globals { get;}
+    SceneRegistry SceneRegistry { get;}
 
     readonly DepthFrameBuffer depthBuffer = new(DepthBufferRes);
 
@@ -38,7 +39,8 @@ public class SceneDrawer
     public SceneDrawer(Scene scene)
     {
         this.scene = scene;
-        SceneRegistry = scene.SceneRegistry;
+        Globals = scene.Globals;
+        SceneRegistry = scene.SceneRegistry;    
         _depthBufferTexture = new Texture(depthBuffer.depthMap);
         _depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
         _fontShader = ResourceManager.Shaders[ResRegistry.Shaders.Font];
@@ -55,7 +57,7 @@ public class SceneDrawer
     /// </summary>
     public void RenderScene()
     {
-        var cam = SceneRegistry.CurrentCamera;
+        var cam = Globals.CurrentCamera;
 
         //cache matrices
         var viewMatrix = cam.ViewMatrix;
@@ -65,7 +67,7 @@ public class SceneDrawer
 
 
         if (Player.debugCull)
-            viewProjMatrixForCulling = SceneRegistry.PlayerCam.ViewMatrix * SceneRegistry.PlayerCam.ProjectionMatrix;
+            viewProjMatrixForCulling = Globals.Player.PlayerCam.ViewMatrix * Globals.Player.PlayerCam.ProjectionMatrix;
 
         //render to the light depth buffer and obtain the light matrix 
         DepthPass(ref viewMatrix, projectionMatrix, out var lightMatrix);
@@ -90,7 +92,7 @@ public class SceneDrawer
 
         //render UI pass
         _fontShader.Use();
-        foreach (var fontRenderer in SceneRegistry.Canvas.FontRenderer.PrepareFrame())
+        foreach (var fontRenderer in Globals.Canvas.FontRenderer.PrepareFrame())
         {
             RenderShader(fontRenderer, _fontShader, ref mat, true);
         }
@@ -109,7 +111,7 @@ public class SceneDrawer
             _skyBufferTexture = new Texture(_skyBuffer.colourTexture);
         }
 
-        var skyRenderer = SceneRegistry.Sky;
+        var skyRenderer = Globals.Environment.Sky;
 
         //bind the sky colour buffer
         GL.BindFramebuffer(FramebufferTarget.Framebuffer, (int)_skyBuffer);
@@ -300,12 +302,12 @@ public class SceneDrawer
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_SUN_DIR))
         {
-            Vector3 sunDir = SceneRegistry.Worldspawn.SunDir;
+            Vector3 sunDir = Globals.Environment.SunDir;
             shader.SetUniform("sunDir", ref sunDir);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_CAMERA_POS))
         {
-            Vector3 camPos = SceneRegistry.CurrentCamera.Transform.Position;
+            Vector3 camPos = Globals.CurrentCamera.Transform.Position;
             shader.SetUniform("camPos", ref camPos);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_ALPHA_BLEND))
@@ -321,7 +323,7 @@ public class SceneDrawer
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_DYNAMIC_LIGHTS))
         {
-            var camPos = new Vector4(SceneRegistry.CurrentCamera.Transform.Position, 1f);
+            var camPos = new Vector4(Globals.CurrentCamera.Transform.Position, 1f);
             shader.SetUniform("plrLight.pos", ref camPos);
             var clr = new Vector3(245, 186, 69) / 255f;
             shader.SetUniform("plrLight.colour", ref clr);
@@ -357,13 +359,13 @@ public class SceneDrawer
         {
             if (_skyBufferTexture != null)
                 shader.SetUniform("skyTexture", ref _skyBufferTexture, 30);
-            var half = SceneRegistry.Worldspawn.TerrainSize / 2f;
+            var half = Globals.Worldspawn.TerrainSize / 2f;
             shader.SetUniform("worldHalfExtents", ref half);
-            shader.SetUniformNoRef("fogDensity", SceneRegistry.EnvWeather.CurrentEnvironment.fogDensity);
+            shader.SetUniformNoRef("fogDensity", Globals.Environment.CurrentEnv.fogDensity);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WEATHER_EFFECTS))
         {
-            SceneRegistry.EnvWeather.SetUniforms(shader);
+            Globals.Environment.Weather.SetUniforms(shader);
         }
     }
 
@@ -438,10 +440,10 @@ public class SceneDrawer
         center /= 8;
 
         //move the light space camera further away towards the sun
-        var lightPos = center + (SceneRegistry.Worldspawn.SunDir * SunDistance);
+        var lightPos = center + (Globals.Environment.SunDir * SunDistance);
 
         //compute the light view matrix
-        Quaternion inverseSunRot = SceneRegistry.Worldspawn.Sun.Transform.Rotation.Inverted();
+        Quaternion inverseSunRot = Globals.Environment.Sun.Transform.Rotation.Inverted();
 
         Matrix4 lightRotationMatrix = Matrix4.CreateFromQuaternion(inverseSunRot);
 

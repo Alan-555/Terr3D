@@ -8,14 +8,14 @@ using Terr3D.Server.World;
 namespace Terr3D.Server.Entities;
 
 
-public class Gameplay : Entity
+public class Gameplay : Entity, IGameplayProvider
 {
 
     List<Event> events;
     public CloudHazard hazardCloud { get; private set; }
-    Entity sun;
+    Entity _sun;
 
-    Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, sun.Transform.Rotation);
+    public Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, _sun.Transform.Rotation);
 
     float DayValue => SunDir.Y * 0.5f + 0.5f;
 
@@ -31,19 +31,21 @@ public class Gameplay : Entity
 
     public float TotalInWorldDays => _inWorldDays;
 
+    public Gameplay Logic => this;
 
     public Gameplay(Scene scene) : base(scene, "Gameplay", false)
     {
-        hazardCloud = new(Onstage, "t", 20);
+        Register();
+        hazardCloud = new(Onstage, "CloudHazard", 20);
         hazardCloud.Transform.Position = new(100, 0, 0);
-        sun = Onstage.SceneRegistry.Worldspawn.Sun;
+        _sun = Onstage.Globals.Get<IEnvironmentProvider>().Sun;
 
-        sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(InitialSunRotationDegrees));
+        _sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, MathHelper.DegreesToRadians(InitialSunRotationDegrees));
         
         // Match in-world time to the sun's starting position
         _inWorldDays = InitialSunRotationDegrees / 360f;
 
-        env = Onstage.SceneRegistry.EnvWeather;
+        env = Onstage.Globals.Environment.Weather;
 
         events = new()
         {
@@ -53,11 +55,16 @@ public class Gameplay : Entity
         };
     }
 
+    public void Register()
+    {
+        Onstage.Globals.Register<IGameplayProvider>(this);
+    }
+
 
     public bool ShouldBeDamaged(Vector3 position, bool noRaycast = false)
     {
         if(env.IsEndgameStrom) return true;
-        if (Onstage.SceneRegistry.EnvWeather.IsStormDamaging || Vector3d.Distance(position with { Y = 0 }, hazardCloud.Transform.Position with { Y = 0 }) <= hazardCloud._radius)
+        if (Onstage.Globals.Environment.Weather.IsStormDamaging || Vector3d.Distance(position with { Y = 0 }, hazardCloud.Transform.Position with { Y = 0 }) <= hazardCloud._radius)
         {
             if(noRaycast) return true;
             //are we in cover?
@@ -68,8 +75,8 @@ public class Gameplay : Entity
 
     public override void OnUpdate(float dt)
     {
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Day value {DayValue:n2}", 1);
-        Onstage.SceneRegistry.Canvas.RenderLabel($"In-World Days {TotalInWorldDays:n3}", 2);
+        Onstage.Globals.Get<ICanvasProvider>().RenderLabel($"Day value {DayValue:n2}", 1);
+        Onstage.Globals.Get<ICanvasProvider>().RenderLabel($"In-World Days {TotalInWorldDays:n3}", 2);
 
         base.OnUpdate(dt);
         
@@ -84,8 +91,8 @@ public class Gameplay : Entity
         float rotationAmount = angularVelocity * dt;
         Quaternion rotationDelta = Quaternion.FromAxisAngle(Vector3.UnitX, rotationAmount);
         
-        sun.Transform.Rotation *= rotationDelta;
-        sun.Transform.Rotation.Normalize();
+        _sun.Transform.Rotation *= rotationDelta;
+        _sun.Transform.Rotation.Normalize();
 
         _inWorldDays += rotationAmount / MathF.Tau;
 

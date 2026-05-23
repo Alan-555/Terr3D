@@ -11,6 +11,7 @@ namespace Terr3D.Server.World;
 public class Scene
 {
     public SceneRegistry SceneRegistry { get; private set; } = new();
+    public SceneGlobals Globals { get; private set; } = new();
 
     public SpacePartitioner Partitioner { get; private set; }
 
@@ -20,25 +21,24 @@ public class Scene
     public void InitWorld()
     {
         //Spawn player
-        Player player = new Player(this, "Player");
-
-        SceneRegistry.CurrentCamera = player.playerCamera;
+        new Player(this, "Player");
 
         Diagnostics.Info("Initialising world...");
-        WorldSpawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
+        Worldspawn worldSpawn = new(this, "worldspawn", "res/textures/skala.png");
 
         //Prepare the space partitioner
         Diagnostics.Info("Generating partitioning data...");
         Partitioner = new(worldSpawn);
 
         //Spawn canvas
-        Canvas canvas = new(this, "Canvas");
-        SceneRegistry.SetCanvas(canvas);
+        new Canvas(this, "Canvas");
 
-        Gameplay gameplay = new(this);
-        SceneRegistry.Gameplay = gameplay;
+        //Spawn Gameplay
+        new Gameplay(this);
 
         //worldSpawn.boidManager.SpawnBoidGroups(5, 20);
+
+        Globals.CurrentCamera = Globals.Player.LocalPlayer.PlayerCam;
 
         Diagnostics.Info("Scene init done");
     }

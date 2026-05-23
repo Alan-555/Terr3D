@@ -63,7 +63,7 @@ public class ModelEntity : Entity
     {
         Renderer.ComputeStaticBB();
         /*var e = new ModelEntity(Onstage, "", Renderer.ShaderProgram,ResourceManager.Meshes.cube);
-        Onstage.SceneRegistry.RegisterEntity(e);
+        Onstage.Globals.RegisterEntity(e);
         e.Transform.Position = Renderer.staticBoundingBox.Position;
         e.Transform.Scale = Renderer.staticBoundingBox.HalfExtents * 2;*/
     }

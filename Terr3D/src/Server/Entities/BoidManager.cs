@@ -36,7 +36,7 @@ public class BoidManager : Entity
 
     public override void OnUpdate(float dt)
     {
-        Onstage.SceneRegistry.Canvas.RenderLabel($"Boids: {RescuedBoids}/{TotalBoids}| -{PerishedBoids}",11);
+        Onstage.Globals.Canvas.RenderLabel($"Boids: {RescuedBoids}/{TotalBoids}| -{PerishedBoids}",11);
         // Evaluate all attraction points once per frame
         var evaluatedAttractions = AttractionPoints.Select(p => (p.GetPos(), p.Strength, p.Radius)).ToArray();
 
@@ -88,13 +88,13 @@ public class BoidManager : Entity
     /// <param name="spawnRadius">Radius of the sphere for each group</param>
     public void SpawnBoidGroups(int numGroups, int boidsPerGroup, float variation = 0.3f, float spawnRadius = 8f)
     {
-        var terrainSize = Onstage.SceneRegistry.Worldspawn.TerrainSize;
+        var terrainSize = Onstage.Globals.Worldspawn.TerrainSize;
 
         for (int g = 0; g < numGroups; g++)
         {
             float centerX = (Random.Shared.NextSingle() - 0.5f) * terrainSize;
             float centerZ = (Random.Shared.NextSingle() - 0.5f) * terrainSize;
-            float baseY = Onstage.SceneRegistry.Worldspawn.SampleHeight(new Vector3(centerX, 0, centerZ));
+            float baseY = Onstage.Globals.Worldspawn.SampleHeight(new Vector3(centerX, 0, centerZ));
             
             float centerY = baseY + 10f + Random.Shared.NextSingle() * 20f; 
             Vector3 groupCenter = new Vector3(centerX, centerY, centerZ);

@@ -88,6 +88,7 @@ public class FontRenderer : Component
     /// <returns></returns>
     IEnumerable<Renderer> RenderText(string text, float x, float y, bool flowDown = true)
     {
+        text = text.Replace("\r", "");
         foreach (char c in text)
         {
             if (c == '\n')

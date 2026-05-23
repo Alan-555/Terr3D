@@ -72,7 +72,7 @@ public class BoidManager : Entity
         for(int i = 0; i < num; i++)
         {
             Vector3 pos = new(Random.Shared.Next(radius)*0.5f - 0.5f,Random.Shared.Next(radius)*0.5f - 0.5f,Random.Shared.Next(radius)*0.5f - 0.5f);
-            Boid b = new(Onstage, "Boid "+i, this);
+            Boid b = new(Onstage, "Boid$", this);
             b.Transform.Position = pos;
             _boids.Add(b);
             TotalBoids++;
@@ -115,7 +115,7 @@ public class BoidManager : Entity
                 
                 Vector3 pos = groupCenter + offset;
 
-                Boid b = new(Onstage, $"Boid_G{g}_{i}", this);
+                Boid b = new(Onstage, $"Boid_G{g}_{i}_$", this);
                 b.Transform.Position = pos;
                 _boids.Add(b);
                 TotalBoids++;

@@ -36,7 +36,7 @@ public class Renderer(ShaderProgram shader, Mesh mesh, RendererClass rendererCla
 
     public override void OnInitialise()
     {
-        if (Entity.IsStatic && rendererClass == RendererClass.RENDERER_DYNAMIC)
+        if (Entity.IsStatic && this is not WireframeBoxRenderer && rendererClass == RendererClass.RENDERER_DYNAMIC)
             Diagnostics.Warn("Creating a dynamic renderer on a static object!");
         if (!Entity.IsStatic && rendererClass == RendererClass.RENDERER_STATIC)
             Diagnostics.Error("Creating a static renderer on a dynamic object!");

@@ -1,4 +1,5 @@
 using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
@@ -50,8 +51,19 @@ public abstract class Entity : IThinker, IUpdates
     bool isEnabled = true;
 
 
+    private static long entId = 0;
+    private static long staticEntId = 0;
+
+    private long NextEntId => this.IsStatic ? staticEntId++ : entId++;
+
     public Entity(Scene scene, string name, bool isStatic)
     {
+        if (name == "")
+        {
+            name = this.GetType().Name+NextEntId;
+        }
+        if(name.Contains('$'))
+            name = name.Replace("$", Name+NextEntId);
         IsStatic = isStatic;
         Name = name;
         Onstage = scene;

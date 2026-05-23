@@ -27,7 +27,7 @@ public class BoidBait : Entity
             _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
             _renderer.material = new ShadedMaterial()
             {
-                diffuse = (1.0f, 0.5f, 0.0f), // Orange bait
+                diffuse = (1.0f, 0.5f, 0.0f),
                 specular = (1, 1, 1),
                 shininess = 32
             };
@@ -59,7 +59,7 @@ public class BoidBait : Entity
         float attraction = isStrong ? 7f : 1.5f;
         _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
         manager.AttractionPoints.Add(_attractionPoint);
-        smoke = new EmptyEntity(Onstage, "", false);
+        smoke = new EmptyEntity(Onstage, "BaitSmoke$", false);
         var s = smoke.AddComponent(new SmokeParticleSystem(isStrong ? new Vector4(127, 180, 184, 127) / 255f : new Vector4(255, 218, 184, 127) / 255f));
         smoke.Transform.Position = Transform.Position;
         smoke.Transform.SetParent(Transform);

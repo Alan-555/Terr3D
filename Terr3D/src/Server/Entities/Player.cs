@@ -38,7 +38,7 @@ public class Player : Entity
 
     SmokeParticleSystem damageParticles;
 
-    public bool RequestPickUp {get; private set;}
+    public bool RequestPickUp { get; private set; }
 
     public Player(Scene scene, string name) : base(scene, name, false)
     {
@@ -73,7 +73,7 @@ public class Player : Entity
         physics = AddComponent<Physics>();
         physics.Friction = 30;
         physics.Collider = AddComponent(new AABB_Collider(new Vector3(0.25f, 1.8f / 2f, 0.25f), new Vector3(0, 1.8f / 2f, 0)));
-        AddComponent(new WireframeBoxRenderer(physics.Collider, WireframeBoxRenderer.ColourCollider));
+        AddComponent(new WireframeBoxRenderer(physics.Collider, WireframeBoxRenderer.ColourCollider, false));
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "FreeCam");
@@ -130,10 +130,7 @@ public class Player : Entity
         }
         else if (Program.DEBUG_FLAG && EngineWindow.Instance.IsKeyPressed(Keys.R))
         {
-            if (Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, playerCamera.Transform.Forward), out var hit))
-            {
-                Diagnostics.Debug($"Hit " + hit);
-            }
+
         }
 
 
@@ -156,6 +153,15 @@ public class Player : Entity
         if (!isPlayerFrozen || debugCull)
             Turn(dt);
 
+    }
+
+    public bool Raycast(out RaycastHit hit)
+    {
+        if (Onstage.Partitioner.Raycast(new(playerCamera.Transform.Position, playerCamera.Transform.Forward), out hit))
+        {
+            return true;
+        }
+        return false;
     }
 
 
@@ -186,7 +192,7 @@ public class Player : Entity
         damage += dmg;
     }
 
-     void CheckDamage(float dt)
+    void CheckDamage(float dt)
     {
         Onstage.SceneRegistry.Canvas.RenderLabel($"Damage {damage}", 7);
         if (Onstage.SceneRegistry.Gameplay.ShouldBeDamaged(Transform.Position))
@@ -213,7 +219,7 @@ public class Player : Entity
     bool shown = false;
     async Task PlrDead()
     {
-        if(shown) return;
+        if (shown) return;
         EngineWindow.Instance.IsPaused = true;
         shown = true;
         await NativeDialogue.ShowMessageAsync($"You have decayed into nothing.\nYou saved {Onstage.SceneRegistry.Worldspawn.boidManager.RescuedBoids}/{Onstage.SceneRegistry.Worldspawn.boidManager.TotalBoids} dragons.");
@@ -312,7 +318,7 @@ public class Player : Entity
     int _boidPtr = 0;
     void ThrowBait()
     {
-        BoidBait bait = new(Onstage, "BoidBait");
+        BoidBait bait = new(Onstage, "");
         _baits[_boidPtr]?.Cleanup();
         _baits[_boidPtr]?.Destroy();
         _baits[_boidPtr] = bait;

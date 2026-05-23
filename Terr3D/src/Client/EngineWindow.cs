@@ -28,6 +28,12 @@ public class EngineWindow : GameWindow
     /// </summary>
     public static float Time => (float)(DateTime.Now - Instance._startTime).TotalSeconds;
 
+    public static int TimeMillis => (int)(DateTime.Now - Instance._startTime).TotalMilliseconds;
+
+
+    public bool IsPaused { get; set; }
+    public float TimeScale { get; set; } = 1f;
+
     /// <summary>
     /// The scene this window is to render
     /// </summary>
@@ -95,7 +101,7 @@ public class EngineWindow : GameWindow
 
     float _fpsUpdateTimer = 1;
     float FPS = 0;
-    System.Collections.Generic.Queue<float> _frameTimes = new System.Collections.Generic.Queue<float>();
+    Queue<float> _frameTimes = new System.Collections.Generic.Queue<float>();
     const int MaxFrameSamples = 60;
 
     protected override void OnRenderFrame(FrameEventArgs e)
@@ -114,7 +120,6 @@ public class EngineWindow : GameWindow
 
         Profiler.EndAll();
     }
-    public bool IsPaused {get; set;}
 
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
@@ -150,7 +155,7 @@ public class EngineWindow : GameWindow
         Controls();
 
         //update scene
-        BoundScene?.UpdateScene(IsPaused ? 0 : dt);
+        BoundScene?.UpdateScene(IsPaused ? 0 : dt * TimeScale);
 
     }
 
@@ -167,7 +172,7 @@ public class EngineWindow : GameWindow
         base.OnResize(e);
         GL.Viewport(0, 0, e.Width, e.Height);
         //also update the current camera
-        BoundScene?.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X , ClientSize.Y);
+        BoundScene?.SceneRegistry.CurrentCamera.UpdateAspect(ClientSize.X, ClientSize.Y);
     }
 
     protected override void OnUnload()

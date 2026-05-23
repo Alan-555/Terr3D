@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using System.Reflection;
+using System.Text;
 using OpenTK.Mathematics;
 using Terr3D.Client;
 using Terr3D.Server.Components;
@@ -16,6 +17,12 @@ namespace Terr3D.Server.Modules;
 /// </summary>
 public class DebugConsole
 {
+
+    const string _Player = "plr";
+    const string _Ent = "ent";
+    const string _Env = "env";
+    const string _Debug = "dbg";
+    const string _Server = "sv";
 
     Scene scene;
 
@@ -53,6 +60,42 @@ public class DebugConsole
         }
 
 
+    }
+
+    private string GetCommandHelp(string command)
+    {
+        StringBuilder help = new();
+        var method = GetCommand(command) ?? throw new Exception("Command not known");
+        var cmd = method.GetCustomAttribute<ConsoleCommandAttribute>()!;
+        var parameters = method.GetParameters();
+
+        help.Append("Args: ");
+
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].IsOptional)
+            {
+                help.Append("[");
+            }
+            if (parameters[i].ParameterType == typeof(object[]))
+            {
+                help.Append("...");
+            }
+
+            help.Append($"{parameters[i].Name}: {parameters[i].ParameterType}");
+
+            if (parameters[i].IsOptional)
+            {
+                help.Append("]");
+            }
+
+            if (i != parameters.Length - 1)
+                help.Append(", ");
+        }
+
+        help.AppendLine("\n" + cmd.Description);
+
+        return help.ToString();
     }
 
     private MethodInfo? GetCommand(string command)
@@ -96,77 +139,83 @@ public class DebugConsole
 
     public Entities.Entity? GetEntity(string name)
     {
+        if (name == "!picker")
+        {
+            if (scene.SceneRegistry.LocalPlayer.Raycast(out var hit))
+            {
+                return hit.Collider!.Entity;
+            }
+            else
+            {
+                throw new Exception("Nothing picked");
+            }
+        }
         return scene.SceneRegistry.Entities.FirstOrDefault(e => e.Name == name);
     }
 
-    [ConsoleCommand("tp", "Teleports player to desired coordinates")]
+    //Player commands
+
+    [ConsoleCommand(_Player, "tp", "Teleports player to desired coordinates")]
     public void PlayerTP(float x, float y, float z)
     {
         scene.SceneRegistry.PlayerCam.Transform.Parent!.Transform.Position = new(x, y, z);
     }
 
-    [ConsoleCommand("dmg", "Damage to player")]
-    public void PlrHurt(float d)
+    [ConsoleCommand(_Player, "dmg", "Damage to player")]
+    public void PlrHurt(float amount)
     {
-        scene.SceneRegistry.LocalPlayer.DamagePlr(d);
+        scene.SceneRegistry.LocalPlayer.DamagePlr(amount);
     }
 
-    [ConsoleCommand("plrCull")]
-    public void DebugPlayerCull()
-    {
-        scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
-        Player.debugCull = !Player.debugCull;
-    }
+    //Environment commands
 
-    [ConsoleCommand("phybox", "Spawns a physics box")]
-    public void DebugSpawnBox()
-    {
-        var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
-        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0, 10, 0);
-        var p = box.AddComponent<Components.Physics>();
-        p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
-        box.AddComponent(new WireframeBoxRenderer(WireframeBoxRenderer.ColourCollider));
-    }
-
-    [ConsoleCommand("boids", "Spawns the desired amount of boids in the desired radius")]
+    [ConsoleCommand(_Env, "boids", "Spawns the desired amount of boids in the desired radius")]
     public void DebugSpawnBoids(int num, int radius)
     {
         scene.SceneRegistry.Worldspawn.boidManager.SpawnBoids(num, radius);
     }
 
-    [ConsoleCommand("env_fog", "Change the fog density")]
+    [ConsoleCommand(_Env, "fog", "Change the fog density")]
     public void EnvFog(float density)
     {
         scene.SceneRegistry.EnvWeather.SetFogDensity(density);
     }
 
-    [ConsoleCommand("env_strike", "Trigger a lighting")]
-    public void EnvLightning(float mag)
+    [ConsoleCommand(_Env, "strike", "Trigger a lighting")]
+    public void EnvLightning(float runtime)
     {
-        scene.SceneRegistry.EnvWeather.TriggerLighting(mag);
+        scene.SceneRegistry.EnvWeather.TriggerLighting(runtime);
     }
 
-    [ConsoleCommand("env_storm_start", "Starts a storm")]
+    [ConsoleCommand(_Env, "storm_start", "Starts a storm")]
     public void EnvStormStart(float coolDown)
     {
         scene.SceneRegistry.EnvWeather.StartStorm(coolDown);
     }
 
-    
-    [ConsoleCommand("env_storm_end", "Ends a storm")]
+
+    [ConsoleCommand(_Env, "storm_end", "Ends a storm")]
     public void EnvStromEnd()
     {
         scene.SceneRegistry.EnvWeather.StopStorm();
     }
 
-    [ConsoleCommand("ent_remove", "Kills the specified entity")]
+    [ConsoleCommand(_Env, "time", "Sets the time")]
+    public void EnvTime(float time)
+    {
+        scene.SceneRegistry.Worldspawn.Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, time * MathF.Tau + MathF.PI);
+    }
+
+    //Entity commands
+
+    [ConsoleCommand(_Ent, "remove", "Kills the specified entity")]
     public void SceneKill(string name)
     {
         var ent = GetEntity(name) ?? throw new("Entity not found");
         ent.Destroy();
     }
 
-    [ConsoleCommand("ent_tp", "Teleports an entity to a specified location")]
+    [ConsoleCommand(_Ent, "tp", "Teleports an entity to a specified location")]
     public void SceneTp(string entName, float x, float y, float z)
     {
         var ent = GetEntity(entName) ?? throw new("Entity not found");
@@ -174,7 +223,7 @@ public class DebugConsole
     }
 
 
-    [ConsoleCommand("ent_dump", "Dumps all dynamic/static entities")]
+    [ConsoleCommand(_Ent, "dump", "Dumps all dynamic/static entities")]
     public string SceneEntDump(bool reqStatic = false)
     {
         string ret = "";
@@ -187,7 +236,7 @@ public class DebugConsole
         return ret;
     }
 
-    [ConsoleCommand("ent_parent", "Sets the parent of an entity")]
+    [ConsoleCommand(_Ent, "parent", "Sets the parent of an entity")]
     public string EntParentTo(string child, string parent)
     {
         var otherEnt = GetEntity(parent) ?? throw new("Entity not found");
@@ -196,6 +245,139 @@ public class DebugConsole
 
         return "";
     }
+
+    [ConsoleCommand(_Ent, "create", "Creates a new entity")]
+    public void SceneEntNew(string name, params object[] args)
+    {
+        var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t => t.Name == name);
+
+        if (entType != null)
+        {
+            args = [scene, .. args];
+            object? instance = Activator.CreateInstance(entType, args) ?? throw new Exception("Instance is null");
+            return;
+        }
+
+        throw new Exception("No such entity");
+
+
+    }
+
+    [ConsoleCommand(_Ent, "bind", "Attaches a new component to an entity")]
+    public void SceneNewComponent(string entName, string classname, params object[] args)
+    {
+        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classname);
+        var entity = GetEntity(entName) ?? throw new("Entity not found");
+        if (compType != null)
+        {
+            object? instance = Activator.CreateInstance(compType, args) ?? throw new Exception("Instance is null");
+            var comp = (Components.Component)instance;
+            var addCmpMethod = typeof(Entities.Entity).GetMethod("AddComponent")!.MakeGenericMethod(compType);
+
+            addCmpMethod.Invoke(entity, null);
+            return;
+        }
+
+        throw new Exception("No such component");
+
+
+    }
+
+    [ConsoleCommand(_Ent, "info", "Gets info about the entity")]
+    public string SceneInfo(string entName)
+    {
+        var entity = GetEntity(entName) ?? throw new("Entity not found");
+
+        return SceneInfo(entity);
+    }
+
+    private string SceneInfo(Entity entity)
+    {
+        StringBuilder childInfo = new();
+
+        if (entity.children.Count != 0)
+        {
+            foreach (var child in entity.children)
+            {
+                string s = SceneInfo(child.Entity);
+                s = s.Replace("\n\r", "\n");
+                s = s.Replace("\n", "\n   ");
+                childInfo.Append("   " + s);
+
+                childInfo.Append("\n");
+            }
+            childInfo.Append("Children:\n");
+        }
+
+        StringBuilder compInfo = new();
+
+        if (entity.components.Count != 0)
+        {
+            foreach (var comp in entity.components)
+            {
+                compInfo.Append("   " + comp.GetType());
+                compInfo.Append("\n");
+            }
+            compInfo.Append("Components:\n");
+        }
+
+        return $@"{childInfo}
+Parent: {entity.Transform.Parent?.Entity.ToString() ?? "orphan"}
+{compInfo}
+Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsDestroyed}
+{entity}
+";
+    }
+
+    //sv commands
+
+    [ConsoleCommand(_Server, "timescale", "Sets the timescale. This only affects deltatiming!")]
+    public void SvTimescale(float timeScale)
+    {
+        EngineWindow.Instance.TimeScale = timeScale;
+    }
+
+    //Debug commands
+
+    [ConsoleCommand(_Debug, "cull", "Uses the player camera for culling calculation, even if other camera is used.")]
+    public void DebugPlayerCull()
+    {
+        scene.SceneRegistry.Worldspawn.debugCulling = !scene.SceneRegistry.Worldspawn.debugCulling;
+        Player.debugCull = !Player.debugCull;
+    }
+
+    [ConsoleCommand(_Debug, "phybox", "Spawns a physics box")]
+    public void DebugSpawnBox()
+    {
+        var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
+        box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0, 10, 0);
+        var p = box.AddComponent<Components.Physics>();
+        p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
+        box.AddComponent(new WireframeBoxRenderer(p.Collider, WireframeBoxRenderer.ColourCollider, false));
+    }
+
+    [ConsoleCommand(_Debug, "show", "Toggles the specified type of debug view")]
+    public void DebugSee(string type)
+    {
+
+        foreach (var s in scene.SceneRegistry.GetComponents<WireframeBoxRenderer>())
+        {
+            if (type == "col" || type == "collider")
+                if (s.Target is Collider)
+                {
+                    s.SetEnabled(!s.IsEnabled);
+                }
+
+            if (type == "misc")
+                if (s.Target is CloudHazard)
+                {
+                    s.SetEnabled(!s.IsEnabled);
+                }
+        }
+
+    }
+
+    //Meta commands
 
     [ConsoleCommand("classlist", "Dumps all Entity classes")]
     public string EntityList()
@@ -223,43 +405,6 @@ public class DebugConsole
         return ret;
     }
 
-    [ConsoleCommand("ent_create", "Creates a new entity")]
-    public void SceneEntNew(string name, params object[] args)
-    {
-        var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t => t.Name == name);
-
-        if (entType != null)
-        {
-            args = [scene, .. args];
-            object? instance = Activator.CreateInstance(entType, args) ?? throw new Exception("Instance is null");
-            return;
-        }
-
-        throw new Exception("No such entity");
-
-
-    }
-
-    [ConsoleCommand("ent_bind", "Attaches a new component to an entity")]
-    public void SceneNewComponent(string entName, string classname, params object[] args)
-    {
-        var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classname);
-        var entity = GetEntity(entName) ?? throw new("Entity not found");
-        if (compType != null)
-        {
-            object? instance = Activator.CreateInstance(compType, args) ?? throw new Exception("Instance is null");
-            var comp = (Components.Component)instance;
-            var addCmpMethod = typeof(Entities.Entity).GetMethod("AddComponent")!.MakeGenericMethod(compType);
-
-            addCmpMethod.Invoke(entity, null);
-            return;
-        }
-
-        throw new Exception("No such component");
-
-
-    }
-
     [ConsoleCommand("echo", "Echoes")]
     public string Echo(string str)
     {
@@ -282,7 +427,7 @@ public class DebugConsole
             return "Command not known";
         }
 
-        return method.GetCustomAttribute<ConsoleCommandAttribute>()!.Description;
+        return GetCommandHelp(cmd);
     }
 
     [ConsoleCommand(["list", "commands"], "Lists all commands")]
@@ -318,13 +463,27 @@ class ConsoleCommandAttribute : Attribute
     public string[] Names { get; }
     public string Description { get; }
 
-    public ConsoleCommandAttribute(string name, string description = "")
+    public ConsoleCommandAttribute(string cmdClass, string name, string description)
     {
-        Names = [name];
+        Names = [$"{cmdClass}_{name}"];
         Description = description;
     }
 
-    public ConsoleCommandAttribute(string[] nameAndAliases, string description = "")
+    public ConsoleCommandAttribute(string name, string description)
+    {
+        Names = [$"{name}"];
+        Description = description;
+    }
+
+    public ConsoleCommandAttribute(string cmdClass, string[] nameAndAliases, string description)
+    {
+        for (int i = 0; i < nameAndAliases.Length; i++)
+            nameAndAliases[i] = $"{cmdClass}_{nameAndAliases[i]}";
+        Names = nameAndAliases;
+        Description = description;
+    }
+
+    public ConsoleCommandAttribute(string[] nameAndAliases, string description)
     {
         Names = nameAndAliases;
         Description = description;

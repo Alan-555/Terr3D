@@ -125,7 +125,7 @@ public class DebugConsole
         box.Transform.Position = scene.SceneRegistry.PlayerCam.Transform.Position + (0, 10, 0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
-        (new Entities.DebugDrawWireframe(scene, "box wire", p.Collider, false)).Transform.SetParent(box.Transform);
+        box.AddComponent(new WireframeBoxRenderer(WireframeBoxRenderer.ColourCollider));
     }
 
     [ConsoleCommand("boids", "Spawns the desired amount of boids in the desired radius")]

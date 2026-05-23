@@ -1,6 +1,7 @@
 using OpenTK.Mathematics;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Shared;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.Components;
 
@@ -9,22 +10,28 @@ namespace Terr3D.Server.Components;
 /// </summary>
 public class WireframeBoxRenderer : Renderer, IUpdates
 {
+    public static Vector3 ColourCollider = new(0, 1, 0);
+    public static Vector3 CloudPoison = new(1, 0, 0);
+
     public Vector3 Color = new(0, 1, 0);
 
+    public ISupportsWireframe Target => _wireframeShape;
     private ISupportsWireframe _wireframeShape;
 
-    public WireframeBoxRenderer() : base(ResourceManager.Shaders[ResRegistry.Shaders.FlatColor], ResourceManager.Meshes[ResRegistry.Meshes.Cube])
+    public WireframeBoxRenderer(Vector3 colour) : base(ResourceManager.Shaders[ResRegistry.Shaders.FlatColor], ResourceManager.Meshes[ResRegistry.Meshes.Cube])
     {
-        material = new FlatColourMaterial();
-    }
+        material = new FlatColourMaterial()
+        {
+            colour = colour
+        };
+        if(Entity is ISupportsWireframe e)
+            _wireframeShape = e;
+        else
+        {
+            Diagnostics.Error($"Adding {nameof(WireframeBoxRenderer)} to an entity that does not support this!");
+            Destroy();
+        }
 
-    public void SetTarget(ISupportsWireframe target)
-    {
-        _wireframeShape = target;
-
-        Transform.Position = _wireframeShape.GetPos();
-        Transform.Rotation = _wireframeShape.GetRot();
-        Transform.Scale = _wireframeShape.GetScale();
     }
 
     public void OnUpdate(float dt)
@@ -43,16 +50,12 @@ public class WireframeBoxRenderer : Renderer, IUpdates
             {
                 if (c is ISupportsWireframe w)
                 {
-                    SetTarget(w);
+                    _wireframeShape = w;
                 }
             }
             Destroy();
             return;
         }
-
-        Transform.Position = _wireframeShape.GetPos();
-        Transform.Rotation = _wireframeShape.GetRot();
-        Transform.Scale = _wireframeShape.GetScale();
     }
 }
 

@@ -117,7 +117,7 @@ public class SceneDrawer
         GL.Clear(ClearBufferMask.ColorBufferBit);
 
         skyRenderer.ShaderProgram.Use();
-        
+
         //dispatch the sky shader
         RenderShader(skyRenderer, skyRenderer.ShaderProgram, ref mat, true);
 
@@ -190,7 +190,7 @@ public class SceneDrawer
         foreach (var r in SceneRegistry.DynamicRenderers)
         {
             bool isPersistent = r.rendererClass == RendererClass.RENDERER_PERSISTENT;
-            
+
             if (onlyPersistent && !isPersistent) continue;
             if (!includePersistent && isPersistent) continue;
 
@@ -330,6 +330,16 @@ public class SceneDrawer
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_WIREFRAME))
         {
+            var target = ((WireframeBoxRenderer)renderer).Target;
+            Matrix4 scale = Matrix4.CreateScale(target.GetScale());
+            Matrix4 rotation = Matrix4.CreateFromQuaternion(target.GetRot());
+            Matrix4 translation = Matrix4.CreateTranslation(target.GetPos());
+
+            var modelMatrix = scale * rotation * translation;
+            
+            shader.SetUniform("model", ref modelMatrix);
+            shader.SetUniform("view", ref mat.viewMatrix);
+            shader.SetUniform("projection", ref mat.projectionMatrix);
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Line);
         }
         if (shader.behaviourFlags.HasFlag(CommonBehaviourFlags.USE_RENDER_PRIORITY))

@@ -53,7 +53,7 @@ public class ModelEntity : Entity
                     Vector3 center = new(col.Center[0], col.Center[1], col.Center[2]);
                     Vector3 halfExtents = new(col.HalfExtents[0], col.HalfExtents[1], col.HalfExtents[2]);
                     var c = AddComponent(new BoxCollider(halfExtents * 2, center, definition.Properties.IsStatic));
-                    new DebugDrawWireframe(scene, "t", c, false);
+                    AddComponent(new WireframeBoxRenderer(c, WireframeBoxRenderer.ColourCollider));
                 }
             }
         }

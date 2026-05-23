@@ -30,7 +30,7 @@ public class CloudHazard : Entity, ISupportsWireframe
         worldExtents = Onstage.SceneRegistry.Worldspawn.TerrainSize / 2f - 0.1f;
         scene.SceneRegistry.Worldspawn.boidManager.AttractionPoints.Add(new(() => Transform.Position, -50f, _radius));
 
-        new DebugDrawWireframe(scene, "", this, false);
+        AddComponent(new WireframeBoxRenderer(this, WireframeBoxRenderer.ColourCollider));
 
     }
 

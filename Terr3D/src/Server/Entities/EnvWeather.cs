@@ -8,7 +8,7 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-public class EnvWeather : Entity, IUpdates, IEnvironmentProvider
+public class Environment : Entity, IUpdates, IEnvironmentProvider
 {
 
     const float defaultFog = 0.0125f;
@@ -26,7 +26,7 @@ public class EnvWeather : Entity, IUpdates, IEnvironmentProvider
     public Renderer Sky => _sky;
     Renderer _sky;
 
-    public EnvWeather Weather => this;
+    public Environment Weather => this;
 
     public EnvInfo CurrentEnv => _currentEnvironment;
 
@@ -40,7 +40,7 @@ public class EnvWeather : Entity, IUpdates, IEnvironmentProvider
     };
 
 
-    public EnvWeather(Scene scene, string name, bool isStatic) : base(scene, name, isStatic)
+    public Environment(Scene scene, string name, bool isStatic) : base(scene, name, isStatic)
     {
         Register();
         //Add a sky quad

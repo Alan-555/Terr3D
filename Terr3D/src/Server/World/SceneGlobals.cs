@@ -65,7 +65,7 @@ public interface IEnvironmentProvider : IProvider
     Entity Sun { get; }
     Vector3 SunDir => Vector3.Transform(Vector3.UnitZ, Sun.Transform.Rotation);
     Renderer Sky { get; }
-    EnvWeather Weather { get; }
+    Entities.Environment Weather { get; }
     EnvInfo CurrentEnv { get; }
 }
 

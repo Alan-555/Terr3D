@@ -19,7 +19,7 @@ public class Gameplay : Entity, IGameplayProvider
 
     float DayValue => SunDir.Y * 0.5f + 0.5f;
 
-    EnvWeather env;
+    Environment env;
 
 
     public const float DayDurationSeconds = 7.5f * 60;

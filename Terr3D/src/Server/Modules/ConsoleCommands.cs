@@ -515,7 +515,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     [ConsoleCommand(["exit", "quit", "term"], "Stops the engine")]
     public string EngineQuit()
     {
-        Environment.Exit(0);
+        System.Environment.Exit(0);
         return "Bye :3";
     }
 

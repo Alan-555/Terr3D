@@ -63,7 +63,7 @@ public class Worldspawn : Entity, IWorldspawnProvider
 
         _boidManager = new(scene, "BoidManagerSingleton");
 
-        _ = new EnvWeather(Onstage, "env_weather", false);
+        _ = new Environment(Onstage, "env_weather", false);
 
         //spawn rescue pylon
         Vector3 pylonPos = new Vector3(100, 0, 10);

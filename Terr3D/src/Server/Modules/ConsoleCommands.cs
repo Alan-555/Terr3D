@@ -9,7 +9,11 @@ using Terr3D.Server.Entities;
 using Terr3D.Server.World;
 using Terr3D.Utils;
 
+
+
 namespace Terr3D.Server.Modules;
+
+using WfAndTarget = (ISupportsWireframe supports, WireframeBoxRenderer? wfRenderer);
 
 
 /// <summary>
@@ -220,10 +224,10 @@ public class DebugConsole
     {
         var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classNameComponent);
         var entity = GetEntity(name) ?? throw new("Entity not found");
-        
-        foreach(var c in entity.components)
+
+        foreach (var c in entity.components)
         {
-            if(c.GetType() == compType)
+            if (c.GetType() == compType)
             {
                 c.Destroy();
             }
@@ -366,28 +370,63 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
         box.Transform.Position = scene.Globals.Player.PlayerCam.Transform.Position + (0, 10, 0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));
-        box.AddComponent(new WireframeBoxRenderer(p.Collider, WireframeBoxRenderer.ColourCollider, false));
     }
+
+    bool _showCol = false;
+    bool _showMisc = false;
 
     [ConsoleCommand(_Debug, "show", "Toggles the specified type of debug view")]
     public void DebugSee(string type)
     {
-
-        foreach (var s in scene.SceneRegistry.GetComponents<WireframeBoxRenderer>())
+        if (type == "col" || type == "collider")
         {
-            if (type == "col" || type == "collider")
-                if (s.Target is Collider)
-                {
-                    s.SetEnabled(!s.IsEnabled);
-                }
+            _showCol = !_showCol;
+            var cache = scene.SceneRegistry.Entities;
+            foreach (var ent in cache)
+            {
+                var supporters = ent.components.OfType<Collider>().Cast<ISupportsWireframe>().ToArray();
+                ShowDebugFor(ent, supporters, WireframeBoxRenderer.ColourCollider, _showCol);
+            }
+        }
+        else if (type == "misc")
+        {
+            _showMisc = !_showMisc;
+            foreach (var e in scene.SceneRegistry.Entities.OfType<CloudHazard>())
+            {
+                ShowDebugFor(e, [e], WireframeBoxRenderer.ColourCloudPoison, _showMisc);
+            }
 
-            if (type == "misc")
-                if (s.Target is CloudHazard)
-                {
-                    s.SetEnabled(!s.IsEnabled);
-                }
         }
 
+    }
+
+    private void ShowDebugFor(Entity ent, ISupportsWireframe[] supporters, Vector3 colour, bool doShow)
+    {
+        List<WfAndTarget> list = [.. supporters.Select(c => new WfAndTarget(c, null))];
+        WfAndTarget[] tuples = [.. list];
+        var renderers = ent.components.OfType<WireframeBoxRenderer>();
+        foreach (var renderer in renderers)
+        {
+            for (int i = 0; i < tuples.Length; i++)
+            {
+                if (renderer.Target == tuples[i].supports)
+                {
+                    tuples[i].wfRenderer = renderer;
+                    tuples[i].wfRenderer?.SetEnabled(doShow);
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < tuples.Length; i++)
+        {
+            if (tuples[i].wfRenderer == null)
+            {
+                var r = new WireframeBoxRenderer(tuples[i].supports, colour, false);
+                ent.AddComponent(r);
+                r.SetEnabled(doShow);
+            }
+        }
     }
 
     //Meta commands

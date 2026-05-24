@@ -229,17 +229,17 @@ public class BoxCollider(Vector3 halfExtents, Vector3 centerOffset, bool isStati
         return d > rA + rB;
     }
 
-    public Vector3 GetPos()
+    public override Vector3 GetPos()
     {
         return Center;
     }
 
-    public Quaternion GetRot()
+    public override Quaternion GetRot()
     {
         return Transform.Rotation;
     }
 
-    public Vector3 GetScale()
+    public override Vector3 GetScale()
     {
         return HalfExtents * 2;
     }

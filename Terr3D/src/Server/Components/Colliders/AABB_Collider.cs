@@ -70,17 +70,17 @@ public class AABB_Collider(Vector3 halfExtents, Vector3 centerOffset, bool isSta
     }
 
 
-    public Vector3 GetPos()
+    public override Vector3 GetPos()
     {
         return AABB.Position;
     }
 
-    public Quaternion GetRot()
+    public override Quaternion GetRot()
     {
-        return Quaternion.Identity; //AABB do not rotate
+        return Quaternion.Identity; //AABBs do not rotate
     }
 
-    public Vector3 GetScale()
+    public override Vector3 GetScale()
     {
         return AABB.HalfExtents * 2;
     }

@@ -74,7 +74,6 @@ public class Player : Entity, IPlayerProvider
         physics = AddComponent<Physics>();
         physics.Friction = 30;
         physics.Collider = AddComponent(new AABB_Collider(new Vector3(0.25f, 1.8f / 2f, 0.25f), new Vector3(0, 1.8f / 2f, 0)));
-        AddComponent(new WireframeBoxRenderer(physics.Collider, WireframeBoxRenderer.ColourCollider, false));
 
         //Free cam feature
         freeCamera = new FreeCamera(scene, "FreeCam");

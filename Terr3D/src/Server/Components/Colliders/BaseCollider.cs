@@ -4,7 +4,7 @@ using Terr3D.Server.Shared;
 namespace Terr3D.Server.Components;
 
 
-public abstract class Collider(bool isStatic = false) : Component
+public abstract class Collider(bool isStatic = false) : Component, ISupportsWireframe
 {
 
     /// <summary>
@@ -42,4 +42,10 @@ public abstract class Collider(bool isStatic = false) : Component
     /// Checks if a ray intersects this collider.
     /// </summary>
     public abstract bool Raycast(Ray ray, out RaycastHit hit);
+
+    public abstract Vector3 GetPos();
+
+    public abstract Quaternion GetRot();
+
+    public abstract Vector3 GetScale();
 }

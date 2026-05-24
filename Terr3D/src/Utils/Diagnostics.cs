@@ -14,8 +14,11 @@ public static class Diagnostics
     public static void Error(string message, params object[] args) =>
         Log(LogLevel.ERROR, message, args);
 
-    public static void Debug(string message, params object[] args) =>
-        Log(LogLevel.DEBUG, message, args);
+    public static void Debug(string message, params object[] args)
+    {
+        if(Program.DEBUG_FLAG)
+            Log(LogLevel.DEBUG, message, args);
+    }
 
 
 

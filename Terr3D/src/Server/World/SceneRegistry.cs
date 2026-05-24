@@ -9,7 +9,7 @@ namespace Terr3D.Server.World;
 /// Used to register entities and other scene-wide accessible things. 
 /// Acts as a central database for all components and renderable objects.
 /// </summary>
-public class SceneRegistry //TODO: absolute mess what is private and what is not. Better system needed. Better coupling needed
+public class SceneRegistry
 {
     /// <summary>
     /// All registered entities

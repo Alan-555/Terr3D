@@ -179,14 +179,14 @@ public class Player : Entity, IPlayerProvider
     }
 
 
-    float _nextSafetyUpdate = 5f;
+    float _nextSafetyUpdate = 0.5f;
 
     public void UpdateSafety()
     {
         if (_heldBait == null) return;
         if (_nextSafetyUpdate <= EngineWindow.Time)
         {
-            _nextSafetyUpdate = EngineWindow.Time + 5f;
+            _nextSafetyUpdate = EngineWindow.Time + 0.5f;
         }
         else
         {
@@ -199,7 +199,6 @@ public class Player : Entity, IPlayerProvider
 
     }
 
-    public bool DynamicCloudDamage = false;
 
     public void DamagePlr(float dmg)
     {

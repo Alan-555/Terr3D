@@ -1,4 +1,5 @@
 using OpenTK.Mathematics;
+using Terr3D.Client;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Shared;
@@ -20,7 +21,8 @@ public class Boid : Entity
     Vector3 _docileTarget;
     Vector3? _docileRestingPlace;
 
-    const float SafetyThreshold = 2f;
+    const float DefaultSafetyThreshold = 2f;
+    float _safetyThreshold = DefaultSafetyThreshold;
 
     public BoidState State => _state;
 
@@ -72,14 +74,16 @@ public class Boid : Entity
 
         if (IsSafe)
         {
-            if (Vector3.Distance(Transform.Position, _docileTarget) < SafetyThreshold)
+            if (Vector3.Distance(Transform.Position, _docileTarget) < _safetyThreshold)
             {
                 _state = BoidState.Docile;
             }
+            _safetyThreshold -= 0.01f * dt;
         }
         else
         {
             _docileRestingPlace = null;
+            _safetyThreshold = DefaultSafetyThreshold;
             _state = BoidState.Normal_AI;
         }
     }
@@ -197,21 +201,81 @@ public class Boid : Entity
         }
     }
 
+    float _jumpCooldown;
+    bool _settled = false;
+    float _settledY = 0;
+    float _velY = 0f;
+    Quaternion _targetRotation;
+
     private void UpdateDocile(float dt)
     {
         float ground = Onstage.Globals.Worldspawn.SampleHeight(Transform.Position);
-        if(_docileRestingPlace == null)
+        if (_docileRestingPlace == null)
         {
-            _docileRestingPlace = RandHelper.RandomPointInUnitCircle3D(0.5f) + _docileTarget with {Y = Onstage.Globals.Worldspawn.SampleHeight(_docileTarget)};
+            _docileRestingPlace = RandHelper.RandomPointInUnitCircle3D(1f) + _docileTarget with { Y = Onstage.Globals.Worldspawn.SampleHeight(_docileTarget) };
+            _settled = false;
         }
-        if (Vector3.Distance(_docileRestingPlace.Value, Transform.Position) > 0.05f)
+
+        if (!_settled)
         {
-            Transform.Position = Transform.Position.MoveTowards(_docileRestingPlace.Value, 2f, dt);
+            if (Vector3.Distance(_docileRestingPlace.Value, Transform.Position) > 0.05f)
+            {
+                Transform.Position = Transform.Position.MoveTowards(_docileRestingPlace.Value, 2f, dt);
+                
+                Vector3 dir = (_docileRestingPlace.Value - Transform.Position);
+                if (dir.LengthSquared > 0.001f)
+                {
+                    dir.Normalize();
+                    Matrix4 lookAt = Matrix4.LookAt(Vector3.Zero, dir, Vector3.UnitY);
+                    Transform.Rotation = Quaternion.Slerp(Transform.Rotation, lookAt.Inverted().ExtractRotation(), dt * 5f);
+                }
+            }
+            else
+            {
+                Transform.Position = Transform.Position with { Y = ground };
+                _settled = true;
+                _settledY = ground;
+                _jumpCooldown = RandHelper.RandFloat(1, 3);
+                _velY = 0f;
+                _targetRotation = Transform.Rotation;
+            }
         }
         else
         {
-            Transform.Position = Transform.Position with { Y = ground };
-            Transform.LocalEuler = Transform.LocalEuler with { X = 0, Z = 0 };
+            bool isOnGround = Transform.Position.Y <= ground + 0.01f;
+
+            if (isOnGround)
+            {
+                _velY = 0f;
+                Transform.Position = Transform.Position with { Y = ground };
+
+                if (_jumpCooldown > 0f)
+                {
+                    _jumpCooldown -= dt;
+                }
+                else
+                {
+                    _jumpCooldown = RandHelper.RandFloat(2, 4);
+                    _velY = RandHelper.RandFloat(3, 6);
+                    
+                    float randomAngle = RandHelper.RandFloat(0, MathF.PI * 2);
+                    _targetRotation = Quaternion.FromAxisAngle(Vector3.UnitY, randomAngle);
+                }
+            }
+            else
+            {
+                _velY -= 9.8f * dt;
+            }
+
+            Transform.Position += new Vector3(0f, _velY, 0f) * dt;
+
+            if (Transform.Position.Y < ground)
+            {
+                Transform.Position = Transform.Position with { Y = ground };
+                _velY = 0f;
+            }
+
+            Transform.Rotation = Quaternion.Slerp(Transform.Rotation, _targetRotation, dt * 5f);
         }
     }
 

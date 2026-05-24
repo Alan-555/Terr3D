@@ -177,7 +177,10 @@ public class EngineWindow : GameWindow
 
     protected override void OnUnload()
     {
-        AudioManager.Cleanup();
         base.OnUnload();
+
+        Diagnostics.Info("Engine clean up...");
+        AudioManager.Cleanup();
+        BoundScene?.DestroyScene();
     }
 }

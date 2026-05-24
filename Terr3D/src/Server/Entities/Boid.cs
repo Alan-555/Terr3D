@@ -235,7 +235,7 @@ public class Boid : Entity
                 Transform.Position = Transform.Position with { Y = ground };
                 _settled = true;
                 _settledY = ground;
-                _jumpCooldown = RandHelper.RandFloat(1, 3);
+                _jumpCooldown = 0f;
                 _velY = 0f;
                 _targetRotation = Transform.Rotation;
             }
@@ -256,7 +256,7 @@ public class Boid : Entity
                 else
                 {
                     _jumpCooldown = RandHelper.RandFloat(2, 4);
-                    _velY = RandHelper.RandFloat(3, 6);
+                    _velY = RandHelper.RandFloat(4, 5);
                     
                     float randomAngle = RandHelper.RandFloat(0, MathF.PI * 2);
                     _targetRotation = Quaternion.FromAxisAngle(Vector3.UnitY, randomAngle);

@@ -15,7 +15,9 @@ Nights also seem to be harsh on this planet, but they are shorter. The orbital t
 
 WASD - move
 mouse - look around
+Shift - sprint
 RMB - throw bait
+LMB (hold) - pickup nearby bait
 F - toggle held bait (dragons will fly towards you and follow you around)
 
 
@@ -30,4 +32,5 @@ F - toggle held bait (dragons will fly towards you and follow you around)
 
 F1 - free cam
 F2 - console
+F3 - debug menu
 Pause - pause game

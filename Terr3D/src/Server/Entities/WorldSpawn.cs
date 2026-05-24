@@ -92,7 +92,7 @@ public class Worldspawn : Entity, IWorldspawnProvider
         {
             var ent = new TerrainEntity(Onstage, $"TerrainChunk{pos}", heightData);
             ent.Transform.Position = new(pos.X, 0, pos.Y);
-            var r = ent.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], mesh, RendererClass.RENDERER_STATIC));
+            var r = ent.AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], mesh, RendererClass.RENDERER_STATIC));
             r.material = mat;
             terrainEntities.Add(ent);
             ent.Transform.SetParent(Transform);

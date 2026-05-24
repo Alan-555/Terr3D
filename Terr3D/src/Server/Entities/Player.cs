@@ -59,7 +59,7 @@ public class Player : Entity, IPlayerProvider
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
-        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]));
+        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Bambang]));
         worldModelMesh.material = new ShadedMaterial()
         {
             diffuse = (1, 1, 1),
@@ -79,11 +79,11 @@ public class Player : Entity, IPlayerProvider
         freeCamera = new FreeCamera(scene, "FreeCam");
         freeCamera.SetEnabled(false);
 
-        damageOverlayer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.ScreenTexture], ResourceManager.Meshes[ResRegistry.Meshes.Quad], RendererClass.RENDERER_PERSISTENT)
+        damageOverlayer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.ScreenTexture], ResourceManager.Meshes[ResourceIndex.Meshes.Quad], RendererClass.RENDERER_PERSISTENT)
         {
             material = new ScreenTextureMaterial()
             {
-                text = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
+                text = ResourceManager.Textures[ResourceIndex.Textures.EmptyWhite],
                 pos = new(),
                 colour = new(0.1f, 0, 0, 0)
             }

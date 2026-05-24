@@ -42,10 +42,10 @@ public class Boid : Entity
     public Boid(Scene scene, string name, BoidManager boidManager) : base(scene, name, false)
     {
         this.manager = boidManager;
-        renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Dragon]));
+        renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Dragon]));
         renderer.material = new ShadedMaterial()
         {
-            albedo = ResourceManager.Textures[ResRegistry.Textures.EmptyWhite],
+            albedo = ResourceManager.Textures[ResourceIndex.Textures.EmptyWhite],
             diffuse = GetVibrant(),
             specular = new(0.1f),
             shininess = 10

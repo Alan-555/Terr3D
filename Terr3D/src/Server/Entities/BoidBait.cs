@@ -24,7 +24,7 @@ public class BoidBait : Entity
         _isBeingHeld = held;
         if (!held)
         {
-            _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
+            _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Cube]));
             _renderer.material = new ShadedMaterial()
             {
                 diffuse = (1.0f, 0.5f, 0.0f),

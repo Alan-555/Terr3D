@@ -1,6 +1,6 @@
 namespace Terr3D.Client.Resources;
 
-public class ResourceRegistry<T>
+public class RegistryOfResources<T>
 {
     private readonly Dictionary<string, T> _storage = new();
 

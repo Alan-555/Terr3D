@@ -1,6 +1,6 @@
 namespace Terr3D.Client.Resources;
 
-public static class ResRegistry
+public static class ResourceIndex
 {
     public static class Shaders
     {

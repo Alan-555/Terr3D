@@ -383,7 +383,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     [ConsoleCommand(_Debug, "phybox", "Spawns a physics box")]
     public void DebugSpawnBox()
     {
-        var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResRegistry.Meshes.Cube], false);
+        var box = new Entities.DebugEntity(scene, "box" + (int)EngineWindow.Time, Client.Resources.ResourceManager.Meshes[Client.Resources.ResourceIndex.Meshes.Cube], false);
         box.Transform.Position = scene.Globals.Player.PlayerCam.Transform.Position + (0, 10, 0);
         var p = box.AddComponent<Components.Physics>();
         p.Collider = box.AddComponent(new AABB_Collider(new Vector3(1, 1, 1), default));

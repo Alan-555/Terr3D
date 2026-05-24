@@ -25,7 +25,7 @@ public class ModelEntity : Entity
         {
             Diagnostics.Error($"Failed to find mesh '{definition.Mesh}' for model '{definition.Name}'");
             //Fallback to a cube so we don't crash
-            mesh = ResourceManager.Meshes[ResRegistry.Meshes.Cube];
+            mesh = ResourceManager.Meshes[ResourceIndex.Meshes.Cube];
         }
         
         Renderer = AddComponent(new Renderer(ResourceManager.Shaders[definition.Material.Shader], mesh, definition.Properties.IsStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC));

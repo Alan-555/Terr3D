@@ -20,7 +20,7 @@ public class Pylon : Entity
     ///TODO: make this a model def and spawn it into the quadtree
     public Pylon(Scene scene, string name) : base(scene, name, true)
     {
-        _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube], RendererClass.RENDERER_STATIC));
+        _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Cube], RendererClass.RENDERER_STATIC));
         _renderer.material = new ShadedMaterial()
         {
             diffuse = (0.2f, 0.8f, 1.0f),

@@ -16,7 +16,7 @@ public class WireframeBoxRenderer : Renderer, IUpdates
     public ISupportsWireframe Target => _wireframeShape;
     private ISupportsWireframe _wireframeShape;
 
-    public WireframeBoxRenderer(ISupportsWireframe wireframe, Vector3 colour, bool isStatic = true) : base(ResourceManager.Shaders[ResRegistry.Shaders.FlatColor], ResourceManager.Meshes[ResRegistry.Meshes.Cube], isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC)
+    public WireframeBoxRenderer(ISupportsWireframe wireframe, Vector3 colour, bool isStatic = true) : base(ResourceManager.Shaders[ResourceIndex.Shaders.FlatColor], ResourceManager.Meshes[ResourceIndex.Meshes.Cube], isStatic ? RendererClass.RENDERER_STATIC : RendererClass.RENDERER_DYNAMIC)
     {
         material = new FlatColourMaterial()
         {

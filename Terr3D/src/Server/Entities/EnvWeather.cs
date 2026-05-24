@@ -44,7 +44,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
     {
         Register();
         //Add a sky quad
-        _sky = AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Sky], ResourceManager.Meshes[ResRegistry.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
+        _sky = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Sky], ResourceManager.Meshes[ResourceIndex.Meshes.SkyQuad], RendererClass.RENDER_IGNORE));
 
         //Add the sun
         _sun = new EmptyEntity(scene, "Sun", false);
@@ -52,7 +52,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
 
         rainSound = new()
         {
-            Buffer = ResourceManager.Audio[ResRegistry.Audio.Rain],
+            Buffer = ResourceManager.Audio[ResourceIndex.Audio.Rain],
             Looping = true,
             Volume = 0f
         };
@@ -83,7 +83,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         dir.Normalize();
         _currentEnvironment.lighting_Dir = dir;
 
-        string strikeKey = Random.Shared.Next(2) == 0 ? ResRegistry.Audio.Strike0 : ResRegistry.Audio.Strike1;
+        string strikeKey = Random.Shared.Next(2) == 0 ? ResourceIndex.Audio.Strike0 : ResourceIndex.Audio.Strike1;
         AudioManager.PlayOneShot(ResourceManager.Audio[strikeKey], 1f);
     }
 

@@ -25,8 +25,8 @@ public abstract class ParticleSystem : Component, IUpdates
     {
         _count = numParticles;
         _instances = new ParticleInstanceData[numParticles];
-        _baseMesh = ResourceManager.Meshes[ResRegistry.Meshes.Quad];
-        _shader = ResourceManager.Shaders[ResRegistry.Shaders.Particle];
+        _baseMesh = ResourceManager.Meshes[ResourceIndex.Meshes.Quad];
+        _shader = ResourceManager.Shaders[ResourceIndex.Shaders.Particle];
         _texture = texture;
 
         InitGPU();

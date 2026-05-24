@@ -16,7 +16,7 @@ public class RainParticleSystem : ParticleSystem
 
     private float _radius = 0;
 
-    public RainParticleSystem(int numParticles = 5000, float radius = 0) : base(numParticles, ResourceManager.Textures[ResRegistry.Textures.Particle])
+    public RainParticleSystem(int numParticles = 5000, float radius = 0) : base(numParticles, ResourceManager.Textures[ResourceIndex.Textures.Particle])
     {
         _obstacles = new float[numParticles];
         colour = new Vector4(221, 232, 197, 255) / 255f;

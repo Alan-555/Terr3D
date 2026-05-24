@@ -42,8 +42,8 @@ public class SceneDrawer
         Globals = scene.Globals;
         SceneRegistry = scene.SceneRegistry;    
         _depthBufferTexture = new Texture(depthBuffer.depthMap);
-        _depthShader = ResourceManager.Shaders[ResRegistry.Shaders.Depth];
-        _fontShader = ResourceManager.Shaders[ResRegistry.Shaders.Font];
+        _depthShader = ResourceManager.Shaders[ResourceIndex.Shaders.Depth];
+        _fontShader = ResourceManager.Shaders[ResourceIndex.Shaders.Font];
     }
 
     /// <summary>

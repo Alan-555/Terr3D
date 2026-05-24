@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using OpenTK.Mathematics;
 using Terr3D.Server.Entities;
 using Terr3D.Server.Components;
+using Terr3D.Utils;
 
 namespace Terr3D.Server.World;
 
@@ -17,7 +18,7 @@ public class SceneGlobals
     {
         if (_providers.ContainsKey(typeof(T)))
         {
-            throw new InvalidOperationException($"The provider of type {typeof(T).Name} has already been registered.");
+            Diagnostics.Error($"The provider of type {typeof(T).Name} has already been registered. Overriding...");
         }
         _providers[typeof(T)] = provider;
     }

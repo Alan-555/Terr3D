@@ -59,7 +59,7 @@ public class Player : Entity, IPlayerProvider
         playerMesh.Transform.LocalRotation = Quaternion.FromEulerAngles(0, MathF.PI, 0);
 
         //Add a renderer to the mesh
-        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Cube]));
+        worldModelMesh = playerMesh.AddComponent(new Renderer(ResourceManager.Shaders[ResRegistry.Shaders.Shaded], ResourceManager.Meshes[ResRegistry.Meshes.Bambang]));
         worldModelMesh.material = new ShadedMaterial()
         {
             diffuse = (1, 1, 1),

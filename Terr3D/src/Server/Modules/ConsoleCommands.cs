@@ -27,6 +27,7 @@ public class DebugConsole
     const string _Env = "env";
     const string _Debug = "dbg";
     const string _Server = "sv";
+    const string _Client = "cl";
 
     Scene scene;
 
@@ -107,25 +108,30 @@ public class DebugConsole
         return GetType().GetMethods().FirstOrDefault(m => m.GetCustomAttribute<ConsoleCommandAttribute>()?.Names.Contains(command) ?? false);
     }
 
-    private object[] ProcessParameters(MethodInfo method, string[] args)
+    private object[] ProcessParameters(MethodBase method, string[] args, bool skipFirst = false)
     {
         var parameters = method.GetParameters();
         List<object> result = new();
-
+        bool skippedFirst = false;
         for (int i = 0; i < parameters.Length; i++)
         {
+            if (skipFirst && !skippedFirst)
+            {
+                skippedFirst = true;
+                continue;
+            }
             if (parameters[i].IsOptional && args.Length <= i)
             {
                 result.Add(parameters[i].DefaultValue!);
                 continue;
             }
-            if (parameters[i].ParameterType == typeof(object[]))
+            if (parameters[i].ParameterType == typeof(string[]))
             {
                 //args
-                result.Add((object[])args[i..]);
+                result.Add(args[i..]);
                 break;
             }
-            result.Add(Convert.ChangeType(args[i], parameters[i].ParameterType, CultureInfo.InvariantCulture));
+            result.Add(Convert.ChangeType(args[skippedFirst ? i - 1 : i], parameters[i].ParameterType, CultureInfo.InvariantCulture));
         }
 
         return [.. result];
@@ -266,14 +272,15 @@ public class DebugConsole
     }
 
     [ConsoleCommand(_Ent, "create", "Creates a new entity")]
-    public void SceneEntNew(string name, params object[] args)
+    public void SceneEntNew(string name, params string[] args)
     {
         var entType = GetAllClassesOf<Entities.Entity>().FirstOrDefault(t => t.Name == name);
 
         if (entType != null)
         {
-            args = [scene, .. args];
-            object? instance = Activator.CreateInstance(entType, args) ?? throw new Exception("Instance is null");
+            var proc = ProcessParameters(entType.GetConstructors().First(), args, true);
+            object[] realArgs = [scene, .. proc];
+            object? instance = Activator.CreateInstance(entType, realArgs) ?? throw new Exception("Instance is null");
             return;
         }
 
@@ -283,7 +290,7 @@ public class DebugConsole
     }
 
     [ConsoleCommand(_Ent, "bind", "Attaches a new component to an entity")]
-    public void SceneNewComponent(string entName, string classname, params object[] args)
+    public void SceneNewComponent(string entName, string classname, params string[] args)
     {
         var compType = GetAllClassesOf<Components.Component>().FirstOrDefault(t => t.Name == classname);
         var entity = GetEntity(entName) ?? throw new("Entity not found");
@@ -354,6 +361,16 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
         EngineWindow.Instance.TimeScale = timeScale;
     }
 
+    //cl commands
+    [ConsoleCommand(_Client, "usecam", "Uses the specified camera for rendering")]
+    public void ClUsecam(string name)
+    {
+        var e = GetEntity(name) ?? throw new Exception("No such entity");
+        var c = e.components.OfType<Camera>().FirstOrDefault() ?? throw new Exception("This entity has no camera!");
+        scene.Globals.CurrentCamera = c;
+
+    }
+
     //Debug commands
 
     [ConsoleCommand(_Debug, "cull", "Uses the player camera for culling calculation, even if other camera is used.")]
@@ -375,7 +392,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     bool _showCol = false;
     bool _showMisc = false;
 
-    [ConsoleCommand(_Debug, "show", "Toggles the specified type of debug view")]
+    [ConsoleCommand(_Debug, "show", "Toggles the specified type of debug view. 'col' for colliders, 'misc' for other")]
     public void DebugSee(string type)
     {
         if (type == "col" || type == "collider")
@@ -444,6 +461,22 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
         return ret;
     }
 
+    [ConsoleCommand("classinfo", "Gets an info about a specified class")]
+    public string ClassInfo(string name)
+    {
+        var e = GetAllClassesOf<Entities.Entity>().First(e => e.Name == name);
+        StringBuilder ret = new();
+        foreach (var c in e.GetConstructors())
+        {
+            foreach (var param in c.GetParameters().Reverse())
+            {
+                ret.Append($"{param.Name}: {param.ParameterType.Name}\n");
+            }
+        }
+
+        return ret.ToString();
+    }
+
     [ConsoleCommand("classlistc", "Dumps all Component classes")]
     public string ComponentList()
     {
@@ -455,6 +488,22 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
         }
 
         return ret;
+    }
+
+    [ConsoleCommand("classinfoc", "Gets an info about a specified class")]
+    public string ClassInfoc(string name)
+    {
+        var e = GetAllClassesOf<Components.Component>().First(e => e.Name == name);
+        StringBuilder ret = new();
+        foreach (var c in e.GetConstructors())
+        {
+            foreach (var param in c.GetParameters().Reverse())
+            {
+                ret.Append($"{param.Name}: {param.ParameterType.Name}\n");
+            }
+        }
+
+        return ret.ToString();
     }
 
     [ConsoleCommand("echo", "Echoes")]

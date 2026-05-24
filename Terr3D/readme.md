@@ -27,6 +27,7 @@ F - toggle held bait (dragons will fly towards you and follow you around)
 - You can have up to 3 baits at once. The oldest one is returned to your inventory when you throw a 4th one. We cracked teleportation, you see!
 - You need to be close to the pylon for it to activate! We're still working on a feedback mechanism...
 - Watch out for any kind of rain! It's corrosive and it hurts. And also causes temporary eye damage, that's how you know you're being corroded away.
+- Hide away from the storm! And take those dragons with you!
 
 # Other controls
 

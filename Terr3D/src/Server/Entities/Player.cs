@@ -42,6 +42,8 @@ public class Player : Entity, IPlayerProvider
     public Camera PlayerCam => playerCamera;
     public Player LocalPlayer => this;
 
+    EnvMusic _plrDamage;
+
     public Player(Scene scene, string name) : base(scene, name, false)
     {
         Register();
@@ -89,9 +91,15 @@ public class Player : Entity, IPlayerProvider
             }
         });
 
-        damageParticles = AddComponent(new SmokeParticleSystem(new Vector4(141, 148, 95, 127) / 255f, 100, true));
+        damageParticles =  AddComponent(new SmokeParticleSystem(new Vector4(141, 148, 95, 127) / 255f, 100, true));
         damageParticles.doEmit = false;
+        damageParticles.Speed = 3.5f;
+        damageParticles.EndScale = 5f;
 
+        _plrDamage = new(scene, ResourceIndex.Audio.Damage)
+        {
+            MaxVolume = 1f
+        };
     }
 
     
@@ -203,11 +211,13 @@ public class Player : Entity, IPlayerProvider
         Onstage.Globals.Canvas.RenderLabel($"Damage {damage}", 7);
         if (Onstage.Globals.Gameplay.ShouldBeDamaged(Transform.Position))
         {
+            _plrDamage.FadeIn();
             damageParticles.doEmit = true;
             damage += dt * 0.7f;
         }
         else
         {
+            _plrDamage.FadeOut();
             damageParticles.doEmit = false;
             if (damage > 0)
                 damage = MathF.Max(0, damage - dt);

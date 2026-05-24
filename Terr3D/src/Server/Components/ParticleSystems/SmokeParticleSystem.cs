@@ -70,8 +70,16 @@ public class SmokeParticleSystem : ParticleSystem
         }
     }
 
+    bool _wasDisabled = false;
+
     public override void OnUpdate(float dt)
     {
+        if(!doEmit) _wasDisabled = true;
+        if(doEmit && _wasDisabled)
+        {
+            _wasDisabled = false;
+            OnInitialise();
+        }
         float fadeRate = 1.0f / Lifetime;
         float scaleRate = (EndScale - StartScale) / Lifetime;
 

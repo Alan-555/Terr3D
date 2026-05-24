@@ -5,7 +5,7 @@ using Terr3D.Server.World;
 
 namespace Terr3D.Server.Entities;
 
-public class EnvMusic : Entity
+public class EnvMusic : Entity, IUpdates
 {
     public float MaxVolume = 0.1f;
     public float Volume
@@ -16,9 +16,11 @@ public class EnvMusic : Entity
         }
         set
         {
-            _aud.Volume = value * MaxVolume;
+            _aud.Volume = float.Clamp(value * MaxVolume, 0f, 1f);
         }
     }
+
+    MusicFadeState _musState = MusicFadeState.MUS_NOOP;
 
     AudioSource _aud;
     public EnvMusic(Scene scene, string trackName) : base(scene, "EnvMusic$", false)
@@ -32,4 +34,37 @@ public class EnvMusic : Entity
 
         _aud.Play();
     }
+
+    public void FadeIn()
+    {
+        _musState = MusicFadeState.MUS_FADE_IN;
+    }
+
+    public void FadeOut()
+    {
+        _musState = MusicFadeState.MUS_FADE_OUT;
+    }
+
+    public override void OnUpdate(float dt)
+    {
+        if(_musState == MusicFadeState.MUS_NOOP) return;
+
+        float dir = _musState == MusicFadeState.MUS_FADE_IN ? 0.1f : -0.7f;
+
+
+        Volume += dir * dt;
+        if(Volume <= 0f || Volume >= 1f)
+        {
+            _musState = MusicFadeState.MUS_NOOP;
+            Volume = float.Clamp(Volume, 0f, 1f);
+        }
+        
+    }
+}
+
+public enum MusicFadeState
+{
+    MUS_NOOP,
+    MUS_FADE_IN,
+    MUS_FADE_OUT,
 }

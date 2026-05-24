@@ -17,7 +17,6 @@ public class PointPylon : Entity
 
     BoidManager manager;
 
-    ///TODO: make this a model def and spawn it into the quadtree
     public PointPylon(Scene scene, string name) : base(scene, name, true)
     {
         _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Cube], RendererClass.RENDERER_STATIC));
@@ -57,6 +56,7 @@ public class PointPylon : Entity
             float dist = Vector3.Distance(Transform.Position, boid.Transform.Position);
             if (dist < RescueRadius)
             {
+                Onstage.Globals.Environment.Weather.BoidRescued();
                 boid.Rescue();
                 boid.RescueCenter = Transform.Position;
             }

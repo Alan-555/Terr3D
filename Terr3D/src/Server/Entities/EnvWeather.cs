@@ -139,7 +139,14 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
     #region Music
 
     float _targetVolume = 0;
+    float _morale = 0f;
     EnvMusic _ambientMusic;
+
+    public void BoidRescued()
+    {
+        _morale += 1f / MathF.Max(_morale, 1f);
+    }
+
     void UpdateAmbientMusic(float dt)
     {
 
@@ -166,12 +173,19 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         }
 
         boidScore /= 10f;
-
         boidScore = float.Clamp(boidScore, 0f, 1f);
-
         boidScore *= 1 - (_globalRain?.intensity ?? 0);
 
-        Onstage.Globals.Canvas.RenderLabel($"Mood: {boidScore}/{_ambientMusic.Volume}", 10);
+        boidScore += _morale;
+        boidScore = float.Clamp(boidScore, 0f, 1f);
+
+        if(_morale > 0f)
+        {
+            _morale -= dt;
+            _morale = MathF.Max(_morale, 0f);
+        }
+
+        Onstage.Globals.Canvas.RenderLabel($"Mood: {boidScore}(+{_morale}) | {_ambientMusic.Volume}", 10);
 
         _targetVolume = boidScore;
 

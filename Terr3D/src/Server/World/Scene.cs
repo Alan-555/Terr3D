@@ -43,7 +43,7 @@ public class Scene
 
         //spawn pylon logic entity
         PointPylon pylon = new PointPylon(worldSpawn.Onstage, "RescuePylon");
-        pylon.Transform.Position = new Vector3(Scene.PylonPos.X, worldSpawn.SampleHeight(Scene.PylonPos), Scene.PylonPos.Y);
+        pylon.Transform.Position = new Vector3(Scene.PylonPos.X, worldSpawn.SampleHeight(Scene.PylonPos), Scene.PylonPos.Z);
 
         Diagnostics.Info("Scene init done");
     }

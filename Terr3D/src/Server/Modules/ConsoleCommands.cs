@@ -552,7 +552,7 @@ Enabled: {entity.IsEnabled} | Static: {entity.IsStatic} | Destroyed: {entity.IsD
     public string SceneNew()
     {
         scene.DestroyScene();
-        Program.DebugNewScene();
+        Program.NewScene();
         return "";
     }
 }

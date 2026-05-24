@@ -48,6 +48,17 @@ public class Scene
         Diagnostics.Info("Scene init done");
     }
 
+    public void InitMainMenu()
+    {
+        Globals.Player.LocalPlayer.Transform.Position = new(1000, 1000, 1000);
+        Globals.Worldspawn.BoidManager.SpawnBoids(64, 10);
+        Globals.Player.LocalPlayer.SetEnabled(false);
+        Globals.CurrentCamera.Transform.Position = new(-3, 13, 14);
+        Globals.CurrentCamera.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, 45 * MathHelper.DegToRad);
+
+        new LogicMainMenu(this);
+    }
+
     public void InitDebugScene()
     {
         Diagnostics.Info("Spawning debug entities...");

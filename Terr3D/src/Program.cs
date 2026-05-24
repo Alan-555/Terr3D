@@ -14,7 +14,7 @@ class Program
         }
         Diagnostics.Info("Initialising client...");
         //init the client window
-        InitClient(()=>InitRest());
+        InitClient(()=>InitRest(false));
     }
 
     static void InitClient(Action OnGpuReady)
@@ -25,20 +25,21 @@ class Program
         screen.Run();
     }
 
-    static void InitRest()
+    static void InitRest(bool isMenu)
     {
         Scene scene = new();
 
         //once client and GL context is ready, we initialise the rest
         scene.InitWorld();
-        scene.InitDebugScene();
+        if(isMenu)
+            scene.InitMainMenu();
 
         EngineWindow.Instance.ChangeScene(scene);
         Diagnostics.Info("Loading done.");
     }
 
-    public static void DebugNewScene()
+    public static void NewScene()
     {
-        InitRest();
+        InitRest(false);
     }
 }

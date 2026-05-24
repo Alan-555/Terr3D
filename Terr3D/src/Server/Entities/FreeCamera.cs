@@ -14,7 +14,7 @@ public class FreeCamera : Entity
 {
     public Camera camera;
 
-    float mouseSensitivity = 10;
+    float mouseSensitivity = 0.015f;
 
     float moveSpeed = 3;
     float sprintSpeedModifier = 10;
@@ -68,8 +68,8 @@ public class FreeCamera : Entity
         rotateInput.X -= delta.Y;
         rotateInput.Y -= delta.X;
 
-        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
-        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
+        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity);
+        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity);
 
 
         Transform.Rotation = yaw * Transform.Rotation * pitch;

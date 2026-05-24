@@ -20,7 +20,7 @@ public class Player : Entity, IPlayerProvider
     public Physics physics;
     public Renderer worldModelMesh;
 
-    float mouseSensitivity = 10;
+    float mouseSensitivity = 0.015f;
 
     float acceleration = 5;
     float moveSpeed = 9.1f; //assuming 1 doom map unit is one meter
@@ -370,8 +370,8 @@ public class Player : Entity, IPlayerProvider
         rotateInput.Y = -delta.X;
 
         //calculate rotation quartations
-        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity * dt);
-        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity * dt);
+        Quaternion yaw = Quaternion.FromAxisAngle(Vector3.UnitY, rotateInput.Y * mouseSensitivity);
+        Quaternion pitch = Quaternion.FromAxisAngle(Vector3.UnitX, rotateInput.X * mouseSensitivity);
 
         //rotate player and the camera
         Transform.Rotation = yaw * Transform.Rotation;

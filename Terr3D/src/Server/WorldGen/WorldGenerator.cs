@@ -4,6 +4,7 @@ using SixLabors.ImageSharp.PixelFormats;
 using Terr3D.Client.Resources;
 using Terr3D.Server.Components;
 using Terr3D.Server.Entities;
+using Terr3D.Server.World;
 using Terr3D.Utils;
 
 namespace Terr3D.Server.WorldGen;
@@ -85,25 +86,38 @@ public class WorldGenerator
 
                     var model = ResourceManager.Models[modelName];
 
+
                     if (model == null)
                     {
                         Diagnostics.Error($"Spawning unknown modeldef '{modelName}'");
                         continue;
                     }
 
-                    var modelEntity = new ModelEntity(worldSpawn.Onstage, model);
+                    modelEntities.Add(SpawnModelEntity(worldSpawn, model, new Vector2(x,y) / image.Width));
 
-                    var worldSpace2 = worldSpawn.NormalisedMapSpaceToWorld(new Vector2(x, y) / image.Width);
-                    var worldSpace3 = new Vector3(worldSpace2.X, worldSpawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
-                    var terrainEntity = worldSpawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
-                    modelEntity.Transform.Position = worldSpace3;
-                    modelEntity.Transform.SetParent(terrainEntity.Transform);
-                    modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
-                    modelEntity.ComputeStaticBB();
-                    modelEntities.Add(modelEntity);
                 }
             }
         });
+
+        //spawn rescue pylon
+        modelEntities.Add(SpawnModelEntity(worldSpawn, ResourceManager.Models["pylon"], worldSpawn.WorldToNormalisedMapSpace(Scene.PylonPos)));
+
+    }
+
+
+    static ModelEntity SpawnModelEntity(Worldspawn worldspawn, ModelDefinition model, Vector2 pos)
+    {
+
+        var modelEntity = new ModelEntity(worldspawn.Onstage, model);
+
+        var worldSpace2 = worldspawn.NormalisedMapSpaceToWorld(pos);
+        var worldSpace3 = new Vector3(worldSpace2.X, worldspawn.SampleHeightSlow(worldSpace2), worldSpace2.Y);
+        var terrainEntity = worldspawn.GetTerrainEntityAt(worldSpace3.X, worldSpace3.Z);
+        modelEntity.Transform.Position = worldSpace3;
+        modelEntity.Transform.SetParent(terrainEntity.Transform);
+        modelEntity.Transform.LocalEuler = new(0, Random.Shared.NextSingle() * MathF.Tau, 0);
+        modelEntity.ComputeStaticBB();
+        return modelEntity;
     }
 
 

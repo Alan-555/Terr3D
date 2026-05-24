@@ -56,6 +56,8 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
             Looping = true,
             Volume = 0f
         };
+
+        _ambientMusic = new(scene, ResourceIndex.Audio.BoidsAmbience);
     }
 
     public void Register()
@@ -84,7 +86,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         _currentEnvironment.lighting_Dir = dir;
 
         string strikeKey = Random.Shared.Next(2) == 0 ? ResourceIndex.Audio.Strike0 : ResourceIndex.Audio.Strike1;
-        AudioManager.PlayOneShot(ResourceManager.Audio[strikeKey], 1f);
+        AudioManager.PlayOneShot(ResourceManager.Audio[strikeKey], 0.5f);
     }
 
     public override void OnUpdate(float dt)
@@ -99,6 +101,8 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         {
             _currentEnvironment.lighting_Intensity = 0f;
         }
+
+        UpdateAmbientMusic(dt);
 
     }
 
@@ -131,6 +135,61 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         float stormIntensity = _globalRain == null ? 0f : _globalRain.intensity;
         shader.SetUniform("env.stormIntensity", ref stormIntensity);
     }
+
+    #region Music
+
+    float _targetVolume = 0;
+    EnvMusic _ambientMusic;
+    void UpdateAmbientMusic(float dt)
+    {
+
+        float boidScore = 0f;
+
+        var plr = Onstage.Globals.Player.LocalPlayer;
+        var manager = Onstage.Globals.Worldspawn.BoidManager;
+        int numBoidsInVicinity = 0;
+        foreach (var boid in manager.Boids)
+        {
+            float dst = Vector3.Distance(boid.Transform.Position with { Y = plr.Transform.Position.Y }, plr.Transform.Position);
+            if(dst > 32f)
+                continue;
+            float localBoidScore = MathF.Exp(-0.25f * dst);
+            float dot = 1;
+            if (!boid.IsSafe)
+            {
+                dot = Vector3.Dot(plr.Transform.Forward, boid.Transform.Forward) * 0.5f + 0.5f;
+                dot = float.Clamp(dot, 0f, 1f);
+            }
+            localBoidScore *= dot;
+
+            boidScore += localBoidScore;
+        }
+
+        boidScore /= 10f;
+
+        boidScore = float.Clamp(boidScore, 0f, 1f);
+
+        boidScore *= 1 - (_globalRain?.intensity ?? 0);
+
+        Onstage.Globals.Canvas.RenderLabel($"Mood: {boidScore}/{_ambientMusic.Volume}", 10);
+
+        _targetVolume = boidScore;
+
+        if (MathF.Abs(_ambientMusic.Volume - _targetVolume) < 0.005f)
+        {
+            _ambientMusic.Volume = _targetVolume;
+        }
+        else if (_ambientMusic.Volume > _targetVolume)
+        {
+            _ambientMusic.Volume -= 0.2f * dt;
+        }
+        else if (_ambientMusic.Volume < _targetVolume)
+        {
+            _ambientMusic.Volume += 0.3f * dt;
+        }
+    }
+
+    #endregion
 
 
     #region Effects

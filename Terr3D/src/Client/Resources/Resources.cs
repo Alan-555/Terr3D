@@ -40,5 +40,7 @@ public static class ResourceIndex
         public const string Rain = "rain.wav";
         public const string Strike0 = "strike0.wav";
         public const string Strike1 = "strike1.wav";
+
+        public const string BoidsAmbience = "boidsAmbience.wav";
     }
 }

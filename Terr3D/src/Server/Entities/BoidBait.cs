@@ -32,7 +32,7 @@ public class BoidBait : Entity
                 shininess = 32
             };
             _physics = AddComponent<Physics>();
-            _physics.Friction = 5.0f;
+            _physics.Friction = 10.0f;
             _physics.Drag = 0.5f;
 
             _physics.Collider = AddComponent(new AABB_Collider(Transform.Scale, Vector3.Zero, false));
@@ -56,7 +56,7 @@ public class BoidBait : Entity
 
         //register as attractor
         var manager = Onstage.Globals.Worldspawn.BoidManager;
-        float attraction = isStrong ? 7f : 1.5f;
+        float attraction = isStrong ? 7f : 3.5f;
         _attractionPoint = new AttractionPoint(() => Transform.Position, attraction);
         manager.AttractionPoints.Add(_attractionPoint);
         smoke = new EmptyEntity(Onstage, "BaitSmoke$", false);

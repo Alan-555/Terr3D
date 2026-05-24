@@ -10,6 +10,7 @@ namespace Terr3D.Server.World;
 
 public class Scene
 {
+    public static Vector3 PylonPos = new(90, 0, 10);
     public SceneRegistry SceneRegistry { get; private set; } = new();
     public SceneGlobals Globals { get; private set; } = new();
 
@@ -36,9 +37,13 @@ public class Scene
         //Spawn Gameplay
         new Gameplay(this);
 
-        //worldSpawn.boidManager.SpawnBoidGroups(5, 20);
+        Globals.Worldspawn.BoidManager.SpawnBoidGroups(5, 20);
 
         Globals.CurrentCamera = Globals.Player.LocalPlayer.PlayerCam;
+
+        //spawn pylon logic entity
+        PointPylon pylon = new PointPylon(worldSpawn.Onstage, "RescuePylon");
+        pylon.Transform.Position = new Vector3(Scene.PylonPos.X, worldSpawn.SampleHeight(Scene.PylonPos), Scene.PylonPos.Y);
 
         Diagnostics.Info("Scene init done");
     }

@@ -8,7 +8,7 @@ namespace Terr3D.Server.Entities;
 /// <summary>
 /// A pylon that rescues boids by attracting them and sending them to the sky.
 /// </summary>
-public class Pylon : Entity
+public class PointPylon : Entity
 {
     private Renderer _renderer;
     private AttractionPoint _attractionPoint;
@@ -18,7 +18,7 @@ public class Pylon : Entity
     BoidManager manager;
 
     ///TODO: make this a model def and spawn it into the quadtree
-    public Pylon(Scene scene, string name) : base(scene, name, true)
+    public PointPylon(Scene scene, string name) : base(scene, name, true)
     {
         _renderer = AddComponent(new Renderer(ResourceManager.Shaders[ResourceIndex.Shaders.Shaded], ResourceManager.Meshes[ResourceIndex.Meshes.Cube], RendererClass.RENDERER_STATIC));
         _renderer.material = new ShadedMaterial()

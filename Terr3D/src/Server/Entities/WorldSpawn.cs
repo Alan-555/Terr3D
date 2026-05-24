@@ -65,11 +65,6 @@ public class Worldspawn : Entity, IWorldspawnProvider
 
         _ = new Environment(Onstage, "env_weather", false);
 
-        //spawn rescue pylon
-        Vector3 pylonPos = new Vector3(100, 0, 10);
-        pylonPos.Y = SampleHeight(pylonPos);
-        Pylon pylon = new Pylon(Onstage, "RescuePylon");
-        pylon.Transform.Position = pylonPos;
     }
 
     public void Register()

@@ -51,7 +51,7 @@ public class PointPylon : Entity
 
         foreach (var boid in manager.Boids)
         {
-            if (boid.State == BoidState.Rescued || boid.IsDestroyed) continue;
+            if (boid.State is BoidState.Rescued or BoidState.Dead || boid.IsDestroyed) continue;
 
             float dist = Vector3.Distance(Transform.Position, boid.Transform.Position);
             if (dist < RescueRadius)

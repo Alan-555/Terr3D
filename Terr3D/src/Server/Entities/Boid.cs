@@ -55,8 +55,32 @@ public class Boid : Entity
 
         criticalDamage = Random.Shared.NextSingle() * 10 + 10f; //TODO: engine random class
     }
+    Physics? _deadPhysics;
+
+    public override void OnUpdate(float dt)
+    {
+        if (_state == BoidState.Dead)
+        {
+            if (_deadPhysics == null)
+            {
+                //this is quite sad :(
+                _deadPhysics = AddComponent(new Physics());
+                _deadPhysics.Push(velocity);
+            }
+            else
+            {
+                if (Transform.Position.Y - Onstage.Globals.Worldspawn.SampleHeight(Transform.Position) < 0.01f)
+                {
+
+                    _deadPhysics.Destroy();
+                }
+            }
+        }
+    }
+
     public void UpdateBoid(float dt, (Vector3 Position, float Strength, float radius)[] attractions)
     {
+        if (_state == BoidState.Dead) return;
         if (_state == BoidState.Rescued)
         {
             UpdateRescue(dt);
@@ -71,6 +95,9 @@ public class Boid : Entity
         {
             UpdateNormal(dt, attractions);
         }
+
+
+        if (_state == BoidState.Dead) return;
 
         if (IsSafe)
         {
@@ -161,7 +188,8 @@ public class Boid : Entity
         {
             Diagnostics.Debug($"Boid {this} died :("); //TODO: make them fall to the ground, tho that's gonna be very sad :(
             manager.BoidDeath();
-            Destroy();
+            manager.RemoveBoid(this);
+            _state = BoidState.Dead;
         }
     }
 
@@ -221,7 +249,7 @@ public class Boid : Entity
             if (Vector3.Distance(_docileRestingPlace.Value, Transform.Position) > 0.05f)
             {
                 Transform.Position = Transform.Position.MoveTowards(_docileRestingPlace.Value, 2f, dt);
-                
+
                 Vector3 dir = (_docileRestingPlace.Value - Transform.Position);
                 if (dir.LengthSquared > 0.001f)
                 {
@@ -257,7 +285,7 @@ public class Boid : Entity
                 {
                     _jumpCooldown = RandHelper.RandFloat(2, 4);
                     _velY = RandHelper.RandFloat(4, 5);
-                    
+
                     float randomAngle = RandHelper.RandFloat(0, MathF.PI * 2);
                     _targetRotation = Quaternion.FromAxisAngle(Vector3.UnitY, randomAngle);
                 }
@@ -456,6 +484,8 @@ public enum BoidState
     Normal_AI,
     Docile,
     Rescued,
+
+    Dead,
 
 }
 

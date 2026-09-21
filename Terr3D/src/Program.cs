@@ -14,7 +14,7 @@ class Program
         }
         Diagnostics.Info("Initialising client...");
         //init the client window
-        InitClient(()=>InitRest(false));
+        InitClient(()=>InitRest(true));
     }
 
     static void InitClient(Action OnGpuReady)
@@ -36,6 +36,7 @@ class Program
 
         EngineWindow.Instance.ChangeScene(scene);
         Diagnostics.Info("Loading done.");
+        EngineWindow.Instance.IsVisible = true;
     }
 
     public static void NewScene()

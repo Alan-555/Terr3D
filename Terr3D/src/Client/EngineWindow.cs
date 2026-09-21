@@ -70,7 +70,8 @@ public class EngineWindow : GameWindow
             Profile = ContextProfile.Core,
             APIVersion = new Version(3, 3),
             Flags = ContextFlags.ForwardCompatible,
-            DepthBits = 24
+            DepthBits = 24,
+            StartVisible = false,
         };
 
         return new EngineWindow(nativeWindowSettings)

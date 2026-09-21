@@ -33,6 +33,8 @@ public class Gameplay : Entity, IGameplayProvider
 
     public Gameplay Logic => this;
 
+    public bool IsGlobalGodMode = false;
+
     public Gameplay(Scene scene) : base(scene, "Gameplay", false)
     {
         Register();
@@ -63,6 +65,7 @@ public class Gameplay : Entity, IGameplayProvider
 
     public bool ShouldBeDamaged(Vector3 position, bool noRaycast = false)
     {
+        if(IsGlobalGodMode) return false;
         if(env.IsEndgameStrom) return true;
         if (Onstage.Globals.Environment.Weather.IsStormDamaging || Vector3d.Distance(position with { Y = 0 }, hazardCloud.Transform.Position with { Y = 0 }) <= hazardCloud._radius)
         {

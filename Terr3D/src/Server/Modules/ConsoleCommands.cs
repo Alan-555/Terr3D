@@ -191,6 +191,12 @@ public class DebugConsole
         scene.Globals.Environment.Weather.SetFogDensity(density);
     }
 
+    [ConsoleCommand(_Env, "fog_over", "Sets the fog override flag")]
+    public void FogOver(bool flag)
+    {
+        scene.Globals.Environment.Weather.FogOverride = flag;
+    }
+
     [ConsoleCommand(_Env, "strike", "Trigger a lighting")]
     public void EnvLightning(float runtime)
     {
@@ -214,6 +220,12 @@ public class DebugConsole
     public void EnvTime(float time)
     {
         scene.Globals.Environment.Sun.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitX, time * MathF.Tau + MathF.PI);
+    }
+
+    [ConsoleCommand(_Env, "morale", "Sets the morale")]
+    public void EnvMorale(float morale)
+    {
+        scene.Globals.Environment.Weather.SetMorale(morale);
     }
 
     //Entity commands
@@ -245,6 +257,13 @@ public class DebugConsole
     {
         var ent = GetEntity(entName) ?? throw new("Entity not found");
         ent.Transform.Position = (x, y, z);
+    }
+
+    [ConsoleCommand(_Ent, "tp_local", "Teleports an entity to its local coordinates")]
+    public void SceneTpLoc(string entName, float x, float y, float z)
+    {
+        var ent = GetEntity(entName) ?? throw new("Entity not found");
+        ent.Transform.LocalPosition = (x, y, z);
     }
 
 
@@ -285,8 +304,21 @@ public class DebugConsole
         }
 
         throw new Exception("No such entity");
+    }
 
+    [ConsoleCommand(_Ent, "enabled", "Disables/enables an entity")]
+    public void SceneDisable(string name, bool enable)
+    {
+        var entity = GetEntity(name) ?? throw new Exception("No such entity");
+        entity.SetEnabled(enable);
+    }
 
+    [ConsoleCommand(_Ent, "enabledc", "Disables/enables a component")]
+    public void SceneDisablec(string name, int compI,  bool enable)
+    {
+        var entity = GetEntity(name) ?? throw new Exception("No such entity");
+        var comp = entity.components[compI];
+        comp.SetEnabled(enable);
     }
 
     [ConsoleCommand(_Ent, "bind", "Attaches a new component to an entity")]
@@ -337,9 +369,10 @@ public class DebugConsole
 
         if (entity.components.Count != 0)
         {
+            int i = 0;
             foreach (var comp in entity.components)
             {
-                compInfo.Append("   " + comp.GetType());
+                compInfo.Append($"   ({i++})" + comp.GetType());
                 compInfo.Append("\n");
             }
             compInfo.Append("Components:\n");

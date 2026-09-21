@@ -56,6 +56,8 @@ public class Scene
         Globals.CurrentCamera.Transform.Position = new(-3, 13, 14);
         Globals.CurrentCamera.Transform.Rotation = Quaternion.FromAxisAngle(Vector3.UnitY, 45 * MathHelper.DegToRad);
 
+        Globals.Gameplay.IsGlobalGodMode = true;
+
         new LogicMainMenu(this);
     }
 

@@ -20,6 +20,8 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
     private float _maxAge = 0;
     private float _lighting_age = 0;
 
+    public bool FogOverride {get; set;}
+
     public Entity Sun => _sun;
     EmptyEntity _sun;
 
@@ -144,8 +146,10 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
 
     public void BoidRescued()
     {
-        _morale += 1f / MathF.Max(_morale, 1f);
+        _morale += 1f / MathF.Max(_morale, 0.5f);
     }
+
+    public void SetMorale(float morale) => _morale = morale;
 
     void UpdateAmbientMusic(float dt)
     {
@@ -189,17 +193,17 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
 
         _targetVolume = boidScore;
 
-        if (MathF.Abs(_ambientMusic.Volume - _targetVolume) < 0.005f)
+        if (MathF.Abs(_ambientMusic.Volume - _targetVolume) < 0.00001f)
         {
             _ambientMusic.Volume = _targetVolume;
         }
         else if (_ambientMusic.Volume > _targetVolume)
         {
-            _ambientMusic.Volume -= 0.2f * dt;
+            _ambientMusic.Volume -= 0.15f * dt;
         }
         else if (_ambientMusic.Volume < _targetVolume)
         {
-            _ambientMusic.Volume += 0.3f * dt;
+            _ambientMusic.Volume += 0.2f * dt;
         }
     }
 
@@ -262,7 +266,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
                 }
             }
 
-            if (_currentEnvironment.fogDensity > defaultFog)
+            if (_currentEnvironment.fogDensity > defaultFog && !FogOverride)
             {
                 _currentEnvironment.fogDensity = MathF.Max(_currentEnvironment.fogDensity - dt * 0.007f, defaultFog);
             }
@@ -285,7 +289,7 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
             rainSound.Volume = _globalRain.intensity;
         }
 
-        if (_currentEnvironment.fogDensity < _stormFog)
+        if (_currentEnvironment.fogDensity < _stormFog && !FogOverride)
         {
             _currentEnvironment.fogDensity = MathF.Min(_currentEnvironment.fogDensity + dt * 0.005f, _stormFog);
         }
@@ -303,6 +307,12 @@ public class Environment : Entity, IUpdates, IEnvironmentProvider
         _stormNextStrike = time + age + _stormCoolDown * (Random.Shared.NextSingle() * 0.4f + 0.8f);
     }
     #endregion
+
+    public override void OnDestroyed()
+    {
+        base.OnDestroyed();
+        rainSound.Dispose();
+    }
 }
 
 public struct EnvInfo

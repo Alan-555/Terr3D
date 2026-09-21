@@ -184,14 +184,16 @@ public class Canvas : Entity, ICanvasProvider
         _history.Insert(0, str);
         _historyScrollIndex = -1;
 
+        str = str.Replace("\\_", " ");
+
         var parts = str.Split(' ');
         var command = parts[0];
         var args = parts.Length > 1 ? parts[1..] : Array.Empty<string>();
 
-        for (int i = 0; i < args.Length; i++)
+        /*for (int i = 0; i < args.Length; i++)
         {
             args[i] = args[i].Replace("\\_", " ");
-        }
+        }*/
 
         Diagnostics.Debug($"Run cmd: {command}");
         var output = _debugConsole.RunCommand(command, args);
